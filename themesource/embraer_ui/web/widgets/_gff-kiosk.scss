@@ -1,0 +1,361 @@
+/* ==========================================================================
+   GFF kiosk components (Logistics Tent shared touch screen, P6)
+   Apply through the Class property in Studio Pro. Sizes assume a 21–24"
+   touch kiosk used standing up: 56px+ targets, 18px body text.
+   ========================================================================== */
+
+$kiosk-target: 56px;
+
+// --- Kiosk page density ----------------------------------------------------
+.gff-kiosk {
+    font-size: var(--font-size-large);
+
+    .btn, .mx-button { min-height: $kiosk-target; padding: 12px 24px; font-size: var(--font-size-large); border-radius: var(--border-radius-md); }
+    .btn [class*="mx-icon-"] { font-size: 22px; }
+    .form-control { min-height: $kiosk-target; font-size: var(--font-size-large); }
+    .control-label { font-size: var(--font-size-default); font-weight: var(--font-weight-semibold); color: var(--font-color-default); }
+}
+
+// --- Big action tiles (whiteboard: New request · Change owner · Return) ---
+.gff-action-bar {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr;
+    gap: var(--spacing-md);
+    margin-bottom: var(--spacing-lg);
+
+    @media (max-width: 900px) { grid-template-columns: 1fr; }
+}
+.btn.gff-btn-tile {
+    min-height: 88px;
+    justify-content: flex-start;
+    gap: 14px;
+    padding: 16px 24px;
+    font-size: 20px;
+    font-weight: var(--font-weight-semibold);
+    text-align: left;
+    white-space: normal;
+
+    [class*="mx-icon-"] { font-size: 30px; }
+    .gff-btn-count {
+        margin-left: auto;
+        min-width: 32px; height: 32px; padding: 0 8px;
+        display: inline-flex; align-items: center; justify-content: center;
+        border-radius: var(--border-radius-full);
+        background: var(--brand-primary); color: #fff; font-size: 16px;
+    }
+    &.btn-primary .gff-btn-count { background: #fff; color: var(--brand-primary); }
+    &[disabled], &[aria-disabled="true"] { opacity: 1; }
+}
+
+// --- Segmented control (Radio buttons widget with class gff-segmented) -----
+.gff-segmented.form-group,
+.gff-segmented {
+    margin: 0;
+    .mx-radiogroup { display: inline-flex; padding: 4px; gap: 4px; background: var(--grey-1); border-radius: var(--border-radius-md); }
+    .radio { position: relative; margin: 0; padding: 0; }
+    .radio input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+    .radio label {
+        display: inline-flex; align-items: center; gap: 8px;
+        min-height: 48px; padding: 0 20px; margin: 0;
+        border-radius: var(--border-radius-default);
+        font-weight: var(--font-weight-semibold); color: var(--font-color-default); cursor: pointer;
+        &::before, &::after { display: none !important; }   // hide Atlas radio dot
+    }
+    .radio input:checked + label { background: #fff; color: var(--brand-primary); box-shadow: 0 1px 3px rgba(10, 26, 92, .18); }
+    .radio input:focus-visible + label { outline: 2px solid var(--focus-color-default); outline-offset: 2px; }
+    .gff-seg-count {
+        font-family: var(--font-family-mono); font-size: 13px;
+        background: rgba(10, 26, 92, .08); border-radius: var(--border-radius-full); padding: 1px 8px;
+    }
+}
+
+// --- Request list (List view with class gff-req-list) ----------------------
+.mx-listview.gff-req-list {
+    > ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    > ul > li.mx-listview-item {
+        display: grid;
+        grid-template-columns: 56px minmax(0, 1.5fr) minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr) 150px 40px;
+        align-items: center;
+        gap: 12px 16px;
+        padding: 14px 16px 14px 8px;
+        background: #fff;
+        border: 1px solid var(--border-color-default);
+        border-left: 5px solid var(--brand-secondary);
+        border-radius: var(--border-radius-md);
+        cursor: pointer;
+        transition: border-color .12s, box-shadow .12s;
+
+        &:hover { box-shadow: var(--shadow-card); }
+        &.is-selected { border-color: var(--brand-primary); border-left-color: var(--brand-primary); background: #f3f2fd; }
+        &.is-other { border-left-color: var(--grey-2); background: #fbfcfd; }
+        &.tone-warning { border-left-color: var(--brand-warning); }
+        &.tone-danger { border-left-color: var(--brand-danger); }
+        &.tone-neutral { border-left-color: var(--grey-2); }
+
+        @media (max-width: 1100px) {
+            grid-template-columns: 56px minmax(0, 1fr) minmax(0, 1fr) 40px;
+            .gff-col-hide-md { display: none; }
+        }
+    }
+    .gff-cell-label { display: block; font-size: 12px; color: var(--font-color-detail); font-weight: var(--font-weight-medium); }
+    .gff-cell-main { font-weight: var(--font-weight-semibold); color: var(--font-color-header); }
+    .gff-cell-sub { display: block; font-size: var(--font-size-default); color: var(--font-color-detail); }
+    .gff-chevron { font-size: 22px; color: var(--font-color-detail); justify-self: end; }
+}
+.gff-you {
+    display: inline-block; margin-left: 6px; padding: 0 8px;
+    font-size: 12px; font-weight: 700; letter-spacing: .02em;
+    background: var(--brand-primary); color: #fff; border-radius: var(--border-radius-full);
+    vertical-align: 2px;
+}
+
+// --- Big checkbox for touch -----------------------------------------------
+.gff-check {
+    width: 48px; height: 48px;
+    display: inline-flex; align-items: center; justify-content: center;
+    input[type="checkbox"] {
+        appearance: none; -webkit-appearance: none; margin: 0;
+        width: 30px; height: 30px; border: 2px solid var(--form-input-border-color); border-radius: 6px; background: #fff; cursor: pointer;
+        display: grid; place-content: center;
+        &::after { content: ""; width: 14px; height: 8px; border: 3px solid #fff; border-top: 0; border-right: 0; transform: rotate(-45deg) translate(1px, -2px); opacity: 0; }
+        &:checked { background: var(--brand-primary); border-color: var(--brand-primary); &::after { opacity: 1; } }
+        &:focus-visible { outline: 2px solid var(--focus-color-default); outline-offset: 3px; }
+        &:disabled { background: var(--bg-color-secondary); cursor: not-allowed; }
+    }
+    .mx-icon-lock { font-size: 20px; color: var(--grey-3); }
+}
+
+// --- Returned x / y ratio --------------------------------------------------
+.gff-ratio {
+    .gff-ratio-text { font-family: var(--font-family-mono); font-weight: 600; font-size: var(--font-size-large); color: var(--font-color-header); }
+    .progress { height: 6px; margin: 6px 0 0; background: var(--grey-1); border-radius: 3px; box-shadow: none; overflow: hidden; }
+    .progress-bar { height: 100%; background: var(--brand-success); box-shadow: none; }
+    &.has-missing .progress-bar { background: var(--brand-danger); }
+}
+
+// --- Scan zone (badge / RFID reader) ---------------------------------------
+.gff-scan {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+    padding: 32px 24px; text-align: center;
+    background: #fff; border: 2px dashed var(--brand-secondary); border-radius: var(--border-radius-lg);
+    color: var(--font-color-header); cursor: pointer;
+
+    .gff-scan-icon {
+        position: relative; width: 96px; height: 96px; border-radius: 50%;
+        display: grid; place-items: center;
+        background: #e3eef8; color: var(--brand-secondary); font-size: 44px;
+        &::before, &::after {
+            content: ""; position: absolute; inset: -8px; border-radius: 50%;
+            border: 2px solid var(--brand-secondary); opacity: 0;
+            animation: gff-pulse 2.2s ease-out infinite;
+        }
+        &::after { animation-delay: 1.1s; }
+    }
+    .gff-scan-title { font-size: 22px; font-weight: var(--font-weight-semibold); font-stretch: 100%; margin: 0; }
+    .gff-scan-hint { color: var(--font-color-detail); margin: 0; }
+    &.is-reading { border-style: solid; background: #f3f8fd; }
+    &.is-compact { flex-direction: row; justify-content: flex-start; text-align: left; padding: 16px 24px; gap: 24px; .gff-scan-icon { width: 64px; height: 64px; font-size: 30px; flex: 0 0 auto; } }
+    &:focus-visible { outline: 3px solid var(--focus-color-default); outline-offset: 3px; }
+}
+@keyframes gff-pulse { 0% { transform: scale(.85); opacity: .6; } 100% { transform: scale(1.35); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .gff-scan .gff-scan-icon::before, .gff-scan .gff-scan-icon::after { animation: none; } }
+
+// --- Empty state ------------------------------------------------------------
+.gff-empty {
+    display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px;
+    padding: 56px 24px;
+    background: #fff; border: 1px solid var(--border-color-default); border-radius: var(--border-radius-lg);
+    .gff-empty-icon { width: 104px; height: 104px; border-radius: 50%; display: grid; place-items: center; background: var(--bg-color-secondary); color: var(--brand-primary); font-size: 48px; }
+    h2 { margin: 8px 0 0; }
+    p { color: var(--font-color-detail); max-width: 46ch; margin: 0; }
+    .btn.gff-btn-hero { min-height: 72px; padding: 0 40px; font-size: 22px; margin-top: 12px; }
+}
+
+// --- Ownership handover (whiteboard "me → you") ----------------------------
+.gff-handover {
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px;
+    padding: 24px; background: #fff; border: 1px solid var(--border-color-default); border-radius: var(--border-radius-lg);
+    .gff-person { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+    .gff-person .text-eyebrow { margin: 0; }
+    .gff-person-name { font-size: 20px; font-weight: var(--font-weight-semibold); color: var(--font-color-header); }
+    .gff-person-meta { color: var(--font-color-detail); }
+    .gff-handover-arrow { font-size: 40px; color: var(--brand-secondary); }
+}
+.gff-avatar-lg {
+    width: 80px; height: 80px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: var(--brand-tertiary); color: #fff; font-size: 28px; font-weight: 600;
+    &.is-target { background: var(--brand-secondary); }
+}
+
+// --- Pickable person rows ---------------------------------------------------
+.gff-pick-list .gff-cell-main { font-weight: var(--font-weight-semibold); color: var(--font-color-header); }
+.gff-pick-list .gff-cell-sub { color: var(--font-color-detail); font-size: var(--font-size-default); }
+.gff-pick-list {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px;
+    margin: 0; padding: 0; list-style: none;
+    button {
+        width: 100%; display: flex; align-items: center; gap: 12px; text-align: left;
+        min-height: 72px; padding: 12px 16px;
+        background: #fff; border: 1px solid var(--border-color-default); border-radius: var(--border-radius-md);
+        font: inherit; color: inherit; cursor: pointer;
+        &:hover { border-color: var(--brand-secondary); }
+        &:focus-visible { outline: 2px solid var(--focus-color-default); outline-offset: 2px; }
+        &[aria-pressed="true"] { border: 2px solid var(--brand-primary); background: #f3f2fd; }
+        &:disabled { opacity: .55; cursor: not-allowed; }
+    }
+    .gff-avatar { flex: 0 0 auto; width: 44px; height: 44px; }
+}
+
+// --- Item check rows (return) ----------------------------------------------
+.gff-item-rows {
+    margin: 0; padding: 0; list-style: none;
+    li + li { border-top: 1px solid var(--border-color-default); }
+}
+.gff-item-row {
+    display: grid; grid-template-columns: 56px minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.2fr);
+    align-items: center; gap: 12px; width: 100%;
+    min-height: 64px; padding: 8px 12px 8px 4px;
+    background: transparent; border: 0; text-align: left; font: inherit; color: inherit; cursor: pointer;
+    &:hover { background: var(--bg-color-secondary); }
+    &:focus-visible { outline: 2px solid var(--focus-color-default); outline-offset: -2px; }
+    .gff-item-mark {
+        width: 36px; height: 36px; border-radius: 50%; justify-self: center;
+        display: grid; place-items: center; font-size: 20px;
+        border: 2px dashed var(--grey-2); color: transparent;
+    }
+    .gff-item-desc { font-weight: var(--font-weight-medium); }
+    .gff-item-meta { color: var(--font-color-detail); font-size: var(--font-size-default); }
+    .gff-item-state { font-size: var(--font-size-default); color: var(--font-color-detail); }
+    &.is-checked {
+        .gff-item-mark { border: 0; background: var(--brand-success); color: #fff; }
+        .gff-item-state { color: var(--brand-success); font-weight: var(--font-weight-semibold); }
+    }
+    &.is-flash { animation: gff-flash 1s ease-out; }
+}
+@keyframes gff-flash { 0% { background: #dff2e6; } 100% { background: transparent; } }
+
+// --- Kit block (detail/return) ---------------------------------------------
+.gff-kit {
+    background: #fff; border: 1px solid var(--border-color-default); border-radius: var(--border-radius-md);
+    overflow: hidden;
+    & + & { margin-top: var(--spacing-md); }
+    .gff-kit-head {
+        display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+        padding: 12px 16px; background: var(--bg-color-secondary); border-bottom: 1px solid var(--border-color-default);
+        [class*="mx-icon-"] { font-size: 22px; color: var(--brand-primary); }
+        .gff-kit-title { font-weight: var(--font-weight-semibold); color: var(--font-color-header); }
+        .gff-kit-meta { margin-left: auto; color: var(--font-color-detail); font-size: var(--font-size-default); }
+    }
+}
+
+// --- Sticky footer action bar ----------------------------------------------
+.gff-footer-bar {
+    position: sticky; bottom: 0; z-index: 5;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    margin: var(--spacing-lg) calc(-1 * var(--spacing-md)) 0;
+    padding: 16px var(--spacing-md);
+    background: rgba(255, 255, 255, .96);
+    border-top: 1px solid var(--border-color-default);
+    box-shadow: 0 -6px 16px rgba(10, 26, 92, .06);
+    .gff-footer-actions { display: flex; gap: 12px; margin-left: auto; }
+}
+
+// --- Result panel (success / FOE stop) --------------------------------------
+.gff-result {
+    display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px;
+    padding: 48px 24px; background: #fff; border-radius: var(--border-radius-lg);
+    border: 1px solid var(--border-color-default); border-top: 6px solid var(--brand-success);
+    .gff-result-icon { font-size: 64px; color: var(--brand-success); }
+    h1 { margin: 0; }
+    p { max-width: 60ch; margin: 0; color: var(--font-color-default); }
+    &.is-danger { border-top-color: var(--brand-danger); .gff-result-icon { color: var(--brand-danger); } }
+}
+
+// --- Session chip -------------------------------------------------------------
+.gff-session {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: var(--font-family-mono); font-size: 13px; color: var(--font-color-detail);
+    [class*="mx-icon-"] { font-size: 16px; }
+    &.is-ending { color: var(--brand-danger); font-weight: 600; }
+}
+
+// --- Page layouts used by the kiosk pages ------------------------------------
+.text-detail { color: var(--font-color-detail); }
+.btn.gff-back { padding-left: 0; margin: -8px 0 8px; min-height: 48px; gap: 8px; }
+
+// Login
+.gff-login { max-width: 1100px; margin: 24px auto 0; }
+.gff-login-head { text-align: center; margin-bottom: var(--spacing-xl);
+    .mx-title { font-size: 48px; margin-top: 4px; }
+}
+.gff-login-grid { display: grid; grid-template-columns: 1.3fr auto 1fr; gap: var(--spacing-lg); align-items: stretch;
+    @media (max-width: 900px) { grid-template-columns: 1fr; }
+    .gff-scan { min-height: 340px; .gff-scan-icon { width: 140px; height: 140px; font-size: 64px; } .gff-scan-title { font-size: 28px; } }
+}
+.gff-login-or { display: flex; align-items: center; justify-content: center; color: var(--font-color-detail); font-weight: 600; text-transform: uppercase; letter-spacing: .08em; }
+.gff-login-ad { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px;
+    .gff-empty-icon { width: 80px; height: 80px; border-radius: 50%; display: grid; place-items: center; background: var(--bg-color-secondary); color: var(--brand-primary); font-size: 36px; }
+    h2 { margin: 0; } p { margin: 0; color: var(--font-color-detail); }
+    .btn { width: 100%; justify-content: center; margin-top: 8px; }
+}
+.gff-login-redirect { min-height: 1.5em; color: var(--brand-secondary) !important; font-weight: 600; }
+.gff-login-help { text-align: center; color: var(--font-color-detail); margin-top: var(--spacing-xl); }
+
+// List toolbar
+.gff-list-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-bottom: var(--spacing-md); }
+.gff-list-select { display: flex; align-items: center; gap: 12px; margin-left: auto; flex-wrap: wrap; }
+.gff-check-label { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; cursor: pointer; margin: 0; }
+.gff-sel-count { font-weight: 600; color: var(--brand-primary); }
+
+// Detail
+.gff-detail-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: var(--spacing-md); margin-top: var(--spacing-md);
+    @media (max-width: 1000px) { grid-template-columns: 1fr; }
+    h2 { margin-top: 0; }
+}
+.gff-history { list-style: none; margin: 0; padding: 0;
+    li { position: relative; display: flex; gap: 12px; padding: 0 0 16px 0; }
+    li:not(:last-child)::before { content: ""; position: absolute; left: 6px; top: 16px; bottom: 0; width: 2px; background: var(--border-color-default); }
+    .gff-history-dot { flex: 0 0 auto; width: 14px; height: 14px; margin-top: 4px; border-radius: 50%; background: var(--brand-secondary); }
+    li.is-danger .gff-history-dot { background: var(--brand-danger); }
+    li.is-success .gff-history-dot { background: var(--brand-success); }
+    .gff-history-time { font-size: var(--font-size-default); color: var(--font-color-detail); }
+}
+.table.gff-table { margin: 0; font-size: var(--font-size-default);
+    th { background: #fff; color: var(--font-color-detail); font-weight: 600; font-size: 13px; border-bottom: 1px solid var(--border-color-default); padding: 10px 16px; white-space: nowrap; }
+    td { padding: 12px 16px; vertical-align: middle; border-top: 1px solid var(--border-color-default); }
+    tr.gff-row-missing td { background: var(--notification-bg-error); }
+}
+
+// Return
+.gff-return-top { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-md); margin-bottom: var(--spacing-md);
+    @media (max-width: 900px) { grid-template-columns: 1fr; }
+}
+.gff-return-progress { display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 16px 20px;
+    .btn-link { align-self: flex-start; padding-left: 0; }
+    .gff-ratio-text { font-family: var(--font-family-base); font-size: 20px; }
+    .progress { height: 10px; border-radius: 5px; }
+}
+.gff-missing-list { margin: 12px 0 0; padding-left: 20px; li { margin-bottom: 6px; } }
+.gff-result-actions { display: flex; gap: 12px; margin-top: 12px; flex-wrap: wrap; justify-content: center; }
+
+// Transfer
+.gff-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.gff-chip { display: inline-flex; align-items: center; gap: 4px; padding: 8px 14px; background: #fff; border: 1px solid var(--border-color-default); border-radius: var(--border-radius-full); font-size: var(--font-size-default); }
+.gff-tr-search { margin: var(--spacing-lg) 0 var(--spacing-md); max-width: 480px; }
+
+// New request
+.gff-new-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: var(--spacing-md);
+    @media (max-width: 1000px) { grid-template-columns: 1fr; }
+    h2 { margin-top: 0; }
+    .gff-scan { margin-bottom: var(--spacing-md); }
+}
+.gff-new-who { margin-bottom: var(--spacing-lg); padding-bottom: var(--spacing-md); border-bottom: 1px solid var(--border-color-default); }
+.gff-form-row { display: grid; grid-template-columns: 1fr 1.4fr; gap: var(--spacing-md); align-items: start; }
+.gff-read-list { list-style: none; margin: 0; padding: 0;
+    li { display: flex; align-items: center; gap: 12px; min-height: 56px; border-top: 1px solid var(--border-color-default); }
+    li > [class*="mx-icon-"] { font-size: 22px; color: var(--brand-primary); }
+    li > span:nth-child(2) { flex: 1; }
+    .btn-link { min-height: 48px; }
+    .gff-read-empty { color: var(--font-color-detail); justify-content: center; border: 1px dashed var(--border-color-default); border-radius: var(--border-radius-md); }
+}

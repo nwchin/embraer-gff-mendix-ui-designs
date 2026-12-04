@@ -1,0 +1,69 @@
+@import '../../../theme/web/custom-variables';
+@import '../../atlas_core/web/variables';
+@import 'variables';
+
+@import "base/base";
+
+@import "mixins/animations";
+@import "mixins/spacing"; 
+@import "mixins/layout-spacing";
+@import "mixins/groupbox";
+@import "mixins/buttons";
+
+@import "layouts/layout-atlas-responsive"; 
+@import "layouts/layout-atlas-tablet";
+@import "layouts/layout-atlas";
+@import "layouts/custom-layouts";
+
+@import "widgets/accordion";
+@import "widgets/button";
+@import "widgets/card";
+@import "widgets/check-box";
+@import "widgets/data-grid"; 
+@import "widgets/data-grid-2"; 
+@import "widgets/data-view";
+@import "widgets/dark-mode-switch";
+@import "widgets/gallery";
+@import "widgets/glyphicon";
+@import "widgets/grid";
+@import "widgets/group-box";
+@import "widgets/header";
+@import "widgets/label";
+@import "widgets/input";
+@import "widgets/list-view";
+@import "widgets/modal";
+@import "widgets/navigation-bar";
+@import "widgets/navigation-list";
+@import "widgets/navigation-tree";
+@import "widgets/progress-bar";
+@import "widgets/radio-button";
+@import "widgets/scroll-container-dojo";
+@import "widgets/switch";
+@import "widgets/tab-container";
+@import "widgets/template-grid";
+@import "widgets/timeline";
+@import "widgets/typography";
+@import "widgets/gff-components"; // Embraer GFF project components
+@import "widgets/gff-kiosk";      // Logistics Tent kiosk (P6)
+
+@import "helpers/a11y-utility-classes";
+@import "helpers/borders-utility-classes";
+@import "helpers/colors-utility-classes";
+@import "helpers/flex-utility-classes";
+@import "helpers/layout-utility-classes";
+@import "helpers/spacing-utility-classes";
+@import "helpers/text-utility-classes";
+@import "helpers/new";
+@import "helpers/image";
+@import "custom";
+
+// Font Family Import
+@if $font-family-import != false {
+    @import url($font-family-import);
+}
+
+@if $font-family-heading-import != false {
+    @import url($font-family-heading-import);
+}
+
+//@import "ds/custom"; 

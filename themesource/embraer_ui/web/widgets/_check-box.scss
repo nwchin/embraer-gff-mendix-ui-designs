@@ -1,0 +1,114 @@
+
+    /* ==========================================================================
+       Check box
+
+       Default Mendix check box widget
+    ========================================================================== */
+
+    .mx-checkbox.label-after {
+        flex-wrap: wrap;
+
+        .control-label {
+            display: flex;
+            align-items: center;
+            padding: 0;
+            color: var(--form-input-color);
+        }
+
+        &:has(input:disabled) {
+            .control-label {
+                color: var(--form-input-bg-disabled);
+            }
+        }
+    }
+
+    input[type="checkbox"] {
+        position: relative !important; //Remove after mxui merge
+        width: 16px;
+        height: 16px;
+        margin: 0 !important; // Remove after mxui merge
+        cursor: pointer;
+        -webkit-user-select: none;
+        user-select: none;
+        appearance: none;
+        -moz-appearance: none;
+        -webkit-appearance: none;
+
+        &:before,
+        &:after {
+            position: absolute;
+            display: block;
+            transition: all 0.3s ease;
+        }
+
+        &:before {
+            // Checkbox
+            width: 100%;
+            height: 100%;
+            content: "";
+            border: 1px solid var(--form-input-color);
+            border-radius: var(--form-input-border-radius);
+            background-color: transparent;
+        }
+
+        &:after {
+            // Checkmark
+            width: 8px;
+            height: 4px;
+            margin: 5px 4px;
+            transform: rotate(-45deg);
+            pointer-events: none;
+            border: 2px solid var(--bg-color);
+            border-top: 0;
+            border-right: 0;
+        }
+
+        &:not(:disabled):not(:checked):hover {
+            &:before {
+                background-color: var(--form-input-hover-color);
+                border-color: var(--form-input-hover-color);
+            }
+
+            &:after {
+                content: "";
+                border-color: transparent; // color of checkmark on hover
+            } 
+        }
+
+        &:checked:before {
+            background-color: var(--form-input-hover-color);
+            border-color: var(--form-input-hover-color);
+        }
+
+        &:checked:after {
+            content: "";
+        }
+
+        &:disabled:before {
+            background-color: var(--bg-color);
+            border-color: var(--form-input-bg-disabled);
+        }
+
+        &:checked:disabled:before {
+            border-color: var(--form-input-bg-disabled);
+            background-color: var(--form-input-bg-disabled);
+        }
+
+        &:disabled:after,
+        &:checked:disabled:after {
+            border-color: var(--bg-color);
+        }
+
+        & + .control-label {
+            margin-left: var(--form-label-gutter);
+        }
+
+        &:focus {
+            outline: none;
+        }
+
+        &:focus-visible {
+            @extend .checkbox-focus-visible-state;
+        }
+    }
+

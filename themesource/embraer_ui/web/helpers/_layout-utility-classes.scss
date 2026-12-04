@@ -1,0 +1,269 @@
+// LAYOUT ----------------------------------------------
+
+/* Display */
+.flex {
+    display: flex;
+}
+
+.block {
+    display: block;
+}
+
+.inline-block {
+    display: inline-block;
+}
+
+.inline-flex {
+    display: inline-flex;
+}
+
+.display-none {
+    display: none;
+}
+
+/* Overflow */
+.overflow-hidden {
+    overflow: hidden;
+}
+
+.overflow-x-hidden {
+    overflow-x: hidden;
+}
+
+.overflow-y-hidden {
+    overflow-y: hidden;
+}
+
+.overflow-scroll {
+    overflow: scroll;
+}
+
+.overflow-x-scroll {
+    overflow-x: scroll;
+}
+
+.overflow-y-scroll {
+    overflow-y: scroll;
+}
+
+/* Position */
+.position-relative {
+    position: relative;
+}
+
+/* Visibility */
+.invisible {
+    visibility: hidden !important;
+}
+
+/* Z-Index */
+.z-index-50 {
+    z-index: 50;
+}
+
+.z-index-100 {
+    z-index: 100;
+}
+
+.z-index-500 {
+    z-index: 500;
+}
+
+.z-index-1000 {
+    z-index: 1000;
+}
+
+// Negative Z-Index values
+.-z-index-50 {
+    z-index: -50;
+}
+
+.-z-index-100 {
+    z-index: -100;
+}
+
+.-z-index-500 {
+    z-index: -500;
+}
+
+.-z-index-1000 {
+    z-index: -1000;
+}
+
+/* Width */
+$sizes: (
+    'xs',
+    'sm',
+    'md',
+    'lg',
+    'xl',
+    'xxl'
+);
+
+$size-contents: (
+    'min-content',
+    'max-content',
+    'fit-content'
+);
+
+@each $size in $sizes {
+    .width-#{$size} {
+        width: var(--spacing-#{$size});
+    }
+
+    .height-#{$size} {
+        height: var(--spacing-#{$size});
+    }
+}
+
+@each $size-content in $size-contents {
+    .width-#{$size-content} {
+        width: #{$size-content};
+    }
+
+    .height-#{$size-content} {
+        height: #{$size-content};
+    }
+}
+
+$i: 0;
+
+@while $i <=100 {
+    .height-#{$i} {
+        height: percentage($i /100);
+    }
+    .width-#{$i} {
+        width: percentage($i /100);
+    }
+    $i: $i + 5;
+}
+
+@media (max-width: 576px) {
+    @each $size in $sizes {
+        .sm-width-#{$size} {
+            width: var(--spacing-#{$size});
+        }
+    };
+    @each $size-content in $size-contents {
+        .sm-width-#{$size-content} {
+            width: #{$size-content};
+        }
+    }
+    $i: 0;
+    @while $i <=100 {
+        .sm-height-#{$i} {
+            height: percentage($i /100);
+        }
+        .sm-width-#{$i} {
+            width: percentage($i /100);
+        }
+        $i: $i + 5;
+    }
+    
+}
+@media (max-width: 800px) {
+    @each $size in $sizes {
+        .md-width-#{$size} {
+            width: var(--spacing-#{$size});
+        }
+        .md-height-#{$size} {
+            height: var(--spacing-#{$size});
+        }
+    };
+    @each $size-content in $size-contents {
+        .md-width-#{$size-content} {
+            width: #{$size-content};
+        }
+        .md-height-#{$size-content} {
+            height: #{$size-content};
+        }
+    }
+    $i: 0;
+    @while $i <=100 {
+        .md-height-#{$i} {
+                height: percentage($i /100);
+        }
+        .md-width-#{$i} {
+            width: percentage($i /100);
+        }
+        $i: $i + 5;
+    }
+}
+
+.height-view-height {
+    height: 100vh;
+}
+
+/* Min-Width */
+.min-width-25 {
+    min-width: 25%;
+}
+
+.min-width-33 {
+    min-width: 33.3333%;
+}
+
+.min-width-50 {
+    min-width: 50%;
+}
+
+.min-width-75 {
+    min-width: 75%;
+}
+
+.min-width-100 {
+    min-width: 100%;
+}
+
+.min-width-min {
+    min-width: min-content;
+}
+
+.min-width-max {
+    min-width: max-content;
+}
+
+.min-width-fit {
+    min-width: fit-content;
+}
+
+/* Max-Width */
+.max-width-25 {
+    max-width: 25%;
+}
+
+.max-width-33 {
+    max-width: 33.3333%;
+}
+
+.max-width-50 {
+    max-width: 50%;
+}
+
+.max-width-75 {
+    max-width: 75%;
+}
+
+.max-width-100 {
+    max-width: 100%;
+}
+
+.max-width-min {
+    max-width: min-content;
+}
+
+.max-width-max {
+    max-width: max-content;
+}
+
+.max-width-fit {
+    max-width: fit-content;
+}
+
+.max-width-page {
+    max-width: var(--max-page-width);
+    margin-left: auto;
+    margin-right: auto;
+}
+
+// -----------------------------------------------------

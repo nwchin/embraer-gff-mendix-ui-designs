@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protótipos GFF · Embraer</title>
+<link rel="icon" href="shared/img/embraer-logo-blue.svg">
+<!-- Prototype hub: NOT part of the GFF app. Uses the Embraer theme for type/colour only. -->
+<link rel="stylesheet" href="theme/dist/embraer-ui.css">
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg-color-secondary); font-family: var(--font-family-base); color: var(--font-color-default); }
+  .hub-top {
+    background: var(--brand-tertiary); color: #fff;
+    padding: 28px max(4vw, 20px) 72px;
+    background-image: linear-gradient(120deg, #0a1a5c 0%, #0a1a5c 45%, #100590 100%);
+  }
+  .hub-top-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; max-width: 1200px; margin: 0 auto; }
+  .hub-brand { display: flex; align-items: center; gap: 14px; }
+  .hub-brand img { height: 20px; }
+  .hub-brand span { font-stretch: 75%; font-weight: 700; font-size: 22px; padding-left: 14px; border-left: 1px solid rgba(255,255,255,.35); line-height: 24px; }
+  .hub-head { max-width: 1200px; margin: 40px auto 0; }
+  .hub-head .eyebrow { font-stretch: 112%; text-transform: uppercase; letter-spacing: .08em; font-size: 12px; font-weight: 600; color: var(--sky-blue); }
+  .hub-head h1 { color: #fff; font-stretch: 75%; font-size: clamp(36px, 5vw, 56px); line-height: 1.02; margin: 8px 0 12px; font-weight: 600; }
+  .hub-head p { color: #dee9ef; max-width: 62ch; margin: 0; font-size: 16px; line-height: 1.5; }
+  .hub-body { max-width: 1200px; margin: -40px auto 0; padding: 0 max(4vw, 20px) 64px; }
+  @media (min-width: 1280px) { .hub-body { padding-left: 0; padding-right: 0; } }
+  .hub-section-title { font-stretch: 75%; font-size: 26px; font-weight: 600; color: var(--font-color-header); margin: 40px 0 14px; }
+  .hub-section-title:first-child { margin-top: 0; color: #fff; }
+  .persona-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; }
+  .persona {
+    display: flex; flex-direction: column; gap: 12px;
+    background: #fff; border: 1px solid var(--border-color-default); border-radius: 8px; padding: 20px 22px;
+    box-shadow: var(--shadow-card); position: relative;
+  }
+  .persona.is-placeholder { background: #fbfcfd; }
+  .persona-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .persona-code {
+    font-family: var(--font-family-mono); font-weight: 600; font-size: 13px;
+    background: var(--brand-primary); color: #fff; border-radius: 4px; padding: 3px 8px;
+  }
+  .is-placeholder .persona-code { background: var(--grey-3); }
+  .persona h3 { margin: 0; font-stretch: 75%; font-size: 24px; line-height: 1.1; color: var(--font-color-header); font-weight: 600; }
+  .persona .alt { margin: -6px 0 0; color: var(--font-color-detail); font-size: 13px; }
+  .persona p { margin: 0; line-height: 1.5; }
+  .persona-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--font-color-detail); }
+  .persona-flows { font-size: 13px; border-top: 1px solid var(--border-color-default); padding-top: 10px; }
+  .persona-flows strong { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--font-color-detail); margin-bottom: 4px; font-stretch: 112%; }
+  .persona-flows ul { margin: 0; padding-left: 18px; }
+  .persona .open {
+    margin-top: auto; align-self: flex-start;
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--brand-primary); color: #fff; text-decoration: none; font-weight: 600;
+    padding: 10px 16px; border-radius: 4px;
+  }
+  .persona .open:hover { background: var(--brand-tertiary); color: #fff; text-decoration: none; }
+  .persona .open:focus-visible, .ref:focus-visible, .lang button:focus-visible { outline: 2px solid var(--focus-color-default); outline-offset: 2px; }
+  .persona .open::after { content: "→"; }
+  .is-placeholder .open { background: #fff; color: var(--brand-primary); border: 1px solid var(--brand-primary); }
+  .is-placeholder .open:hover { background: var(--bg-color-secondary); color: var(--brand-primary); }
+  .ref-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+  .ref { display: block; background: #fff; border: 1px solid var(--border-color-default); border-radius: 8px; padding: 16px 18px; text-decoration: none; color: inherit; }
+  .ref:hover { border-color: var(--brand-secondary); text-decoration: none; }
+  .ref b { display: block; color: var(--brand-primary); margin-bottom: 4px; }
+  .ref span { color: var(--font-color-detail); font-size: 13px; }
+  .lang { display: inline-flex; border: 1px solid rgba(255,255,255,.4); border-radius: 999px; padding: 2px; }
+  .lang button { border: 0; background: transparent; color: #fff; font: 600 12px/1 var(--font-family-base); letter-spacing: .04em; padding: 8px 14px; border-radius: 999px; cursor: pointer; }
+  .lang button[aria-pressed="true"] { background: #fff; color: var(--brand-primary); }
+  .hub-foot { color: var(--font-color-detail); font-size: 12px; margin-top: 40px; }
+  .hub-tag { display: inline-block; font: 700 10px/1 system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #7a5400; background: #fffdf5; border: 1.5px dashed #b07a00; border-radius: 6px; padding: 4px 6px; }
+</style>
+<script src="shared/i18n/strings.js"></script>
+<script src="shared/js/gff-i18n.js"></script>
+<script src="shared/data/personas.js"></script>
+</head>
+<body>
+  <header class="hub-top">
+    <div class="hub-top-row">
+      <div class="hub-brand"><img src="shared/img/embraer-logo-white.svg" alt="Embraer"><span>GFF</span></div>
+      <div style="display:flex;gap:12px;align-items:center">
+        <span class="hub-tag" data-i18n="proto.bar.label"></span>
+        <div class="lang" role="group" data-i18n-attr="aria-label:app.language">
+          <button type="button" data-lang="pt-BR" data-i18n="app.lang.short.pt" data-i18n-attr="title:app.lang.pt"></button>
+          <button type="button" data-lang="en" data-i18n="app.lang.short.en" data-i18n-attr="title:app.lang.en"></button>
+        </div>
+      </div>
+    </div>
+    <div class="hub-head">
+      <div class="eyebrow"><span data-i18n="app.fullName"></span> · Mendix 11.12 · Atlas</div>
+      <h1 data-i18n="proto.hub.title"></h1>
+      <p data-i18n="proto.hub.subtitle"></p>
+    </div>
+  </header>
+
+  <main class="hub-body">
+    <h2 class="hub-section-title" data-i18n="proto.hub.personas"></h2>
+    <div class="persona-grid" id="personas"></div>
+
+    <h2 class="hub-section-title" data-i18n="proto.hub.reference"></h2>
+    <div class="ref-grid">
+      <a class="ref" href="reference/component-gallery.html"><b data-i18n="proto.hub.ref.gallery"></b><span data-i18n="proto.hub.ref.gallery.desc"></span></a>
+      <a class="ref" href="reference/rfp-use-cases/index.html"><b data-i18n="proto.hub.ref.rfp"></b><span data-i18n="proto.hub.ref.rfp.desc"></span></a>
+      <a class="ref" href="reference/embraer-brand-tokens.md"><b data-i18n="proto.hub.ref.tokens"></b><span data-i18n="proto.hub.ref.tokens.desc"></span></a>
+    </div>
+
+    <p class="hub-foot" data-i18n="proto.hub.shortcuts"></p>
+  </main>
+
+<script>
+(function () {
+  var I = window.GFF_I18N;
+  function render() {
+    var host = document.getElementById("personas");
+    host.innerHTML = window.GFF_PERSONAS.map(function (p) {
+      var other = I.lang === "en" ? "pt-BR" : "en";
+      var flows = p.flows.length
+        ? "<ul>" + p.flows.map(function (f) { return '<li><a href="personas/' + p.id + "/" + f.href + '">' + I.t(f.key) + "</a></li>"; }).join("") + "</ul>"
+        : "<span>" + I.t("proto.hub.noFlows") + "</span>";
+      return '<article class="persona' + (p.status === "placeholder" ? " is-placeholder" : "") + '" style="border-top:4px solid ' + p.accent + '">' +
+        '<div class="persona-top"><span class="persona-code">' + p.code + '</span>' +
+        '<span class="gff-status ' + (p.status === "confirmed" ? "gff-status-success" : "gff-status-warning") + '">' + I.t("persona.status." + p.status) + "</span></div>" +
+        "<h3>" + I.t("persona." + p.id + ".name") + "</h3>" +
+        (p.status === "confirmed" ? '<p class="alt">' + I.t("persona." + p.id + ".name", null, other) + "</p>" : "") +
+        "<p>" + I.t("persona." + p.id + ".summary") + "</p>" +
+        '<div class="persona-meta"><span>Layout: ' + (p.layout === "kiosk" ? "Kiosk · touch" : p.layout === "topbar" ? "Atlas Topbar" + (p.touch ? " · touch" : "") : "Atlas Default (sidebar)") + "</span>" +
+        (p.rfpProfile ? "<span>RFP: " + p.rfpProfile + "</span>" : "") + "</div>" +
+        '<div class="persona-flows"><strong>' + I.t("proto.hub.flows") + "</strong>" + flows + "</div>" +
+        '<a class="open" href="personas/' + p.id + '/index.html">' + I.t("proto.hub.open") + "</a>" +
+        "</article>";
+    }).join("");
+    document.querySelectorAll(".lang button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.lang === I.lang)); });
+    document.title = I.t("proto.hub.title") + " · Embraer";
+  }
+  document.querySelectorAll(".lang button").forEach(function (b) { b.addEventListener("click", function () { I.setLang(b.dataset.lang); }); });
+  I.onChange(render);
+  document.addEventListener("DOMContentLoaded", render);
+})();
+</script>
+</body>
+</html>

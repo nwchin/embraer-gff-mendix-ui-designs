@@ -1,0 +1,226 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CDU-D15 · Consultar Estoque</title><link rel="stylesheet" href="../../theme/dist/embraer-ui.css"><style>
+body{margin:0;background:#eff4f7;font-family:var(--font-family-base);color:#1e3137}
+.top{background:#fff;border-bottom:1px solid #cfdde5;padding:12px 24px;display:flex;gap:16px;align-items:center;position:sticky;top:0}
+.top img{height:16px}.top a{font-size:13px}
+.wrap{max-width:1400px;margin:0 auto;padding:24px}
+h1{font-stretch:75%;color:#0a1a5c;margin:0 0 4px;font-size:32px}
+.meta{color:#5c6c74;margin:0 0 16px}
+.note{background:#fff4d1;border:1px solid #e6c46a;border-radius:6px;padding:10px 14px;font-size:13px;margin-bottom:16px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.col{background:#fff;border:1px solid #cfdde5;border-radius:8px;padding:16px;min-width:0}
+.col h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:#5c6c74;margin:0 0 8px;font-stretch:112%}
+pre{white-space:pre-wrap;font:12px/1.5 var(--font-family-mono);margin:0}
+.figs{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+.figs figure{margin:0;background:#fff;border:1px solid #cfdde5;border-radius:8px;padding:8px;max-width:100%}
+.figs img{max-width:min(640px,100%);display:block}.figs figcaption{font-size:12px;color:#5c6c74;margin-top:4px}
+table{border-collapse:collapse;width:100%;background:#fff}td,th{border-bottom:1px solid #dee9ef;padding:8px 10px;text-align:left;font-size:14px}th{background:#eff4f7}
+@media(max-width:900px){.cols{grid-template-columns:1fr}}
+</style></head><body><div class="top"><a href="../../index.html"><img src="../../shared/img/embraer-logo-blue.svg" alt="Embraer"></a><a href="index.html">RFP use cases / Casos de uso</a></div><div class="wrap"><p class="meta"><a href="CDU-D14.html">← D14</a> &nbsp; <a href="CDU-D16.html">D16 →</a></p><h1>CDU-D15 · Consultar Estoque</h1><p class="meta">EN: View Stock · Tenda / Tool Crib · RFP p.83</p><div class="note">Raw PDF extraction. Neighbouring use cases can bleed in at the start/end; tables that wrap across pages may be split. The RFP treats use cases as intent, not literal specs.</div><div class="figs"><figure><img src="img/p083-f40c18f3b5.png" alt="Current GFF screen, RFP p.83" loading="lazy"><figcaption>GFF atual / current GFF · p.83</figcaption></figure><figure><img src="img/p085-038a772eeb.png" alt="Current GFF screen, RFP p.85" loading="lazy"><figcaption>GFF atual / current GFF · p.85</figcaption></figure><figure><img src="img/p085-aede866b4e.png" alt="Current GFF screen, RFP p.85" loading="lazy"><figcaption>GFF atual / current GFF · p.85</figcaption></figure></div><div class="cols"><div class="col"><h2>Português</h2><pre>&lt;!-- p.83 --&gt;
+Figure 31: Relatório de Lista de Ferramentas por PN Fabricado
+
+   •  CDU-D15 - Consultar Estoque
+Nome do CDU:D15   Consultar Estoque
+CDU Geral
+Ator:                    Gestor
+Resumo:                 Este Caso de Uso descreve os passos necessários para um Gestor Consultar o Estoque
+                     de Ferramentas
+Pré-Condições:      O Gestor deve efetuar o login no sistema.
+                        Permissão de Acesso
+Pós-Condições:
+Fluxo Básico:             [P01] O Sistema exibe a tela de consulta de Consulta Estoque.
+Consultar Ferramentas    [P02] O Sistema informa a Tenda do Operador
+em Estoque               [P03] O Sistema exibe o campo código Embraer e PN para pesquisa
+                          [P04] O Gestor entra com o Código Embraer ou PN da Ferramenta.
+                          [P05] O Sistema exibe uma lista de PN´s de Ferramentas /Local e Quantidade em
+                       Estoque
+                          [P06] O Caso de uso se encerra
+Fluxo                     [P01] O Sistema exporta os dados para o Aplicativo Microsoft Excel
+Alternativo[A01]:        [P02] O Sistema abre o Microsoft Excel com os dados da pesquisa.
+No Passo [P01] do        [P03] O Caso de uso se encerra
+Fluxo Básico, o Gestor
+aciona o botão
+“Exportar”
+Fluxo                     [P01] O Sistema imprime o relatório.
+Alternativo[A02]:        [P03] O Caso de uso se encerra.
+
+&lt;!-- p.84 --&gt;
+No Passo [P01] do
+Fluxo Básico, o Gestor
+aciona o botão
+“Imprimir”
+Regras de Negócio      Atributos a serem           Observação
+[RN01]:                pesquisados
+No [P01] do Fluxo       Código Embraer                  Lista de Código Embraer
+Básico, O Gestor aciona  PN da Ferramenta                Lista de PN
+o Botão “Pesquisar”
+Regras de Negócio      Atributos a serem exibidos   Observação
+[RN02]:               Código Embraer             Somente Informativo
+No [P01] do Fluxo      PN da Ferramenta           Somente Informativo
+Básico, O Gestor aciona   Tipo de Local               Somente Informativo
+o Botão “Pesquisar”                    Número da Solicitação       Somente Informativo (Abrir a Tela de Consulta
+                                                              Solicitação)
+                         Descrição do Local           Somente Informativo
+                        UnderSize                 Somente Informativo
+                        Saldo                     Somente Informativo
+                        Saldo Mínimo              Somente Informativo
+                        Saldo Máximo              Somente Informativo
+                         Usuário                   Somente Informativo
+                       Data Atualização            Somente Informativo
+
+&lt;!-- p.85 --&gt;
+Figure 32: Consulta de Ferramenta em sistema atual
+
+Figure 33: Relatório de Status de Ferramenta por PN
+
+&lt;!-- p.86 --&gt;
+•  CDU-D16 – Consultar Saldo em Estoque
+
+Nome do CDU:D16    Consultar Saldo Estoque
+CDU Geral
+Ator:                     Gestor
+Resumo:                   Este Caso de Uso descreve os passos necessários para um Gestor Consultar o Saldo
+                  em Estoque (Ativo)
+Pré-Condições:       O Gestor deve efetuar o login no sistema.
+                         Permissão de Acesso
+Pós-Condições:
+Fluxo Básico:               [P01] O Sistema exibe a tela de consulta de Consulta Saldo em Estoque.
+Consultar Saldo em         [P02] O Sistema informa a Tenda do Operador
+Estoque                    [P03] O Gestor entra com o Código de Barras da Ferramenta
+                            [P04] O Gestor entra com o Tipo de Local
+                            [P05] O Sistema exibe uma lista de PN´s de Ferramentas com Saldo em Estoque
+                            [P06] O Caso de uso se encerra
+Fluxo Alternativo[A01]:    [P01] O Sistema exporta os dados para o Aplicativo Microsoft Excel
+No Passo [P01] do Fluxo    [P02] O Sistema abre o Microsoft Excel com os dados da pesquisa.
+Básico, o Gestor aciona o   [P03] O Caso de uso se encerra
+botão “Exportar”
+Fluxo Alternativo[A02]:    [P01] O Sistema imprime o relatório.
+No Passo [P01] do Fluxo    [P03] O Caso de uso se encerra.
+Básico, o Gestor aciona o
+botão “Imprimir”
+Regras de Negócio        Atributos a serem         Observação
+[RN01]:                 pesquisados
+No [P01] do Fluxo Básico,   Código de Barra (Tool      Campo Texto
+O Gestor aciona o Botão    Holder)
+“Pesquisar”                Tipo do Local                   Lista de Local
+                         UnderSize                       Lista de UnderSize
+                          Saldo                    Numérico
+Regras de Negócio        Atributos a serem         Observação
+[RN02]:                  exibidos
+No [P01] do Fluxo Básico,   Código de Barra (Tool       Somente Informativo
+O Gestor aciona o Botão    Holder)
+“Pesquisar”            PN da Ferramenta          Somente Informativo
+                          Tipo de Local             Somente Informativo
+                         UnderSize                Somente Informativo
+                          Saldo                   Somente Informativo
+                          Usuário                  Somente Informativo
+                         Data Atualização           Somente Informativo
+Observação                Possibilidade de Incluir os campos para pesquisa:
+                   PN da Ferramenta
+                        Código Embraer
+                            Ativo</pre></div><div class="col"><h2>English</h2><pre>&lt;!-- p.83 --&gt;
+Figure 31: Tool List by Manufactured PN Report
+
+  •  CDU-D15 - View Stock
+Use Case (CDU) Name: D15 View Stock
+
+General CDU
+Actor:                  Manager
+Summary:                   This Use Case describes the steps required for a Manager to View Tool Stock
+
+Preconditions:            The Manager must log in to the system.
+                          Access Permission
+Postconditions:
+Basic Flow:                         [P01] The System displays the Stock Query screen.
+View Tools                  [P02] The System displays the Operator&#x27;s Tool Crib
+in Stock                    [P03] The System displays the Embraer code and PN field for the search
+                            [P04] The Manager enters the Embraer Code or Tool PN.
+                            [P05] The System displays a list of Tool PNs / Location and Quantity in Stock
+
+                            [P06] The Use case ends
+Flow                       [P01] The System exports the data to the Microso[ Excel Application
+Alternati ve [A01]:          [P02] The System opens Microso[ Excel with the search data.
+In Step [P01] of the         [P03] The Use case ends
+Basic Flow, the Manager
+clicks the buon
+&quot;Export&quot;
+Flow                       [P01] The System prints the report.
+Alternati ve [A02]:          [P03] The Use case ends.
+
+&lt;!-- p.84 --&gt;
+In Step [P01] of the Basic
+Flow, the Manager clicks
+the &quot;Print&quot; buon
+
+Business Rules [RN01]:     Aributes to be searched       Note
+
+In [P01] of the Basic Flow,   Embraer Code                 Embraer Code List
+the Manager  clicks the                            Tool PN                   PN List
+&quot;Search&quot; Buon Business
+Rules [RN02]:
+                          Aributes  to  be  displayed   Note
+                       Embraer Code                                                               Display Only
+In [P01] of the Basic Flow,   Tool PN                           Display Only
+the Manager  clicks the
+                          Location Type                     Display Only&quot;Search&quot; Buon
+                         Request Number                  Display Only (Open the Request Query Screen)
+
+                          Location          Description    Display Only
+                          UnderSize                                                               Display Only
+                          Balance                           Display Only
+                     Minimum Balance                Display Only
+                    Maximum Balance                Display Only
+                         User                              Display Only
+                        Update Date                      Display Only
+
+&lt;!-- p.85 --&gt;
+Figure 32: Tool Query in Current System
+
+   Figure 33: Tool Status by PN Report
+
+&lt;!-- p.86 --&gt;
+•  CDU-D16 – View Stock Balance
+Use Case (CDU) Name: D16 View Stock Balance
+
+General CDU
+Actor:                   Manager
+Summary:                     This Use Case describes the steps required for a Manager to View the Stock Balance
+                                (Asset)
+
+Preconditions:             The Manager must log in to the system.
+                            Access Permission
+Postconditions:
+Basic Flow:                   [P01] The System displays the Stock Balance Query screen.
+View Balance in               [P02] The System displays the Operator&#x27;s Tool Crib
+Stock                        [P03] The Manager enters the Tool Barcode
+                              [P04] The Manager enters the Location Type
+                              [P05] The System displays a list of Tool PNs with Stock Balance [P06] The Use case ends
+
+Alternative Flow [A01]:       [P01] The System exports the data to the Microso[ Excel Application
+In Step [P01] of the Basic      [P02] The System opens Microso[ Excel with the search data.
+Basic Flow, the Manager clicks the [P03] The Use case ends
+&quot;Export&quot; buon
+Alternative Flow [A02]:       [P01] The System prints the report.
+In Step [P01] of the Basic      [P03] The Use case ends.
+Basic Flow, the Manager clicks the
+&quot;Print&quot; buon
+Business Rules              Aributes to be              Note
+[RN01]:                    searched
+In [P01] of the Basic Flow,     Barcode (Tool                   Text Field
+The Manager clicks the Buon Holder)
+&quot;Search&quot;                    Location Type                 Location List UnderSize
+                                                                             List Numeric Note                         UnderSize
+                            Balance
+Business Rules              Aributes to be
+[RN02]:                     displayed
+In [P01] of the Basic Flow,     Barcode (Tool                   Display Only
+The Manager clicks the Buon Holder)
+&quot;Search&quot;                      Tool PN                         Display Only
+                            Location Type                   Display Only
+                         UnderSize                      Display Only
+                            Balance                         Display Only
+                           User                            Display Only
+                          Update Date                    Display Only
+Note                           Option to add search fields:
+                              Tool PN
+                          Embraer Code
+                             Asset</pre></div></div></div></body></html>

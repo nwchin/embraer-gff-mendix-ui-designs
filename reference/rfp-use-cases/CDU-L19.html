@@ -1,0 +1,233 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CDU-L19 · Cadastrar Rotas</title><link rel="stylesheet" href="../../theme/dist/embraer-ui.css"><style>
+body{margin:0;background:#eff4f7;font-family:var(--font-family-base);color:#1e3137}
+.top{background:#fff;border-bottom:1px solid #cfdde5;padding:12px 24px;display:flex;gap:16px;align-items:center;position:sticky;top:0}
+.top img{height:16px}.top a{font-size:13px}
+.wrap{max-width:1400px;margin:0 auto;padding:24px}
+h1{font-stretch:75%;color:#0a1a5c;margin:0 0 4px;font-size:32px}
+.meta{color:#5c6c74;margin:0 0 16px}
+.note{background:#fff4d1;border:1px solid #e6c46a;border-radius:6px;padding:10px 14px;font-size:13px;margin-bottom:16px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.col{background:#fff;border:1px solid #cfdde5;border-radius:8px;padding:16px;min-width:0}
+.col h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:#5c6c74;margin:0 0 8px;font-stretch:112%}
+pre{white-space:pre-wrap;font:12px/1.5 var(--font-family-mono);margin:0}
+.figs{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+.figs figure{margin:0;background:#fff;border:1px solid #cfdde5;border-radius:8px;padding:8px;max-width:100%}
+.figs img{max-width:min(640px,100%);display:block}.figs figcaption{font-size:12px;color:#5c6c74;margin-top:4px}
+table{border-collapse:collapse;width:100%;background:#fff}td,th{border-bottom:1px solid #dee9ef;padding:8px 10px;text-align:left;font-size:14px}th{background:#eff4f7}
+@media(max-width:900px){.cols{grid-template-columns:1fr}}
+</style></head><body><div class="top"><a href="../../index.html"><img src="../../shared/img/embraer-logo-blue.svg" alt="Embraer"></a><a href="index.html">RFP use cases / Casos de uso</a></div><div class="wrap"><p class="meta"><a href="CDU-L18.html">← L18</a> &nbsp; <a href="CDU-L20.html">L20 →</a></p><h1>CDU-L19 · Cadastrar Rotas</h1><p class="meta">EN: Register Routes · Logística / Logistics · RFP p.154</p><div class="note">Raw PDF extraction. Neighbouring use cases can bleed in at the start/end; tables that wrap across pages may be split. The RFP treats use cases as intent, not literal specs.</div><div class="cols"><div class="col"><h2>Português</h2><pre>&lt;!-- p.154 --&gt;
+No Fluxo Básico [P01]      Local do Estoque         Não                       Lista de Posições
+Imprimir Etiqueta do        (Posição)
+Local
+
+   •  CDU-L19 - Cadastrar Rotas
+Nome do CDU: L19     Cadastrar Rotas
+CDU Geral
+Ator:                      Gestor
+Resumo:                  Este Caso de Uso descreve os passos necessários para um Gestor incluir, excluir,
+                                 alterar e pesquisar Rotas.
+Pré-Condições:            Gestor deve efetuar o login no sistema.
+                         Permissão de Acesso
+Pós-Condições:
+Fluxo Básico:               [P01] O Sistema exibe a tela de Incluir Nova Rotas.
+Incluir Rotas                 [P02] O Gestor entra com o Código de Rota.
+                             [P03] O Sistema informa a Descrição da Rota.
+                             [P04] O Gestor entra com os Pontos de abastecimento caixas atendidos pela Rota
+                             [P05] O Gestor aciona o botão “Salvar”.
+                             [P06] O Sistema valida o dado [E01]
+                             [P07] O Sistema salva as informações na base de dados.
+                             [P08] O Caso de uso se encerra
+Fluxo Alternativo[A01]:     [P01] O Sistema exibe a tela de pesquisa
+No Passo [P01] do Fluxo     [P02] O Gestor escolhe por qual campo deseja pesquisar.
+básico, o Gestor aciona o    [P03] O Gestor informa os dados da pesquisa
+botão “Pesquisar Rotas”      [P04] O Gestor aciona o botão “Pesquisar”
+                             [P05] O Sistema exibe os registros encontrados.
+                             [P06] O Caso de uso se encerra
+Fluxo Alternativo[A02]:     [P01] O Gestor inicia uma Pesquisa.
+No Passo [P01] do Fluxo     [P02] O Sistema exibe os registros encontrados.
+básico, o Gestor aciona o    [P03] O Gestor seleciona o registro desejado
+botão “Alterar”               [P04] O Gestor altera os dados necessários
+                             [P05] O Gestor aciona o botão “Alterar”
+                             [P06] O Sistema valida os dados [E01].
+                             [P07] O Sistema salva as informações na base de dados.
+                             [P08] O Caso de uso se encerra
+Fluxo Alternativo[A03]:     [P01] O Gestor inicia uma Pesquisa.
+No Passo [P01] do Fluxo     [P02] O Sistema exibe os registros encontrados.
+básico, o Gestor aciona o    [P03] O Gestor seleciona o registro desejado
+botão “Excluir”               [P04] O Gestor aciona o botão “Excluir”
+                             [P05] O Sistema emite uma mensagem “Deseja excluir o registro selecionado? ”
+                             [P06] O Gestor aciona a tecla “Sim”
+                             [P07] O Sistema exclui o registro selecionado na base de dados
+                             [P08] O Caso de uso se encerra
+Fluxo Alternativo [A04]:    [P01] O Sistema exporta os dados para o Aplicativo Microsoft Excel
+No Passo [A01][P05] do      [P02] O Sistema abre o Microsoft Excel com os dados da pesquisa.
+Fluxo Alternativo, o Gestor   [P03] O Caso de uso se encerra
+aciona o botão “Exportar”
+SubFluxo [SF01]:           [P01] O Sistema não altera o registro na base de dados.
+No Passo [A03][P05] do      [P02] O Sistema retorna para a tela de cadastro.
+Fluxo alternativo o Gestor
+acionou o Botão “Não”
+
+Exceções [E01]:            [P01] O Gestor entra com Código da Série não numérico
+
+&lt;!-- p.155 --&gt;
+No Passo [P01] do Fluxo     [P02] O Sistema exibe a Mensagem “Código de Série Inválido”
+Básico o Gestor entra com   [P03] O cursor continua no campo.
+Código da Rota inválido.
+Regras de Negócio         Atributos a serem        Obrigatório?  Limite  Observação
+[RN01]:                   exibidos
+No Fluxo Básico [P01],      Código da Rota          Sim          5
+Incluir Nova Rota            Descrição da Rota        Sim          100
+                          Pontos de Atendimento    Sim                       Lista de Pontos
+                             Latitude/Longitude       Não               Campo Texto
+                    Nome do Usuário        Sim          40      Login do usuário
+                         Data de Criação         Sim                  Data de Criação do Registro
+                         Data de Atualização      Sim                  Data de Atualização do
+                                                                                Registro
+Regras de Negócio         Atributos a serem       Observação
+[RN02]:                  pesquisados
+No Fluxo Alternativo[A01],   Código da Rota
+Pesquisar                  Descrição da Rota
+                    Nome do Usuário
+                         Data de Criação
+                         Data de Atualização
+Regras de Negócio         Atributos a serem       Observação
+[RN03]:                   exibidos
+No Fluxo Alternativo [A02],   Código da Rota
+Alterar                     Descrição da Rota
+                    Nome do Usuário
+                         Data de Criação
+                         Data de Atualização
+Regras de Negócio         Atributos a ser          Observação
+[RN04]:                   excluído
+No Fluxo Alternativo [A03],   Código da Rota
+Excluir
+
+   •  CDU-L20 – Reativar/Desativar Ferramentas.
+Nome do CDU: L20    Reativar/Desativar Ferramentas
+
+CDU Geral
+Ator:                   Operador Logística
+Resumo:                 Este Caso de Uso descreve os passos necessários para um Operador Reativar ou
+                           Desativar as ferramentas.
+Pré-Condições:          Operador deve efetuar o login no sistema.
+                        Permissão de Acesso
+                        Ferramentas Cadastradas
+Pós-Condições:
+Fluxo Básico:             [P01] O Sistema informa a Tela de Reativação e Desativação da Ferramenta
+Desativar Ferramenta      [P02] O Sistema informa a Tenda Padrão do Usuário. (Opção de Escolher a Tenda).
+                           [P03] O Operador entra com a Classe da Ferramenta “F-Instrumento, E-
+                         Equipamento”.
+                           [P04] O Operador escolhe a o Ativo (Lista de Ativos)
+                           [P05] O Sistema informa uma a Ferramenta pesquisada (Grid lado Esquerdo).
+                              Lista (Ativo, Código Embraer, PN, Descrição da Ferramenta)
+                          Mostrar somente ferramentas cujo seus ativos não estão em uso (Kit ou Empréstimo)
+
+                           [P06] O Operador seleciona a ferramenta que deseja desativar.</pre></div><div class="col"><h2>English</h2><pre>&lt;!-- p.154 --&gt;
+In Basic Flow [P01]        Stock Location           No                       Position List
+Print Label for               (Position)
+Location
+
+  •   CDU-L19 - Register Routes
+Use Case (CDU) Name: L19 Register Routes
+General CDU
+Actor:                   Manager
+Summary:                  This Use Case describes the steps required for a Manager to add, delete, edit and
+                           search Routes.
+Preconditions:           Manager must log in to the system.
+                         Access Permission
+Postconditions:
+Basic Flow:                  [P01] The System displays the Add New Route screen.
+Add Routes                  [P02] The Manager enters the Route Code.
+                               [P03] The System displays the Route Description.
+                             [P04] The Manager enters the box supply points served by the Route [P05] The
+                        Manager clicks the &quot;Save&quot; button.
+                             [P06] The System validates the data [E01]
+                             [P07] The System saves the information to the database.
+                             [P08] The Use case ends
+Alternative Flow [A01]:     [P01] The System displays the search screen
+In Step [P01] of the Basic     [P02] The Manager chooses which field to search by.
+Flow, the Manager clicks the   [P03] The Manager enters the search data
+&quot;Search Routes&quot; button      [P04] The Manager clicks the &quot;Search&quot; button
+                              [P05] The System displays the records found.
+                             [P06] The Use case ends
+Alternative Flow [A02]:     [P01] The Manager starts a Search.
+In Step [P01] of the Basic      [P02] The System displays the records found.
+Flow, the Manager clicks the  [P03] The Manager selects the desired record
+&quot;Edit&quot; button                 [P04] The Manager edits the necessary data
+                             [P05] The Manager clicks the &quot;Edit&quot; button
+                             [P06] The System validates the data [E01].
+                             [P07] The System saves the information to the database.
+                             [P08] The Use case ends
+Alternative Flow [A03]:     [P01] The Manager starts a Search.
+In Step [P01] of the Basic      [P02] The System displays the records found.
+Flow, the Manager clicks the  [P03] The Manager selects the desired record
+&quot;Delete&quot; button              [P04] The Manager clicks the &quot;Delete&quot; button
+                             [P05] The System displays the message &quot;Do you want to delete the selected
+                             record?&quot; [P06] The Manager presses &quot;Yes&quot;
+                             [P07] The System deletes the selected record from the database
+                             [P08] The Use case ends
+Alternative Flow [A04]:     [P01] The System exports the data to the Microsoft Excel Application
+In Step [A01][P05] of the     [P02] The System opens Microsoft Excel with the search data.
+Alternative Flow, the Manager [P03] The Use case ends
+clicks the &quot;Export&quot; button
+SubFlow [SF01]:            [P01] The System does not change the record in the database.
+In Step [A03][P05] of the      [P02] The System returns to the registration screen.
+Alternative flow, the Manager
+clicked the &quot;No&quot; Button
+
+Exceptions [E01]:           [P01] The Manager enters a non-numeric Series Code
+
+&lt;!-- p.155 --&gt;
+In Step [P01] of the Basic     [P02] The System displays the Message &quot;Invalid Series Code&quot;
+Basic Flow, the Manager enters [P03] The cursor remains in the field.
+an invalid Route Code.
+Business Rules             Attributes to be         Required?     Limit   Note
+[RN01]:                   displayed
+In Basic Flow [P01],         Route Code             Yes          5
+Add New Route            Route Description         Yes          100
+                            Service Points           Yes                     Point List
+                             Latitude/Longitude       No                      Text Field
+                          User Name              Yes          40      User login
+                             Creation Date            Yes                  Record    Creation   Date
+                         Update Date             Yes                  Record Update Date
+
+Business Rules             Attributes to be         Note
+[RN02]:                  searched
+In Alternative Flow [A01],    Route Code
+Search                   Route Description
+                          User Name
+                             Creation Date
+                         Update Date
+Business Rules             Attributes to be         Note
+[RN03]:                   displayed
+In Alternative Flow [A02],    Route Code
+Edit                      Route Description
+                          User Name
+                             Creation Date
+                         Update Date
+Business Rules             Attributes to be         Note
+[RN04]:                    deleted
+In Alternative Flow [A03],    Route Code
+Delete
+
+   •   CDU-L20 – Reac tivate/Deactivate Tools.
+Use Case (CDU) Name: L20 Reactivate/Deactivate Tools
+General CDU
+Actor:                      Logistics Operator
+Summary:                This Use Case describes the steps required  for an Operator  to Reactivate or
+                           Deactivate tools.
+Preconditions:           Operator must log in to the system.
+                        Access Permission
+                          Registered Tools
+Postconditions:
+Basic Flow:               [P01] The System displays the Tool Reactivation and Deactivation Screen [P02] The
+Deactivate Tool          System displays the User&#x27;s Default Tool Crib. (Option to Choose the Tool Crib). [P03]
+                      The Operator enters the Tool Class &quot;F-Instrument, E- Equipment&quot;.
+
+                            [P04] The Operator chooses the Asset (Asset List)
+                           [P05] The System displays the searched Tool (Left-side Grid). List (Asset, Embraer
+                        Code, PN, Tool Description)
+                    Show only tools whose assets are not in use (Kit or Loan)
+
+                           [P06] The Operator selects the tool to deactivate.</pre></div></div></div></body></html>

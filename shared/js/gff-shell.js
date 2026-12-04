@@ -1,0 +1,246 @@
+/* ============================================================================
+   GFF prototype — app shell
+   ----------------------------------------------------------------------------
+   Wraps a persona page in an Atlas-style layout and adds the prototype bar.
+
+   Page contract (see personas/_template.html):
+     <body data-persona="p4" data-nav="nav.home" data-root="../../">
+       <main id="gff-page"> …page content (Atlas widget markup)… </main>
+     Scripts: strings.js → gff-i18n.js → personas.js → master-data.js → gff-shell.js
+
+   Layouts (persona.layout):
+     "sidebar" → Atlas_Default / Atlas_Sidebar: Deep Blue navigation tree + white topbar
+     "topbar"  → Atlas_Topbar: horizontal menu bar, used for the P4 machine terminal
+   Everything in .gff-proto-* is prototype chrome, not part of the GFF app.
+   ========================================================================== */
+(function () {
+  var I = window.GFF_I18N;
+  var t = function (k, v) { return I.t(k, v); };
+
+  function el(tag, attrs, children) {
+    var n = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      if (k === "class") n.className = attrs[k];
+      else if (k === "html") n.innerHTML = attrs[k];
+      else if (k === "text") n.textContent = attrs[k];
+      else n.setAttribute(k, attrs[k]);
+    });
+    (children || []).forEach(function (c) { if (c) n.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+    return n;
+  }
+  function icon(name, filled) {
+    return el("span", { "class": (filled ? "mx-icon-filled" : "mx-icon-lined") + " mx-icon-" + name, "aria-hidden": "true" });
+  }
+  function i18n(key, tag, cls) {
+    return el(tag || "span", { "data-i18n": key, "class": cls || "" });
+  }
+  function initials(name) {
+    return name.split(/\s+/).filter(Boolean).slice(0, 2).map(function (s) { return s[0]; }).join("").toUpperCase();
+  }
+
+  // --- Toast (Mendix-style message bar) ----------------------------------
+  var toastTimer;
+  function toast(key, vars, tone) {
+    var host = document.querySelector(".gff-toast") || document.body.appendChild(el("div", { "class": "gff-toast", role: "status", "aria-live": "polite" }));
+    host.className = "gff-toast gff-toast-" + (tone || "info") + " is-visible";
+    host.textContent = t(key, vars);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { host.classList.remove("is-visible"); }, 3200);
+  }
+
+  // --- Language selector (part of the app: functional requirement) -------
+  function langSwitch() {
+    var wrap = el("div", { "class": "gff-lang", role: "group", "data-i18n-attr": "aria-label:app.language" }, [icon("globe")]);
+    I.supported.forEach(function (l) {
+      var b = el("button", { type: "button", "class": "gff-lang-btn", "data-lang": l,
+        "data-i18n-attr": "title:" + (l === "en" ? "app.lang.en" : "app.lang.pt") },
+        [i18n(l === "en" ? "app.lang.short.en" : "app.lang.short.pt")]);
+      b.addEventListener("click", function () { I.setLang(l); });
+      wrap.appendChild(b);
+    });
+    function sync() {
+      wrap.querySelectorAll(".gff-lang-btn").forEach(function (b) {
+        b.setAttribute("aria-pressed", String(b.dataset.lang === I.lang));
+      });
+    }
+    I.onChange(sync); sync();
+    return wrap;
+  }
+
+  // --- User block ---------------------------------------------------------
+  function userBlock(p) {
+    var u = window.GFF_CURRENT_USER || p.user;
+    return el("div", { "class": "gff-user" }, [
+      el("div", { "class": "gff-user-text" }, [
+        el("span", { "class": "gff-user-name", text: u.name }),
+        el("span", { "class": "gff-user-meta" }, [
+          i18n("app.badge"), document.createTextNode(" "), el("span", { "class": "gff-code", text: u.badge }),
+          document.createTextNode(" · "), i18n("app.tent"), document.createTextNode(" "), el("span", { "class": "gff-code", text: u.tent })
+        ])
+      ]),
+      el("span", { "class": "gff-avatar", "aria-hidden": "true", text: initials(u.name) })
+    ]);
+  }
+
+  function logo(root, white) {
+    return el("img", { "class": "gff-logo", alt: "Embraer", src: root + "shared/img/" + (white ? "embraer-logo-white.svg" : "embraer-logo-blue.svg") });
+  }
+
+  function navLink(item, active, root, persona) {
+    var a = el("a", { href: item.built ? item.href : "#", role: "menuitem", "class": active ? "active" : "" },
+      [item.icon ? icon(item.icon) : null, i18n(item.key)]);
+    if (active) a.setAttribute("aria-current", "page");
+    if (!item.built) {
+      a.addEventListener("click", function (e) { e.preventDefault(); toast("home.placeholder.title", null, "info"); });
+      a.classList.add("gff-not-built");
+    }
+    return a;
+  }
+
+  // --- Kiosk sign-out (shared screen: always visible) -----------------------
+  function logoutBtn(root, p) {
+    var b = el("button", { type: "button", "class": "btn mx-button btn-default gff-logout" }, [icon("logout"), i18n("app.logout")]);
+    b.addEventListener("click", function () {
+      document.dispatchEvent(new CustomEvent("gff:logout"));
+      window.location.href = (p.kiosk && p.kiosk.loginHref) || "index.html";
+    });
+    return b;
+  }
+
+  // --- Sidebar layout (Atlas_Default) -------------------------------------
+  function buildSidebar(p, root, activeKey) {
+    var ul = el("ul", { role: "menu" });
+    p.nav.forEach(function (item) {
+      var li = el("li", { role: "none", "class": item.key === activeKey ? "active" : "" }, [navLink(item, item.key === activeKey, root, p)]);
+      if (item.children) {
+        var sub = el("ul", { role: "menu", "class": "gff-subnav" });
+        item.children.forEach(function (c) { sub.appendChild(el("li", { role: "none" }, [navLink(c, c.key === activeKey, root, p)])); });
+        li.appendChild(sub);
+      }
+      ul.appendChild(li);
+    });
+    return el("aside", { "class": "region-sidebar", id: "gff-sidebar", "data-i18n-attr": "aria-label:app.menu" }, [
+      el("div", { "class": "gff-sidebar-brand" }, [logo(root, true), el("span", { "class": "gff-appname" }, [i18n("app.name")])]),
+      el("nav", { "class": "mx-navigationtree" }, [el("div", { "class": "navbar-inner" }, [ul])])
+    ]);
+  }
+
+  // --- Topbar menu (Atlas_Topbar) -----------------------------------------
+  function buildTopMenu(p, root, activeKey) {
+    var ul = el("ul", { "class": "nav navbar-nav", role: "menubar" });
+    p.nav.forEach(function (item) {
+      ul.appendChild(el("li", { role: "none", "class": "mx-navbar-item" + (item.key === activeKey ? " active" : "") }, [navLink(item, item.key === activeKey, root, p)]));
+    });
+    return el("nav", { "class": "navbar mx-navbar gff-topmenu", "data-i18n-attr": "aria-label:app.menu" }, [ul]);
+  }
+
+  // --- Prototype bar (NOT part of the app) ---------------------------------
+  function buildProtoBar(p, root) {
+    var select = el("select", { "class": "gff-proto-select", id: "gff-proto-persona", "data-i18n-attr": "aria-label:proto.bar.persona" });
+    (window.GFF_PERSONAS || []).forEach(function (x) {
+      var o = el("option", { value: x.id });
+      o.textContent = x.code + " · " + t("persona." + x.id + ".name");
+      if (x.id === p.id) o.selected = true;
+      select.appendChild(o);
+    });
+    I.onChange(function () {
+      Array.prototype.forEach.call(select.options, function (o) {
+        var x = window.GFF_PERSONA(o.value); o.textContent = x.code + " · " + t("persona." + x.id + ".name");
+      });
+    });
+    select.addEventListener("change", function () {
+      window.location.href = root + "personas/" + select.value + "/index.html";
+    });
+    var hide = el("button", { type: "button", "class": "gff-proto-icon", "data-i18n-attr": "title:proto.bar.hide,aria-label:proto.bar.hide", text: "×" });
+    var extras = el("span", { "class": "gff-proto-extras" });
+    (protoControls || []).forEach(function (c) { extras.appendChild(c); });
+    var bar = el("div", { "class": "gff-proto-bar", role: "region", "data-i18n-attr": "aria-label:proto.bar.label" }, [
+      el("span", { "class": "gff-proto-tag" }, [i18n("proto.bar.label")]),
+      select,
+      extras,
+      el("a", { "class": "gff-proto-link", href: root + "index.html" }, [i18n("proto.bar.hub")]),
+      hide
+    ]);
+    hide.addEventListener("click", function () { bar.classList.add("is-hidden"); });
+    document.addEventListener("keydown", function (e) {
+      if (!e.altKey) return;
+      if (e.code === "KeyH") { e.preventDefault(); bar.classList.toggle("is-hidden"); }
+      if (e.code === "KeyP") { e.preventDefault(); bar.classList.remove("is-hidden"); select.focus(); }
+    });
+    return bar;
+  }
+
+  function build() {
+    var body = document.body;
+    var p = window.GFF_PERSONA(body.dataset.persona);
+    if (!p) { console.error("Unknown persona", body.dataset.persona); return; }
+    var root = body.dataset.root || "../../";
+    var activeKey = body.dataset.nav || "nav.home";
+    var page = document.getElementById("gff-page");
+
+    var menuBtn = el("button", { type: "button", "class": "btn mx-button btn-default gff-menu-toggle", "aria-controls": "gff-sidebar", "aria-expanded": "false",
+      "data-i18n-attr": "aria-label:app.toggleMenu,title:app.toggleMenu" }, [icon("navigation-menu", true)]);
+
+    var context = el("div", { "class": "gff-topbar-context" }, [
+      el("span", { "class": "text-eyebrow" }, [i18n("app.fullName")]),
+      el("span", { "class": "gff-topbar-tent" }, [el("span", { "class": "gff-code", text: p.user.tent }), document.createTextNode(" · " + p.user.tentName)])
+    ]);
+    var kiosk = p.layout === "kiosk";
+    var isPublic = body.hasAttribute("data-public");   // e.g. kiosk login: nobody signed in yet
+    if (kiosk && p.kiosk) {
+      context = el("div", { "class": "gff-topbar-context" }, [
+        el("span", { "class": "text-eyebrow" }, [i18n(p.kiosk.labelKey)]),
+        el("span", { "class": "gff-topbar-tent" }, [el("span", { "class": "gff-code", text: p.kiosk.tent }), document.createTextNode(" · " + p.kiosk.tentName)])
+      ]);
+    }
+    var topbarLeft = el("div", { "class": "gff-topbar-left" }, [p.layout === "sidebar" ? menuBtn : null]);
+    if (p.layout === "topbar" || kiosk) {
+      topbarLeft.appendChild(el("a", { "class": "gff-topbar-brand", href: kiosk && p.kiosk && !isPublic ? (p.kiosk.homeHref || "index.html") : "index.html" }, [logo(root, false), el("span", { "class": "gff-appname" }, [i18n("app.name")])]));
+    }
+    topbarLeft.appendChild(context);
+
+    var topbar = el("header", { "class": "region-topbar" }, [
+      el("div", { "class": "gff-topbar-row" }, [
+        topbarLeft,
+        el("div", { "class": "gff-topbar-right" }, kiosk
+          ? [langSwitch(), isPublic ? null : userBlock(p), isPublic ? null : logoutBtn(root, p)]
+          : [langSwitch(), userBlock(p)])
+      ]),
+      // Atlas_Topbar: menu bar on its own row (wide touch targets on the machine terminal)
+      p.layout === "topbar" ? el("div", { "class": "gff-topbar-navrow" }, [buildTopMenu(p, root, activeKey)]) : null
+    ]);
+
+    var content = el("div", { "class": "region-content", id: "gff-content", tabindex: "-1" }, [el("div", { "class": "mx-placeholder" })]);
+    content.firstChild.appendChild(page);
+
+    var main = el("div", { "class": "gff-main" }, [topbar, content]);
+    var shell = el("div", {
+      "class": "mx-page layout-atlas gff-shell gff-layout-" + p.layout + (p.touch ? " gff-touch" : "") + (isPublic ? " gff-public" : ""),
+      "data-persona": p.id
+    }, [
+      el("a", { "class": "gff-skip", href: "#gff-content" }, [i18n("app.skipToContent")]),
+      p.layout === "sidebar" ? buildSidebar(p, root, activeKey) : null,
+      main
+    ]);
+
+    body.insertBefore(shell, body.firstChild);
+    body.appendChild(buildProtoBar(p, root));
+    body.classList.add("gff-ready", "profile-desktop");
+
+    menuBtn.addEventListener("click", function () {
+      var open = shell.classList.toggle("gff-nav-open");
+      menuBtn.setAttribute("aria-expanded", String(open));
+    });
+
+    document.title = t(activeKey) + " · " + t("app.name") + " · " + p.code;
+    I.onChange(function () { document.title = t(activeKey) + " · " + t("app.name") + " · " + p.code; });
+    I.apply(document);
+  }
+
+  // Pages can add prototype-only controls (scenario switches, demo reset) before DOMContentLoaded
+  var protoControls = [];
+  function addProtoControl(node) { protoControls.push(node); }
+
+  window.GFF_SHELL = { toast: toast, icon: icon, el: el, addProtoControl: addProtoControl };
+  document.addEventListener("DOMContentLoaded", build);
+})();

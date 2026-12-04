@@ -1,0 +1,327 @@
+/* ============================================================================
+   GFF prototype — shell layout + prototype chrome
+   ----------------------------------------------------------------------------
+   Load order on every prototype page:
+     1. vendor/atlas/theme.compiled.css   (Atlas Core, Mendix 11 — base widget CSS)
+     2. vendor/atlas/widgets.css          (pluggable widgets: Data grid 2, Combo box…)
+     3. theme/dist/embraer-ui.css         (our SCSS module, compiled: Embraer tokens)
+     4. shared/css/gff-shell.css          (this file)
+   This file replaces the parts of the Atlas layout that need the Mendix client
+   at runtime (scroll containers, sidebar toggling). Visual values come from the
+   tokens in variables.scss, so nothing here should hard-code brand colours.
+   Rules under "PROTOTYPE CHROME" are not part of the app.
+   ========================================================================== */
+
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--bg-color-secondary);
+  font-family: var(--font-family-base);
+  color: var(--font-color-default);
+  -webkit-font-smoothing: antialiased;
+}
+body:not(.gff-ready) #gff-page { visibility: hidden; }
+
+.gff-code { font-family: var(--font-family-mono); }
+
+/* --- Skip link ------------------------------------------------------------ */
+.gff-skip {
+  position: absolute; left: 8px; top: -48px; z-index: 1000;
+  background: var(--brand-primary); color: #fff; padding: 8px 12px; border-radius: var(--border-radius-default);
+}
+.gff-skip:focus { top: 8px; color: #fff; }
+
+/* --- Shell ---------------------------------------------------------------- */
+.gff-shell.mx-page {
+  display: flex;
+  flex-direction: row;          /* Atlas sets .mx-page to column */
+  min-height: 100vh;
+  background: var(--bg-color-secondary);
+}
+.gff-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Sidebar (Atlas navigation tree on Deep Blue) */
+.gff-shell .region-sidebar {
+  flex: 0 0 var(--navsidebar-width-open, 248px);
+  width: var(--navsidebar-width-open, 248px);
+  background: var(--navigation-sidebar-bg);
+  color: var(--navigation-sidebar-color);
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  z-index: 20;
+}
+.gff-sidebar-brand {
+  display: flex; align-items: center; gap: 12px;
+  height: var(--topbar-minimalheight);
+  padding: 0 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  flex: 0 0 auto;
+}
+.gff-sidebar-brand .gff-logo { height: 18px; width: auto; }
+.gff-appname {
+  font-stretch: var(--font-stretch-heading);
+  font-weight: 700;
+  font-size: 20px;
+  letter-spacing: 0.02em;
+}
+.gff-sidebar-brand .gff-appname { color: #fff; padding-left: 12px; border-left: 1px solid rgba(255,255,255,.3); line-height: 22px; }
+
+.gff-shell .region-sidebar .mx-navigationtree { background: transparent; padding: 12px 0; }
+.gff-shell .region-sidebar .mx-navigationtree ul { list-style: none; margin: 0; padding: 0; }
+.gff-shell .region-sidebar .mx-navigationtree li a {
+  display: flex; align-items: center; gap: 12px;
+  min-height: 44px;
+  padding: 10px 20px;
+  color: var(--navigation-sidebar-color);
+  font-size: var(--font-size-default);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+  border-left: 3px solid transparent;
+  background: transparent;
+}
+.gff-shell .region-sidebar .mx-navigationtree li a [class*="mx-icon-"] { font-size: 20px; width: 20px; opacity: .9; }
+.gff-shell .region-sidebar .mx-navigationtree li a:hover { background: var(--navigation-sidebar-bg-hover); color: #fff; }
+.gff-shell .region-sidebar .mx-navigationtree li a.active {
+  background: var(--navigation-sidebar-bg-active);
+  border-left-color: var(--sky-blue);
+  color: #fff;
+}
+.gff-shell .region-sidebar .mx-navigationtree .navbar-inner ul li a { border-left-color: transparent; }
+.gff-shell .region-sidebar .mx-navigationtree .navbar-inner ul li a.active { border-left-color: var(--sky-blue); }
+.gff-shell .region-sidebar .mx-navigationtree li a:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+.gff-shell .region-sidebar .mx-navigationtree,
+.gff-shell .region-sidebar .mx-navigationtree .navbar-inner,
+.gff-shell .region-sidebar .mx-navigationtree li { border: 0; box-shadow: none; background: transparent; }
+.gff-shell .region-sidebar .mx-navigationtree ul.gff-subnav li a {
+  padding: 8px 20px 8px 55px; min-height: 36px;
+  font-size: 13px; font-weight: 400; color: rgba(255,255,255,.82);
+}
+.gff-shell .region-sidebar .mx-navigationtree ul.gff-subnav li a:hover { color: #fff; }
+.gff-not-built { }
+
+/* Topbar */
+.gff-shell .region-topbar {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; flex-direction: column;
+  background: var(--navigation-topbar-bg);
+  border-bottom: 1px solid var(--border-color-default);
+}
+.gff-topbar-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  min-height: var(--topbar-minimalheight);
+  padding: 0 24px 0 16px;
+}
+.gff-layout-sidebar .gff-topbar-row { padding-left: 32px; }
+.gff-topbar-navrow { border-top: 1px solid var(--border-color-default); padding: 0 8px; overflow-x: auto; }
+.gff-topbar-left, .gff-topbar-right { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.gff-topbar-context { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
+.gff-topbar-context .text-eyebrow { font-size: 11px; }
+.gff-topbar-tent { font-weight: var(--font-weight-medium); color: var(--font-color-header); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gff-topbar-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+.gff-topbar-brand .gff-logo { height: 18px; }
+.gff-layout-topbar .gff-topbar-context { padding-left: 16px; border-left: 1px solid var(--border-color-default); }
+.gff-topbar-brand .gff-appname { color: var(--brand-primary); padding-left: 12px; border-left: 1px solid var(--border-color-default); line-height: 22px; }
+.gff-topbar-brand:hover { text-decoration: none; }
+
+.gff-menu-toggle.btn { display: none; padding: 6px 8px; border-color: transparent; }
+.gff-menu-toggle [class*="mx-icon-"] { font-size: 22px; }
+
+/* Topbar menu (Atlas_Topbar) — selectors are deliberately specific to beat Atlas .mx-navbar rules */
+.gff-shell .gff-topmenu.navbar.mx-navbar { margin: 0; min-height: 0; border: 0; background: transparent; padding: 0; }
+.gff-shell .gff-topmenu.mx-navbar ul.navbar-nav { display: flex; flex-wrap: nowrap; float: none; margin: 0; padding: 0; list-style: none; }
+.gff-shell .gff-topmenu.mx-navbar ul.navbar-nav > li { float: none; margin: 0; padding: 0; height: auto; }
+.gff-shell .gff-topmenu.mx-navbar ul.navbar-nav > li > a,
+.gff-topmenu .navbar-nav > li > a {
+  display: flex; align-items: center; gap: 8px;
+  height: var(--topbar-minimalheight);
+  padding: 0 16px;
+  margin: 0;
+  color: var(--navigation-topbar-color);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: transparent;
+}
+.gff-topmenu .navbar-nav > li > a [class*="mx-icon-"] { font-size: 18px; }
+.gff-shell .gff-topmenu.mx-navbar ul.navbar-nav > li > a:hover { background: var(--navigation-topbar-bg-hover); color: var(--navigation-topbar-color-hover); }
+.gff-shell .gff-topmenu.mx-navbar ul.navbar-nav > li > a.active { color: var(--navigation-topbar-color-active); border-bottom-color: var(--topbar-border-active-color); }
+.gff-touch .gff-topmenu.mx-navbar ul.navbar-nav > li > a { padding: 0 20px; font-size: var(--font-size-large); }
+.gff-layout-topbar .gff-topmenu.mx-navbar ul.navbar-nav > li > a { height: 56px; }
+
+/* Language selector (app feature) */
+.gff-lang {
+  display: inline-flex; align-items: center; gap: 2px;
+  padding: 2px 2px 2px 8px;
+  border: 1px solid var(--border-color-default);
+  border-radius: var(--border-radius-full);
+  color: var(--font-color-detail);
+}
+.gff-lang > [class*="mx-icon-"] { font-size: 16px; margin-right: 4px; }
+.gff-lang-btn {
+  border: 0; background: transparent; cursor: pointer;
+  font: inherit; font-size: 12px; font-weight: 600; letter-spacing: .04em;
+  min-width: 36px; height: 28px; padding: 0 10px;
+  border-radius: var(--border-radius-full);
+  color: var(--font-color-detail);
+}
+.gff-lang-btn:hover { color: var(--brand-primary); background: var(--bg-color-secondary); }
+.gff-lang-btn[aria-pressed="true"] { background: var(--brand-primary); color: #fff; }
+.gff-lang-btn:focus-visible { outline: 2px solid var(--focus-color-default); outline-offset: 2px; }
+.gff-touch .gff-lang-btn { height: 36px; min-width: 44px; font-size: 13px; }
+
+/* User block */
+.gff-user { display: flex; align-items: center; gap: 10px; }
+.gff-user-text { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.25; }
+.gff-user-name { font-weight: var(--font-weight-semibold); color: var(--font-color-header); white-space: nowrap; }
+.gff-user-meta { font-size: var(--font-size-small); color: var(--font-color-detail); white-space: nowrap; }
+.gff-avatar {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; border-radius: 50%;
+  background: var(--brand-tertiary); color: #fff;
+  font-weight: 600; font-size: 13px; letter-spacing: .02em;
+}
+
+/* Content region */
+.gff-shell .region-content { flex: 1 1 auto; padding: var(--layout-spacing); outline: none; }
+body.gff-ready .gff-shell .region-content { padding-bottom: 96px; } /* room for the prototype bar */
+.gff-shell .region-content > .mx-placeholder { max-width: var(--max-page-width); margin: 0 auto; }
+
+/* Responsive */
+@media (max-width: 991px) {
+  .gff-menu-toggle.btn { display: inline-flex; }
+  .gff-shell .region-sidebar {
+    position: fixed; left: 0; top: 0; bottom: 0;
+    transform: translateX(-100%); transition: transform .2s ease;
+    box-shadow: 4px 0 16px rgba(10, 26, 92, .25);
+  }
+  .gff-shell.gff-nav-open .region-sidebar { transform: none; }
+  .gff-topbar-context .text-eyebrow, .gff-user-text { display: none; }
+  .gff-shell .region-content { padding: var(--t-layout-spacing); }
+  .gff-layout-topbar .gff-topmenu .navbar-nav > li > a [data-i18n] { display: none; }
+}
+@media (min-width: 992px) {
+  .gff-layout-topbar .gff-menu-toggle.btn { display: none; }
+}
+@media (max-width: 575px) {
+  .gff-topbar-context, .gff-lang > [class*="mx-icon-"] { display: none; }
+  .gff-topbar-row { padding: 0 12px; gap: 8px; }
+  .gff-layout-sidebar .gff-topbar-row { padding-left: 12px; }
+  .gff-topbar-brand .gff-appname { display: none; }
+}
+
+/* Toast (Mendix message bar look) */
+.gff-toast {
+  position: fixed; left: 50%; top: 72px; transform: translate(-50%, -12px);
+  opacity: 0; pointer-events: none; transition: opacity .15s, transform .15s;
+  z-index: 200; max-width: min(560px, 92vw);
+  padding: 12px 16px; border-radius: var(--border-radius-md);
+  background: var(--message-bar-bg); box-shadow: var(--message-bar-shadow);
+  border-left: 4px solid var(--brand-secondary);
+  font-weight: var(--font-weight-medium);
+}
+.gff-toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+.gff-toast-success { border-left-color: var(--brand-success); }
+.gff-toast-warning { border-left-color: var(--brand-warning); }
+.gff-toast-danger { border-left-color: var(--brand-danger); }
+
+/* Shared page helpers used by persona pages */
+.gff-grid { display: grid; gap: var(--spacing-md); }
+.gff-grid-kpi { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.gff-card {
+  background: var(--bg-card); border: 1px solid var(--border-color-default);
+  border-radius: var(--border-radius-md); padding: var(--spacing-lg);
+}
+.gff-section-title { margin: var(--spacing-xl) 0 var(--spacing-md); }
+.gff-dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 24px; margin: 0; }
+.gff-dl dt { color: var(--font-color-detail); font-weight: 400; }
+.gff-dl dd { margin: 0; font-weight: var(--font-weight-medium); }
+
+/* ============================================================================
+   PROTOTYPE CHROME — not part of the GFF app
+   ========================================================================== */
+.gff-proto-bar {
+  position: fixed; left: 16px; bottom: 16px; z-index: 500;
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 6px 6px 10px;
+  background: #fffdf5;
+  border: 1.5px dashed #b07a00;
+  border-radius: 10px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .14);
+  font: 500 12px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #3d2c00;
+}
+.gff-proto-bar.is-hidden { display: none; }
+.gff-proto-tag {
+  text-transform: uppercase; letter-spacing: .08em; font-weight: 700; font-size: 10px;
+  color: #7a5400;
+}
+.gff-proto-select {
+  font: inherit; padding: 5px 8px; border: 1px solid #d9c38a; border-radius: 6px; background: #fff; color: #222; max-width: 280px;
+}
+.gff-proto-link { color: #6b4a00; text-decoration: underline; padding: 4px 6px; }
+.gff-proto-icon {
+  border: 0; background: transparent; cursor: pointer; font-size: 18px; line-height: 1; color: #7a5400;
+  width: 26px; height: 26px; border-radius: 6px;
+}
+.gff-proto-icon:hover { background: #f3e7c6; }
+.gff-proto-select:focus-visible, .gff-proto-link:focus-visible, .gff-proto-icon:focus-visible { outline: 2px solid #b07a00; outline-offset: 1px; }
+@media print { .gff-proto-bar { display: none; } }
+
+/* ============================================================================
+   KIOSK LAYOUT (P6 · shared touch screen) — topbar only, no menu
+   ========================================================================== */
+.gff-layout-kiosk .gff-topbar-row { min-height: 72px; padding: 0 24px; }
+.gff-layout-kiosk .gff-topbar-brand .gff-logo { height: 20px; }
+.gff-layout-kiosk .gff-topbar-context { padding-left: 16px; border-left: 1px solid var(--border-color-default); }
+.gff-layout-kiosk .gff-menu-toggle.btn { display: none !important; }
+.gff-layout-kiosk .gff-lang-btn { height: 40px; min-width: 52px; font-size: 14px; }
+.gff-layout-kiosk .gff-avatar { width: 44px; height: 44px; font-size: 15px; }
+.gff-layout-kiosk .gff-user-name { font-size: 16px; }
+.gff-logout.btn { min-height: 48px; padding: 0 18px; gap: 8px; font-weight: 600; }
+.gff-logout [class*="mx-icon-"] { font-size: 20px; }
+.gff-layout-kiosk .region-content { padding: 28px 32px 120px; }
+.gff-layout-kiosk .region-content > .mx-placeholder { max-width: 1440px; }
+@media (max-width: 991px) {
+  .gff-layout-kiosk .gff-user-text { display: flex; }
+}
+
+/* Session-ending banner (kiosk) */
+.gff-session-banner {
+  position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 300;
+  padding: 16px 24px; border-radius: var(--border-radius-md);
+  background: var(--brand-tertiary); color: #fff; font-size: 18px; font-weight: 600;
+  box-shadow: 0 8px 24px rgba(10, 26, 92, .35);
+}
+
+/* Mendix pop-up page (runtime positioning the Mendix client normally does) */
+.gff-shell ~ .mx-underlay, body > .mx-underlay { position: fixed; inset: 0; background: rgba(10, 26, 92, .45); z-index: 400; }
+body > .modal-dialog.mx-dialog {
+  position: fixed; left: 0; right: 0; top: 12vh; margin: 0 auto !important; transform: none; z-index: 401;
+  width: min(640px, 92vw); max-height: 88vh; margin: 0; display: flex; flex-direction: column;
+}
+body > .modal-dialog.mx-dialog .modal-content { background: #fff; display: flex; flex-direction: column; max-height: 88vh; border-radius: var(--border-radius-lg); overflow: hidden; border: 0; box-shadow: 0 20px 48px rgba(10, 26, 92, .35); }
+body > .modal-dialog.mx-dialog .modal-header { padding: 20px 24px; border-bottom: 1px solid var(--border-color-default); display: flex; gap: 12px; align-items: center; }
+body > .modal-dialog.mx-dialog .modal-title { margin: 0; font-size: 22px; }
+body > .modal-dialog.mx-dialog .modal-header, body > .modal-dialog.mx-dialog .modal-body, body > .modal-dialog.mx-dialog .modal-footer { background: #fff; position: relative; }
+body > .modal-dialog.mx-dialog .modal-body { padding: 20px 24px; overflow: auto; font-size: 17px; }
+body > .modal-dialog.mx-dialog .modal-footer { padding: 16px 24px; border-top: 1px solid var(--border-color-default); display: flex; justify-content: flex-end; gap: 12px; flex-wrap: wrap; }
+body > .modal-dialog.mx-dialog.is-danger .modal-header { border-top: 6px solid var(--brand-danger); }
+body > .modal-dialog.mx-dialog.is-danger .modal-header [class*="mx-icon-"] { color: var(--brand-danger); font-size: 28px; }
+
+/* Prototype bar extras */
+.gff-proto-extras { display: inline-flex; align-items: center; gap: 6px; }
+.gff-proto-extras:empty { display: none; }
+.gff-proto-btn { font: inherit; padding: 5px 10px; border: 1px solid #d9c38a; border-radius: 6px; background: #fff; color: #3d2c00; cursor: pointer; }
+.gff-proto-btn:hover { background: #f3e7c6; }
+.gff-proto-check { display: inline-flex; align-items: center; gap: 4px; padding: 0 4px; }

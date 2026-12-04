@@ -1,0 +1,236 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CDU-L06b · Associar Funcionários Produção ao Grupo Para Empréstimo</title><link rel="stylesheet" href="../../theme/dist/embraer-ui.css"><style>
+body{margin:0;background:#eff4f7;font-family:var(--font-family-base);color:#1e3137}
+.top{background:#fff;border-bottom:1px solid #cfdde5;padding:12px 24px;display:flex;gap:16px;align-items:center;position:sticky;top:0}
+.top img{height:16px}.top a{font-size:13px}
+.wrap{max-width:1400px;margin:0 auto;padding:24px}
+h1{font-stretch:75%;color:#0a1a5c;margin:0 0 4px;font-size:32px}
+.meta{color:#5c6c74;margin:0 0 16px}
+.note{background:#fff4d1;border:1px solid #e6c46a;border-radius:6px;padding:10px 14px;font-size:13px;margin-bottom:16px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.col{background:#fff;border:1px solid #cfdde5;border-radius:8px;padding:16px;min-width:0}
+.col h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:#5c6c74;margin:0 0 8px;font-stretch:112%}
+pre{white-space:pre-wrap;font:12px/1.5 var(--font-family-mono);margin:0}
+.figs{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+.figs figure{margin:0;background:#fff;border:1px solid #cfdde5;border-radius:8px;padding:8px;max-width:100%}
+.figs img{max-width:min(640px,100%);display:block}.figs figcaption{font-size:12px;color:#5c6c74;margin-top:4px}
+table{border-collapse:collapse;width:100%;background:#fff}td,th{border-bottom:1px solid #dee9ef;padding:8px 10px;text-align:left;font-size:14px}th{background:#eff4f7}
+@media(max-width:900px){.cols{grid-template-columns:1fr}}
+</style></head><body><div class="top"><a href="../../index.html"><img src="../../shared/img/embraer-logo-blue.svg" alt="Embraer"></a><a href="index.html">RFP use cases / Casos de uso</a></div><div class="wrap"><p class="meta"><a href="CDU-L05b.html">← L05b</a> &nbsp; <a href="CDU-L07b.html">L07b →</a></p><h1>CDU-L06b · Associar Funcionários Produção ao Grupo Para Empréstimo</h1><p class="meta">EN: Assign Production Employees to Loan Group · Logística / Logistics · RFP p.140</p><div class="note">Raw PDF extraction. Neighbouring use cases can bleed in at the start/end; tables that wrap across pages may be split. The RFP treats use cases as intent, not literal specs.</div><div class="cols"><div class="col"><h2>Português</h2><pre>&lt;!-- p.140 --&gt;
+Regras de Negócio         Atributos a serem       Observação
+[RN01]:                   exibidos
+No Fluxo Básico [P01],      Tenda                 Somente Informativo
+Alterar Grupo              Código do Grupo         Somente Informativo
+                    Nome do Grupo (Alterar)    Alterar
+                    Nome do Usuário           Alterar
+                         Data de Criação             Alterar
+                         Data de Atualização         Alterar
+Regras de Negócio         Atributos a ser          Observação
+[RN04]:                   excluído
+No Fluxo Alternativo [A03],   Código do Grupo
+Excluir
+
+   •  CDU-L06 - Associar Funcionários Produção ao Grupo Para Empréstimo
+Nome do CDU: L06     Associar Funcionários Produção ao Grupo Para Empréstimo
+CDU Geral
+Ator:                       Supervisor
+Resumo:                  Este Caso de Uso descreve os passos necessários para um Gestor Associar
+                         Operadores ao Grupo para Empréstimo
+Pré-Condições:            Supervisor deve efetuar o login no sistema.
+                         Permissão de Acesso
+                                  Existir uma Tenda Padrão para o Supervisor
+                                  Existir um Grupo Cadastrado
+Pós-Condições:
+Fluxo Básico:               [P01] O Sistema exibe a tela de Cadastro de Grupo de Associar Operadores ao
+Solicitar Empréstimo de     Grupo para Empréstimo
+Ferramenta Avulsa           [P02] O Sistema informa a Tenda do Supervisor pré-cadastrado.
+                             [P03] O Supervisor entra com o Grupo
+                             [P04] O Supervisor entra com os Operadores do Grupo. (Chapa) ou a Área do
+                            Funcionário
+                             [P05] O Sistema informa o nome dos Operadores.
+                             [P06] O Supervisor pressiona o botão “Incluir” a Operador.
+                             [P07] O Sistema exibe o Operador na lista
+                             [P08] O Supervisor aciona o Botão “Salvar” Operadores.
+                             [P09] O Sistema valida os dados.
+                             [P10] O Caso de uso se encerra.
+Fluxo Alternativo[A01]:     [P01] O Sistema exibe a tela de pesquisa
+No Passo [P01] do Fluxo     [P02] O Supervisor escolhe por qual campo deseja pesquisar.
+básico, o Supervisor         [P03] O Supervisor informa os dados da pesquisa
+aciona o botão “Pesquisar    [P04] O Supervisor aciona o botão “Pesquisar”
+Operadores do Grupo”       [P05] O Sistema exibe os registros encontrados.
+                             [P06] O Caso de uso se encerra
+Fluxo Alternativo[A02]:     [P01] O Supervisor inicia uma Pesquisa.
+No Passo [P01] do Fluxo     [P02] O Sistema exibe os registros encontrados.
+básico, o Supervisor         [P03] O Supervisor seleciona o registro desejado
+aciona o botão “Alterar”      [P04] O Supervisor altera os dados necessários
+                             [P05] O Supervisor aciona o botão “Alterar”
+                             [P06] O Sistema valida os dados.
+                             [P07] O Sistema salva as informações na base de dados.
+                             [P08] O Caso de uso se encerra
+Fluxo Alternativo[A03]:     [P01] O Supervisor inicia uma Pesquisa.
+No Passo [P01] do Fluxo     [P02] O Sistema exibe os registros encontrados.
+básico, o Supervisor         [P03] O Supervisor seleciona o registro desejado
+aciona o botão “Excluir”      [P04] O Supervisor aciona o botão “Excluir”
+
+&lt;!-- p.141 --&gt;
+[P05] O Sistema emite uma mensagem “Deseja excluir o registro selecionado? ”
+                             [P06] O Supervisor aciona a tecla “Sim”
+                             [P07] O Sistema exclui o registro selecionado na base de dados
+                             [P08] O Caso de uso se encerra
+Fluxo Alternativo [A04]:    [P01] O Sistema exporta os dados para o Aplicativo Microsoft Excel
+No Passo [A01][P05] do      [P02] O Sistema abre o Microsoft Excel com os dados da pesquisa.
+Fluxo Alternativo, o          [P03] O Caso de uso se encerra
+Supervisor aciona o botão
+“Exportar”
+Regras de Negócio         Atributos a serem        Obrigatório?  Limite  Observação
+[RN01]:                   exibidos
+No Fluxo Básico [P01],      Tenda                 Sim                       Lista de Tenda
+Associar Operador ao       Grupo                 Sim          9        Lista de Grupos
+Grupo                    Código do Operador      Sim          9       Sequencial
+                         Operador               Sim          9      Chapa
+                    Nome do Operador       Não          40     Somente Informativo
+                    Nome do Usuário        Sim          40      Login do usuário
+                         Data de Criação         Sim                  Data de Criação do Registro
+                         Data de Atualização      Sim                  Data de Atualização do
+                                                                                Registro
+Regras de Negócio         Atributos a serem       Observação
+[RN01]:                   exibidos
+No Fluxo Básico [P01],      Tenda                 Somente Informativo
+Alterar Grupo             Grupo                 Somente Informativo
+                         Código do Operador      Somente Informativo
+                         Operador                    Alterar
+                    Nome do Operador       Somente Informativo
+                    Nome do Usuário          Login do usuário
+                         Data de Criação          Data de Criação do Registro
+                         Data de Atualização       Data de Atualização do Registro
+Regras de Negócio         Atributos a ser          Observação
+[RN04]:                   excluído
+No Fluxo Alternativo [A03],
+Excluir
+                         Código do Operador
+
+   •  CDU-L07 - Associar Ferramentas ao Operador Para Empréstimo
+Nome do CDU: L07   Associar Ferramentas ao Operador para Empréstimo
+CDU Geral
+Ator:                     Supervisor
+Resumo:                 Este Caso de Uso descreve os passos necessários para um Supervisor Associar
+                        Ferramentas ao Operador para Empréstimo
+Pré-Condições:           Supervisor deve efetuar o login no sistema.
+                        Permissão de Acesso
+                                Existir uma Tenda Padrão para o Supervisor
+                                Existir um Grupo Cadastrado
+                                Existir um Operador Associado ao Grupo
+Pós-Condições:
+Fluxo Básico:             [P01] O Sistema exibe a tela de Cadastro de Grupo de Associar Operadores ao
+Solicitar Empréstimo de    Grupo para Empréstimo
+Ferramenta Avulsa         [P02] O Sistema informa a Tenda do Supervisor pré-cadastrado.
+                           [P03] O Supervisor entra com o Grupo
+                           [P04] O Supervisor entra com o Operadores. (Chapa)</pre></div><div class="col"><h2>English</h2><pre>&lt;!-- p.140 --&gt;
+Business Rules             Attributes to be         Note
+[RN01]:                   displayed
+In Basic Flow [P01],          Tool Crib                  Display Only
+Edit Group                Group Code               Display Only
+                        Group Name (Edit)          Edit
+                          User Name                  Edit
+                             Creation Date               Edit
+                         Update Date               Edit Note
+Business Rules             Attributes to be
+[RN04]:                    deleted
+In Alternative Flow [A03],    Group Code
+Delete
+
+   •   CDU-L06 - Assign Production Employees to Loan Group
+Use Case (CDU) Name: L06 Assign Production Employees to Loan Group
+General CDU
+Actor:                      Supervisor
+Summary:                  This Use Case describes the steps required for a Manager to Assign Operators
+                                to a Loan Group
+Preconditions:                 Supervisor must log in to the system.
+                         Access Permission
+                     A Default Tool Crib exists for the Supervisor
+                    A Registered Group exists
+Postconditions:
+Basic Flow:                 [P01] The System displays the Assign Operators to Loan Group registration
+Request Loan of            screen
+Loose Tool                  [P02] The System displays the Supervisor&#x27;s pre-registered Tool Crib.
+                             [P03] The Supervisor enters the Group
+                             [P04] The Supervisor enters the Group Operators (Badge) or the Employee&#x27;s
+                          Area
+                             [P05] The System displays the Operators&#x27; names.
+                             [P06] The Supervisor presses the &quot;Add&quot; Operator button.
+                             [P07] The System displays the Operator in the list
+                             [P08] The Supervisor clicks the &quot;Save&quot; Operators Button.
+                             [P09] The System validates the data.
+                             [P10] The Use case ends.
+Alternative Flow [A01]:     [P01] The System displays the search screen
+In Step [P01] of the Basic     [P02] The Supervisor chooses which field to search by.
+Basic Flow, the Supervisor      [P03] The Supervisor enters the search data
+clicks the &quot;Search            [P04] The Supervisor clicks the &quot;Search&quot; button
+Group Operators&quot; button       [P05] The System displays the records found.
+                             [P06] The Use case ends
+Alternative Flow [A02]:     [P01] The Supervisor starts a Search.
+In Step [P01] of the Basic      [P02] The System displays the records found.
+Basic Flow, the Supervisor    [P03] The Supervisor selects the desired record
+clicks the &quot;Edit&quot; button        [P04] The Supervisor edits the necessary data
+                             [P05] The Supervisor clicks the &quot;Edit&quot; button
+                             [P06] The System validates the data.
+                             [P07] The System saves the information to the database.
+                             [P08] The Use case ends
+Alternative Flow [A03]:     [P01] The Supervisor starts a Search.
+In Step [P01] of the Basic      [P02] The System displays the records found.
+Basic Flow, the Supervisor    [P03] The Supervisor selects the desired record
+clicks the &quot;Delete&quot; button     [P04] The Supervisor clicks the &quot;Delete&quot; button
+
+&lt;!-- p.141 --&gt;
+[P05] The System displays the message &quot;Do you want to delete the selected
+                             record?&quot; [P06] The Supervisor presses &quot;Yes&quot;
+                             [P07] The System deletes the selected record from the database
+                             [P08] The Use case ends
+Alternative Flow [A04]:     [P01] The System exports the data to the Microsoft Excel Application
+In Step [A01][P05] of the     [P02] The System opens Microsoft Excel with the search data.
+Alternative Flow, the         [P03] The Use case ends
+Supervisor clicks the button
+&quot;Export&quot;
+Business Rules             Attributes to be         Required?     Limit   Note
+[RN01]:                   displayed
+In Basic Flow [P01],          Tool Crib                Yes                     Tool Crib List
+Assign Operator to         Group                  Yes          9       Group List
+Group                      Operator Code           Yes          9        Sequential
+                           Operator                Yes          9      Badge
+                           Operator Name         No           40       Display Only
+                          User Name              Yes          40      User login
+                             Creation Date            Yes                  Record    Creation   Date
+                         Update Date             Yes                  Record Update Date
+
+Business Rules             Attributes to be         Note
+[RN01]:                   displayed
+In Basic Flow [P01],          Tool Crib                  Display Only
+Edit Group                Group                     Display Only
+                           Operator Code             Display Only
+                           Operator                    Edit
+                           Operator Name            Display Only
+                          User Name              User login
+                             Creation Date            Record  Creation Date Record
+                         Update Date             Update Date Note
+Business Rules             Attributes to be
+[RN04]:                    deleted
+In Alternative Flow [A03],
+Delete
+                           Operator Code
+
+   •   CDU-L07 - Assign Tools to Operator for Loan
+Use Case (CDU) Name: L07 Assign Tools to Operator for Loan
+General CDU
+Actor:                    Supervisor
+Summary:                This Use Case describes the steps required for a Supervisor to Assign Tools to an
+                          Operator for Loan
+Preconditions:            Supervisor must log in to the system.
+                        Access Permission
+                   A Default Tool Crib exists for the Supervisor
+                   A Registered Group exists
+                     An Operator Assigned to the Group exists
+Postconditions:
+Basic Flow:               [P01] The System displays the Assign Operators to Loan Group registration screen
+Request Loan of
+Loose Tool                 [P02] The System displays the Supervisor&#x27;s pre-registered Tool Crib.
+                           [P03] The Supervisor enters the Group
+                             [P04] The Supervisor enters the Operators (Badge)</pre></div></div></div></body></html>

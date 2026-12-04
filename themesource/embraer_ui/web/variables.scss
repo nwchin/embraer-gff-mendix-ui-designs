@@ -1,0 +1,584 @@
+// =====================================================================================================================
+//  EMBRAER GFF — DESIGN TOKENS (variables.scss)
+//  Module: embraer_ui (copy of the Siemens Mendix UI SCSS starter module, re-tokenized for Embraer)
+//  Target: Mendix 11.12 / Atlas Core (Atlas 4, CSS-custom-property based)
+//
+//  SOURCE OF VALUES
+//  Values come from Embraer's public website (embraer.com, :root custom properties + computed styles, Dec 2026).
+//  Embraer's internal design system sits behind a VDI; when we get screenshots from it, update the tokens
+//  marked  [PUBLIC-SITE]  first. Tokens marked  [DERIVED]  are our own choices built from the public palette
+//  (status colors, input borders, hover/active steps) and must keep WCAG AA contrast if changed.
+//
+//  embraer.com :root (verbatim names)          → token here
+//    --Embraer_Blue  #100590                   → --brand-primary            (logo uses #100690)
+//    --Light_Blue    #005baf                   → --brand-secondary          (links, interactive)
+//    --Deep_Blue     #0a1a5c                   → --brand-tertiary           (sidebar, headings)
+//    --Grey1         #dee9ef                   → --grey-1                   (dividers, subtle fills)
+//    --Grey2         #a3b5bf                   → --grey-2                   (disabled, decorative only)
+//    --Grey3         #5c6c74                   → --grey-3                   (detail text)
+//    --Grey4         #1e3137                   → --grey-4                   (body text, footer)
+//    page tint       #eff4f7                   → --bg-color-secondary
+//
+//  TYPE
+//  embraer.com uses GT America (commercial; Light, Compressed, Extended, Mono cuts). We can't ship it in Mendix
+//  without a license, so we use Google Fonts:
+//    GT America (Light/Regular/Extended)  → Archivo  (grotesque; variable wdth 62–125 covers compressed + extended)
+//    GT America Compressed (headings)     → Archivo at font-stretch 75%
+//    GT America Mono                      → IBM Plex Mono (tool codes, PNs, T-codes, badge numbers)
+// =====================================================================================================================
+
+// Font Family Import (Mendix: Atlas reads $font-family-import to emit the @import)
+$font-family-import: "https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=IBM+Plex+Mono:wght@400;500;600&display=swap";
+$font-family-heading-import: false; // same family as body (Archivo), so no second import
+
+:root {
+    //*-- COLORS -----------------------------------------------------------------------------------------------------*\\
+
+    // Brand Colors [PUBLIC-SITE]
+    --brand-primary: #100590;   // Embraer Blue
+    --brand-secondary: #005baf; // Light Blue
+    --brand-tertiary: #0a1a5c;  // Deep Blue
+
+    --brand-gradient: linear-gradient(90deg, #0a1a5c 0%, #100590 55%, #005baf 100%);
+
+    // Embraer neutrals [PUBLIC-SITE]
+    --grey-1: #dee9ef;
+    --grey-2: #a3b5bf;
+    --grey-3: #5c6c74;
+    --grey-4: #1e3137;
+    --sky-blue: #82a7c7;        // light accent text used on dark hero images
+
+    // Embraer blue ramp [DERIVED] — replaces the starter's "Siemens Variants" (deep-blue-*)
+    --deep-blue-850: #070f3d;
+    --deep-blue-800: #0a1a5c;
+    --deep-blue-700: #100590;
+    --deep-blue-600: #2a2f9e;
+    --deep-blue-550: #3b45ad;
+    --deep-blue-500: #005baf;
+    --deep-blue-400: #4a86c4;
+    --deep-blue-300: #82a7c7;
+    --deep-blue-200: #b9cee0;
+    --deep-blue-100: #dee9ef;
+    --deep-blue-080: #eff4f7;
+
+    // Kept from the starter for compatibility; remapped to Embraer greys [DERIVED]
+    --sand-200: #eff4f7;
+    --sand-500: #dee9ef;
+    --sand-800: #a3b5bf;
+
+    --blue-200: #82a7c7;
+    --blue-500: #005baf;
+    --blue-800: #0a1a5c;
+
+    --green-200: #9fd8b3;
+    --green-500: #1d8a4a;
+    --green-800: #0f5a2e;
+
+    --purple-200: #b9b4f0;
+    --purple-500: #3b2fc4;
+    --purple-800: #100590;
+
+    // Interactive fills [DERIVED]
+    --blue-autofill: #e3eef8;
+    --interactive-green: #d7f0e0;
+    --interactive-yellow: #fff4d1;
+    --interactice-red: #fbe0e3;   // (sic) starter spelling, kept so existing references resolve
+    --interactive-red: #fbe0e3;
+
+    // Status Colors [DERIVED] — all ≥ 4.5:1 on white for text use
+    --brand-success: #1d7a3e;
+    --brand-warning: #a65f00;     // amber, darkened for AA text contrast
+    --brand-danger: #c8102e;
+    --brand-info: #005baf;
+    --badge-default: #005baf;
+
+    // Neutrals
+    --color-white: #ffffff;
+    --color-black: #000000;
+    --gray-primary: #5c6c74;
+    --gray: var(--gray-primary);
+    --gray-tertiary: #a3b5bf;
+
+    // Type Colors
+    --font-color-default: #1e3137;   // Grey4
+    --font-color-detail: #5c6c74;    // Grey3
+    --font-color-header: #0a1a5c;    // Deep Blue
+    --link-color: #005baf;
+    --link-hover-color: #100590;
+
+    // Element Colors
+    --border-color-default: #cfdde5; // between Grey1 and Grey2, visible on white and on #eff4f7
+    --focus-color-default: #005baf;
+    --bg-color: #ffffff;
+    --bg-color-secondary: #eff4f7;
+    --bg-card: #ffffff;
+
+    --box-shadow-default: none;
+    --shadow-card: 0 1px 2px rgba(10, 26, 92, 0.06), 0 2px 8px rgba(10, 26, 92, 0.06);
+
+    //*-- FONTS -----------------------------------------------------------------------------------------------------*\\
+
+    --font-family-base: "Archivo", "Helvetica Neue", Arial, sans-serif;
+    --font-family-heading: "Archivo", "Helvetica Neue", Arial, sans-serif;
+    --font-family-mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+    --font-stretch-heading: 75%;   // GT America Compressed feel
+    --font-stretch-label: 100%;
+    --font-stretch-eyebrow: 112%;  // GT America Extended feel (small caps-like labels)
+
+    // Font Sizes
+    --font-size-default: 14px;
+    --font-size-small: 12px;
+    --font-size-large: 16px;
+    --font-size-xl: 18px;
+    --font-size-xxl: 2rem;
+
+    // Font Size Headers
+    --font-size-h1: 36px;
+    --font-size-h2: 28px;
+    --font-size-h3: 22px;
+    --font-size-h4: 18px;
+    --font-size-h5: var(--font-size-default);
+    --font-size-h6: 12px;
+
+    --font-header-margin: 0 0 8px 0;
+
+    // Font Weight
+    --font-weight-light: 300;
+    --font-weight-normal: 400;
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+    --font-weight-bold: 700;
+
+    // Font Weight Headers
+    --font-weight-h1: 600;
+    --font-weight-h2: 600;
+    --font-weight-h3: 600;
+    --font-weight-h4: 600;
+    --font-weight-h5: 600;
+    --font-weight-h6: 600;
+
+    // Line Height
+    --line-height-base: 1.45;
+    --line-height-large: 1.45;
+    --line-height-small: 1.5;
+    --line-height-xl: 1.3;
+    --line-height-xxl: 1.1;
+
+    // Icon Size
+    --icon-size: 16px;
+    --brand-logo: false;
+    --brand-logo-height: 22px;
+    --brand-logo-width: 132px;
+    --navbar-brand-name: var(--brand-primary);
+
+    //*-- SPACING ---------------------------------------------------------------------------------------------------*\\
+    --spacing-unit: 16px;
+    --spacing-xs: calc(0.25 * var(--spacing-unit));  // 4px
+    --spacing-sm: calc(0.5 * var(--spacing-unit));   // 8px
+    --spacing-mds: calc(0.75 * var(--spacing-unit)); // 12px
+    --spacing-md: calc(1 * var(--spacing-unit));     // 16px
+    --spacing-mdl: calc(1.25 * var(--spacing-unit)); // 20px
+    --spacing-lg: calc(1.5 * var(--spacing-unit));   // 24px
+    --spacing-xl: calc(2 * var(--spacing-unit));     // 32px
+    --spacing-xxl: calc(3 * var(--spacing-unit));    // 48px
+
+    //*-- BORDERS ---------------------------------------------------------------------------------------------------*\\
+    // embraer.com is mostly square-cornered; we keep small radii for a calmer, enterprise feel
+    --border-radius-default: 4px;
+    --border-radius-sm: 2px;
+    --border-radius-md: 6px;
+    --border-radius-lg: 12px;
+    --border-radius-full: 9999px;
+
+    --border-width-default: 1px;
+    --border-width-md: 2px;
+    --border-width-lg: 4px;
+
+    //*-- SIDEBAR (Deep Blue rail, like embraer.com footer/hero) ---------------------------------------------------*\\
+    --navsidebar-width-closed: 56px;
+    --navigation-item-height: unset;
+
+    --sidebar-icon-width: 56px;
+    --sidebar-icon-height: 48px;
+
+    --navigation-sidebar-bg: #0a1a5c;
+    --navigation-sidebar-color: #ffffff;
+    --navigation-sidebar-bg-hover: #13277a;
+    --navigation-sidebar-color-hover: #ffffff;
+    --navigation-sidebar-bg-active: #100590;
+    --navigation-sidebar-color-active: #ffffff;
+    --navigation-sidebar-bg-active-hover: #100590;
+    --navigation-sidebar-color-active-hover: #ffffff;
+
+    --navsidebar-sub-bg: var(--navigation-sidebar-bg);
+    --navsidebar-sub-bg-hover: var(--navigation-sidebar-bg-hover);
+    --navsidebar-sub-bg-active: var(--navigation-sidebar-bg-active);
+
+    //*-- TOPBAR ----------------------------------------------------------------------------------------------------*\\
+    --topbar-minimalheight: 56px;
+    --topbar-border-active: 3px;
+    --navigation-border-color: var(--border-color-default);
+    --navigation-item-padding: 16px;
+    --navigation-font-size: var(--font-size-default);
+    --navigation-font-weight: var(--font-weight-medium);
+    --navigation-glyph-size: 20px;
+
+    --navigation-sub-color-active: var(--color-white);
+    --navigation-sub-bg-active: var(--brand-primary);
+    --navigation-sub-bg: var(--navigation-topbar-bg);
+    --navigation-sub-color: var(--navigation-topbar-color);
+    --navigation-sub-font-size: var(--font-size-default);
+    --navigation-sub-font-weight: var(--font-weight-medium);
+    --navigation-sub-color-hover: var(--navigation-topbar-color-hover);
+    --navigation-sub-bg-hover: var(--navigation-topbar-bg-hover);
+
+    --topbar-border-active-color: #005baf;
+    --navigation-topbar-bg: #ffffff;
+    --navigation-topbar-color: #0a1a5c;
+    --navigation-topbar-bg-hover: #eff4f7;
+    --navigation-topbar-color-hover: #100590;
+    --navigation-topbar-bg-active: #ffffff;
+    --navigation-topbar-color-active: #100590;
+    --navigation-topbar-bg-active-hover: #eff4f7;
+    --navigation-topbar-color-active-hover: #100590;
+
+    //*-- TOPBAR SUBNAV ---------------------------------------------------------------------------------------------*\\
+    --navigation-subnav-bg: #ffffff;
+    --navigation-subnav-color: #0a1a5c;
+    --navigation-subnav-bg-hover: #eff4f7;
+    --navigation-subnav-color-hover: #100590;
+    --navigation-subnav-bg-active: #dee9ef;
+    --navigation-subnav-color-active: #100590;
+    --navigation-subnav-bg-active-hover: #dee9ef;
+    --navigation-subnav-color-active-hover: #100590;
+
+    //*-- WIDGET/OTHER VARIABLES ------------------------------------------------------------------------------------*\\
+
+    // ACCORDION //
+    --accordion-bg: var(--bg-color);
+    --accordion-header-default-bg: var(--bg-color);
+    --accordion-default-border-color: var(--border-color-default);
+    --accordion-header-default-color: var(--font-color-header);
+    --accordion-header-default-color-hover: var(--brand-primary);
+    --accordion-header-default-bg-hover: #eff4f7;
+    --accordion-bordered-header-default-bg: var(--bg-color);
+    --accordion-bordered-header-default-bg-hover: #eff4f7;
+    --accordion-bordered-header-default-color-hover: var(--brand-primary);
+    --accordion-icon-color-collapsed: #005baf;
+    --accordion-icon-color-expanded: #100590;
+    --accordion-padding-content-default: 1rem;
+
+    // BUTTONS //
+    --btn-font-weight: 600;
+    --btn-font-size: 14px;
+    --btn-padding: var(--spacing-sm) var(--spacing-md);
+    --btn-icon-size: 16px;
+    --btn-border-width: 1px;
+
+    --btn-secondary-color: #100590;
+    --btn-secondary-bg: var(--color-white);
+    --btn-secondary-border-color: #100590;
+    --btn-secondary-color-hover: #0a1a5c;
+    --btn-secondary-bg-hover: #eff4f7;
+    --btn-secondary-border-color-hover: #0a1a5c;
+    --btn-secondary-color-disabled: #a3b5bf;
+    --btn-secondary-bg-disabled: #ffffff;
+    --btn-secondary-border-color-disabled: #a3b5bf;
+
+    --btn-primary-color: #ffffff;
+    --btn-primary-bg: #100590;
+    --btn-primary-border-color: #100590;
+    --btn-primary-color-hover: #ffffff;
+    --btn-primary-bg-hover: #0a1a5c;
+    --btn-primary-border-color-hover: #0a1a5c;
+    --btn-primary-color-disabled: #ffffff;
+    --btn-primary-bg-disabled: #a3b5bf;
+    --btn-primary-border-color-disabled: #a3b5bf;
+
+    --btn-text-only-color: #005baf;
+    --btn-text-only-bg-color: transparent;
+    --btn-text-only-border-color: transparent;
+    --btn-text-only-color-hover: #100590;
+    --btn-text-only-bg-hover: transparent;
+    --btn-text-only-border-color-hover: transparent;
+
+    --btn-icon-only-padding: 0.5rem;
+    --btn-icon-only-font-size: 20px;
+    --btn-icon-only-border-color-hover: #005baf;
+    --btn-default-icon-color: #005baf;
+    --btn-default-icon-color-hover: #100590;
+
+    // Danger button (destructive: write-off, deactivate) [DERIVED]
+    --btn-danger-bg: #c8102e;
+    --btn-danger-border-color: #c8102e;
+    --btn-danger-color: #ffffff;
+    --btn-danger-bg-hover: #9e0c24;
+
+    // INPUTS //
+    --form-input-height: 40px;
+    --form-input-padding-y: var(--spacing-sm);
+    --form-input-padding-x: var(--spacing-mds);
+    --form-input-static-padding-y: 8px;
+    --form-input-static-padding-x: 0;
+    --form-input-color: #1e3137;
+    --form-input-placeholder-color: #5c6c74;
+    --form-input-placeholder-hover-color: #1e3137;
+    --form-input-line-height: var(--line-height-base);
+    --form-input-font-size: var(--font-size-default);
+    --form-input-border-color: #7a8b93;      // ≥3:1 on white (WCAG 1.4.11)
+    --form-input-border-radius: var(--border-radius-default);
+    --form-input-bg: #ffffff;
+    --form-input-bg-disabled: #eff4f7;
+    --form-input-bg-hover: #ffffff;
+    --form-input-hover-color: #100590;
+    --form-input-border-focus-color: #005baf;
+    --form-input-bg-error: #fbe0e3;
+    --form-input-border-error-color: var(--brand-danger);
+
+    --form-group-margin-bottom: 16px;
+    --form-group-gutter: 16px;
+    --validation-warning-color: #c8102e;
+    --validation-warning-border-color: transparent;
+    --validation-warning-bg: transparent;
+
+    /* Labels */
+    --form-label-gutter: 6px;
+    --form-label-size: var(--font-size-default);
+    --form-label-weight: var(--font-weight-medium);
+    --form-label-color: #1e3137;
+
+    // DATA VIEWS //
+    --dataview-emptymessage-color: var(--font-color-default);
+    --dataview-emptymessage-bg: var(--bg-color);
+    --dataview-controls-bg: transparent;
+    --dataview-controls-border-color: var(--border-color-default);
+
+    // GRIDS //
+    /* Data Grid 2 */
+    --dragging-effect-size: 4px;
+    --pagination-button-color: var(--font-color-default);
+
+    --grid-padding-top: 12px;
+    --grid-padding-right: 12px;
+    --grid-padding-bottom: 12px;
+    --grid-padding-left: 12px;
+
+    --grid-bg: var(--bg-color);
+    --grid-border-color: var(--border-color-default);
+    --grid-bg-header: #eff4f7;
+    --grid-bg-hover: #f5f9fb;
+    --grid-border-hover: #005baf;
+    --grid-bg-selected: #e3eef8;
+    --grid-bg-selected-hover: #d3e4f4;
+    --grid-footer-bg: var(--bg-color);
+
+    --grid-paging-bg: transparent;
+    --grid-paging-bg-hover: transparent;
+    --grid-paging-border-color: transparent;
+    --grid-paging-border-color-hover: transparent;
+    --grid-paging-color: #5c6c74;
+    --grid-paging-color-hover: var(--brand-primary);
+
+    /* Tab Containers */
+    --tabs-color: var(--font-color-detail);
+    --tabs-border-color: var(--border-color-default);
+    --tabs-hover-bg: #eff4f7;
+    --tabs-active-color: var(--brand-primary);
+    --tabs-active-bg: var(--brand-primary);
+    --tabs-active-border-width: 3px;
+    --tabs-active-border-color: #100590;
+    --tabs-border-width: 3px;
+
+    --tabs-pills-color-active: var(--color-white);
+    --tabs-pills-bg-active: var(--brand-primary);
+    --tabs-pills-bg-hover: #eff4f7;
+    --tabs-pills-bg: transparent;
+    --tabs-pills-color-hover: var(--brand-primary);
+
+    --tabs-bordered-bg-color: #ffffff;
+    --tabs-lined-border-color: var(--brand-primary);
+
+    --tabs-bg: transparent;
+    --tabs-bg-pills: #dee9ef;
+    --tabs-bg-hover: transparent;
+    --tabs-bg-active: var(--brand-primary);
+
+    /* Badges */
+    --tabs-badge-background: #dee9ef;
+    --tabs-badge-color: #0a1a5c;
+
+    /* Message Bar */
+    --message-bar-shadow: 0 0 2px 0 rgba(10, 26, 92, 0.10), 0 4px 8px 0 rgba(10, 26, 92, 0.10), 0 12px 18px 0 rgba(10, 26, 92, 0.10);
+    --message-bar-bg: #ffffff;
+    --message-icon-success: url("/images/message-success.svg");
+    --message-icon-warning: url("/images/message-warning.svg");
+    --message-icon-error: url("/images/message-error.svg");
+    --message-icon-info: url("/images/message-info.svg");
+
+    /* Notification Message */
+    --notification-icon-info: url("/images/notification-info.svg");
+    --notification-icon-success: url("/images/notification-success.svg");
+    --notification-icon-warning: url("/images/notification-warning.svg");
+    --notification-icon-error: url("/images/notification-error.svg");
+    --notification-color-info: #00457f;
+    --notification-color-success: #145a2d;
+    --notification-color-warning: #6b3d00;
+    --notification-color-error: #8f0b21;
+    --notification-bg-info: #e3eef8;
+    --notification-bg-success: #dff2e6;
+    --notification-bg-warning: #fff1d6;
+    --notification-bg-error: #fbe0e3;
+
+    /* Breadcrumb */
+    --breadcrumb-separator: url("/images/breadcrumb-separator.svg");
+    --breadcrumb-current-color: #5c6c74;
+
+    // LAYOUT SPACING //
+
+    // Atlas Variables //
+    --spacing-smallest: var(--spacing-xs);
+    --spacing-smaller: var(--spacing-sm);
+    --spacing-medium: var(--spacing-md);
+    --spacing-large: var(--spacing-lg);
+    --spacing-largest: var(--spacing-xl);
+
+    // Desktop //
+    --layout-spacing-top: 24px;
+    --layout-spacing-right: 32px;
+    --layout-spacing-bottom: 32px;
+    --layout-spacing-left: 32px;
+    --layout-spacing: var(--layout-spacing-top) var(--layout-spacing-right) var(--layout-spacing-bottom) var(--layout-spacing-left);
+
+    // Tablet // (shop-floor kiosks and tablets)
+    --t-layout-spacing-top: 20px;
+    --t-layout-spacing-right: 20px;
+    --t-layout-spacing-bottom: 20px;
+    --t-layout-spacing-left: 20px;
+    --t-layout-spacing: var(--t-layout-spacing-top) var(--t-layout-spacing-right) var(--t-layout-spacing-bottom) var(--t-layout-spacing-left);
+    --t-spacing-medium: var(--spacing-md);
+    --t-spacing-lg: var(--spacing-lg);
+
+    // Mobile //
+    --m-layout-spacing-top: 16px;
+    --m-layout-spacing-right: 16px;
+    --m-layout-spacing-bottom: 16px;
+    --m-layout-spacing-left: 16px;
+    --m-layout-spacing: var(--m-layout-spacing-top) var(--m-layout-spacing-right) var(--m-layout-spacing-bottom) var(--m-layout-spacing-left);
+    --m-spacing-medium: var(--spacing-md);
+    --m-spacing-lg: var(--spacing-lg);
+
+    // NAVIGATION //
+
+    /* Topbar Mobile */
+    --m-header-height: 48px;
+    --m-header-bg: var(--brand-tertiary);
+    --m-header-color: var(--color-white);
+    --m-header-title-size: 16px;
+
+    // MODALS //
+    --modal-header-color: var(--font-color-header);
+    --modal-header-bg: var(--bg-color);
+    --modal-header-border-color: var(--border-color-default);
+
+    // MEDIA QUERIES //
+    --screen-xs: 480px;
+    --screen-sm: 576px;
+    --screen-md: 768px;
+    --screen-lg: 992px;
+    --screen-xl: 1200px;
+
+    --max-page-width: 1280px;
+
+    --screen-xs-max: calc(var(--screen-sm) - 1px);
+    --screen-sm-max: calc(var(--screen-md) - 1px);
+    --screen-md-max: calc(var(--screen-lg) - 1px);
+    --screen-lg-max: calc(var(--screen-xl) - 1px);
+
+    //*-- ATLAS 4 (Mendix 11) CORE TOKENS ---------------------------------------------------------------------------*\\
+    // Atlas_Core in Mendix 11 is driven by CSS custom properties. These map Atlas' own token names onto the
+    // Embraer values above so un-customized Atlas widgets (Data grid 2 internals, combo box, pop-up menu,
+    // progress, etc.) pick up the brand without per-widget SCSS.
+    --brand-default: #dee9ef;
+    --brand-default-hover: #eff4f7;
+    --brand-primary-hover: #0a1a5c;
+    --color-base: #ffffff;
+    --color-contrast: #000000;
+    --font-color-contrast: #ffffff;
+    --border-radius-s: 4px;
+    --border-radius-m: 6px;
+    --border-radius-l: 12px;
+    --focus-outline: 2px solid #005baf;
+    --topbar-bg: #ffffff;
+    --topbar-border-color: var(--border-color-default);
+    --sidebar-bg: #0a1a5c;
+    --navigation-color: #ffffff;
+    --navigation-bg-hover: rgba(255, 255, 255, 0.10);
+    --navigation-bg-active: #100590;
+    --navsidebar-bg: #0a1a5c;
+    --navsidebar-width-open: 248px;
+    --navsidebar-shadow: none;
+    --navtopbar-bg: #ffffff;
+    --navtopbar-color: #0a1a5c;
+    --navtopbar-color-hover: #100590;
+    --navtopbar-color-active: #100590;
+    --navtopbar-bg-hover: #eff4f7;
+    --navtopbar-bg-active: #eff4f7;
+    --btn-default-bg: #ffffff;
+    --btn-default-color: #100590;
+    --btn-default-border-color: #100590;
+    --btn-default-bg-hover: #eff4f7;
+    --btn-primary-bg-active: #0a1a5c;
+    --btn-border-radius: var(--border-radius-default);
+    --grid-bg-striped: #f7fafc;
+    --card-border: 1px solid var(--border-color-default);
+    --card-border-radius: var(--border-radius-md);
+    --card-shadow: var(--shadow-card);
+    --card-bg: var(--bg-card);
+    --card-padding: var(--spacing-lg);
+    --header-bg-color: var(--brand-tertiary);
+    --alert-primary-bg: #e3eef8;   --alert-primary-color: #00457f;   --alert-primary-border-color: #005baf;
+    --alert-success-bg: #dff2e6;   --alert-success-color: #145a2d;   --alert-success-border-color: #1d7a3e;
+    --alert-warning-bg: #fff1d6;   --alert-warning-color: #6b3d00;   --alert-warning-border-color: #a65f00;
+    --alert-danger-bg: #fbe0e3;    --alert-danger-color: #8f0b21;    --alert-danger-border-color: #c8102e;
+}
+
+// Dark mode — not in scope for GFF yet; kept so the starter's .theme-darkmode references still resolve.
+:root.theme-darkmode {
+    --brand-primary: #8c86ff;
+    --brand-secondary: #6fb3f2;
+    --brand-tertiary: #0a1a5c;
+
+    --brand-success: #4cc27a;
+    --brand-warning: #f0b24a;
+    --brand-danger: #ff6b7f;
+    --badge-default: #6fb3f2;
+
+    --font-color-default: #eef3f6;
+    --font-color-detail: #a3b5bf;
+    --font-color-header: #ffffff;
+    --link-color: #6fb3f2;
+    --link-hover-color: #b9cee0;
+
+    --border-color-default: #2b3d63;
+    --focus-color-default: #6fb3f2;
+    --bg-color: #070f3d;
+    --bg-color-secondary: #0a1a5c;
+    --bg-card: #0d1f66;
+
+    --navigation-sidebar-bg: #050b2e;
+    --navigation-topbar-bg: #0a1a5c;
+    --navigation-topbar-color: #ffffff;
+
+    --btn-primary-color: #070f3d;
+    --btn-primary-bg: #8c86ff;
+    --btn-primary-border-color: #8c86ff;
+    --btn-secondary-color: #8c86ff;
+    --btn-secondary-bg: transparent;
+    --btn-secondary-border-color: #8c86ff;
+
+    --form-input-color: #ffffff;
+    --form-input-bg: #070f3d;
+    --form-input-border-color: #a3b5bf;
+}
+
+@import "color-variants";

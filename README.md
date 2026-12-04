@@ -1,0 +1,110 @@
+# Embraer GFF — UI prototypes
+
+Clickable HTML prototypes for the new GFF (Gestão de Ferramentas e FOE), designed as a **Mendix 11.12 app on Atlas UI** with Embraer branding. Brazilian Portuguese is the primary language; every screen can switch to English.
+
+Open `index.html` in Chrome or Edge (double-click works, no server needed). It's the persona hub: pick P1–P6 to open that persona's prototype.
+
+## What's here
+
+```
+Prototypes/
+├── index.html                      Persona hub (prototype navigation only, not part of GFF)
+├── personas/
+│   ├── _template/screen.html       Copy this to start a new screen
+│   └── p1 … p6/index.html          Persona home pages (REQ_FUN_02–06); flows go next to them
+├── shared/
+│   ├── i18n/strings.js             All UI text, pt-BR + en, by key
+│   ├── js/gff-i18n.js              Language runtime (data-i18n, toggle, date/number formats)
+│   ├── js/gff-shell.js             Atlas layout + navigation per persona + prototype bar
+│   ├── js/gff-home.js              Generic persona home page
+│   ├── data/personas.js            P1–P6: names, layout, menu, sample user, pending tiles
+│   ├── data/master-data.js         Fictional sample data shaped like the RFP tables
+│   ├── css/gff-shell.css           Layout that replaces Mendix runtime behaviour + prototype chrome
+│   └── img/                        Embraer logo (blue, white)
+├── themesource/embraer_ui/web/     ★ Our Mendix UI SCSS starter module, re-tokenized for Embraer
+├── themesource/atlas_core/web/     Prototype-only stub of Atlas_Core SCSS variables (not for Mendix)
+├── theme/web/custom-variables.scss Prototype-only stub (Mendix app-level file)
+├── theme/dist/embraer-ui.css       Compiled output of the module (committed, so pages open without a build)
+├── vendor/atlas/                   Atlas Core + pluggable-widget CSS and icon fonts (Mendix 11), from the Atlas Design System site
+└── reference/
+    ├── component-gallery.html      Atlas widgets with the Embraer theme, bilingual
+    ├── atlas-widgets.md            Widget catalog, Mendix 11 DOM, icon names
+    ├── embraer-brand-tokens.md     Where every colour/font came from; what to update from the VDI design system
+    └── rfp-use-cases/              One page per RFP use case (PT + EN text, current-GFF screenshots)
+```
+
+## Personas
+
+| ID | Persona (pt-BR) | EN | Status | Layout |
+|---|---|---|---|---|
+| P1 | Coordenador de Tenda | Tent Coordinator | Confirmed onsite | Atlas Default (sidebar) |
+| P2 | Operador de Tenda | Tent Operator | Confirmed onsite | Atlas Default (sidebar) |
+| P3 | — | — | To be defined | Atlas Default (sidebar) |
+| P4 | Operador de Usinagem (Produção) | Machining Operator (Production) | Confirmed onsite (whiteboard Batch 2–3) | Atlas Topbar, touch density |
+| P5 | — | — | To be defined | Atlas Default (sidebar) |
+| P6 | Usuário da Tenda de Logística (provisional name) | Logistics Tent user | Confirmed onsite (whiteboard Batch 1, "User: P6") | Kiosk (shared touch screen) |
+
+To fill in a persona, edit `persona.pX.name` / `persona.pX.summary` in `shared/i18n/strings.js` (both languages) and its entry in `shared/data/personas.js` (status, menu, sample user, pending tiles). The hub, the persona switcher and the menus update from those two files.
+
+## Flows
+
+### P6 · Logistics Tent kiosk (`personas/p6/`)
+
+Shared touch kiosk in the Logistics Tent where P6 checks work kits and tools out and back in. Sources: RFP CDU-L07 (loan request), L08 (loan list fields), L10 (kit items), L13 (transfer); whiteboard Batch 1.
+
+| Screen | File | What it shows |
+|---|---|---|
+| Login | `index.html` | Badge scan (primary) or Embraer account (Azure AD) |
+| Requests | `requests.html` | Open / Closed and Mine / Whole tent filters; multi-select own open requests → **Change owner** or **Return**; others' requests are visible but locked; empty state with a big **New request** |
+| Request detail | `request.html?no=` | Request data, kit composition item by item (Nº ferramenta, Cód. Embraer, PN, descrição, qtd, classe, status), history |
+| Return | `return.html?nos=` | RFID read or tap per item; unchecked items → confirmation → **FOE stop-work order**; ends with a prompt to sign out |
+| Change owner | `transfer.html?nos=` | New owner by badge scan or search; "me → you" confirmation with optional note |
+| New request | `new-request.html` | Simplified L07: type, document, activity, loan period, RFID reads |
+
+**Demo script:** open P6 → tap the badge area (signs in as Juliana) → select both requests → Return → tap the reader a few times → Finish → Log missing items (FOE). Reset data, sign in again → select one → Change owner → pick Marcos → confirm. For the empty state, pick **Patrícia Lima** in "Crachá de" on the login screen.
+
+**Prototype controls (P6):** "Crachá de" + "Simular leitura" simulate the badge and RFID readers, "Reiniciar dados" restores the sample data, "Saída automática" turns on the 90-second idle sign-out. State is kept per browser tab (sessionStorage).
+
+**Decisions made in the prototype (to confirm):**
+- "Quantidade 1/4" on the whiteboard = items returned / items in the request.
+- Returning with unchecked items marks them **F-Faltante** and opens a stop-work order. There's no "keep for later" option yet.
+- New check-outs are blocked only when the user has an **overdue** loan or an **open FOE** (RFP L07: "bloqueio automático … ferramentas pendentes").
+- A user can't hand requests to someone who is blocked.
+- The whiteboard's typed **chapa** login was replaced by Azure AD for typed sign-in, since a badge number alone isn't authentication.
+
+## Switching persona and language
+
+- **Persona:** the hub (`index.html`), or the dashed **Protótipo** bar at the bottom-left of every prototype page. That bar is prototype chrome, not app UI. **Alt+P** focuses it, **Alt+H** hides it for a clean screen when presenting.
+- **Language:** the **PT | EN** toggle in the app's top bar, or **Alt+L**. The choice is remembered across pages; `?lang=en` in the URL forces English. Dates and numbers follow the language (04/12/2026 vs 12/04/2026, 9,848 vs 9.848).
+
+The language toggle is designed as a real feature, since GFF must run in Brazil and in Melbourne (REQ_FUN_91). In Mendix: app languages **Portuguese (Brazil)** (default) and **English (United States)**, with the user's `System.Language` switched from the top-bar selector. The string keys in `strings.js` are meant to become the app's translatable texts.
+
+## Building a new screen
+
+1. Copy `personas/_template/screen.html` to `personas/pX/<flow>-<step>.html`.
+2. Set `data-persona`, and `data-nav` to the menu item to highlight.
+3. Build the content with Atlas widget markup from `reference/component-gallery.html` / `atlas-widgets.md`, so each element maps to a Studio Pro widget.
+4. Put every visible string in `strings.js` (or a flow file using `GFF_I18N.extend`) and reference it with `data-i18n="key"`.
+5. Take field names, list columns, statuses and messages from the matching page in `reference/rfp-use-cases/` (e.g. U01 for the P4 request flow).
+6. In `personas.js`, set `built: true` and the real `href` on the menu item, and add the flow to `flows` so it appears on the hub.
+
+## Theme (SCSS)
+
+`themesource/embraer_ui/web/` mirrors the module folder in a Mendix project. To use it in Mendix, copy that folder into the app's `themesource/<module>/web/`. Don't copy `themesource/atlas_core` or `theme/web/custom-variables.scss` from here; they're stubs so the module compiles outside Studio Pro.
+
+To rebuild the CSS the prototypes use:
+
+```bash
+npm install
+npm run build:css      # or: npm run watch:css
+```
+
+Token sources and the changes made to the starter are in `reference/embraer-brand-tokens.md`.
+
+## Notes
+
+- **Brand values are provisional.** They come from embraer.com. Update them from the internal design system screenshots when we get them.
+- **Fonts:** Archivo and IBM Plex Mono load from Google Fonts. Offline, pages fall back to Helvetica/Arial.
+- **Sample data is fictional** (names, badge numbers, codes). Formats follow the RFP and the current GFF screens.
+- `vendor/atlas/` is Mendix's Atlas CSS (from the Atlas Design System site, Poppins font-face removed) so widgets render like a Mendix 11 app. It's there for prototyping only.
+- Sources: RFP GFF Rev B.1 (PT and EN), onsite whiteboards Batches 1–3 (3 Dec 2026), GFF Personas.html.

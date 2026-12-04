@@ -1,0 +1,199 @@
+// SPACING ---------------------------------------------
+$sizes: (
+    '0',
+    'xs',
+    'sm',
+    'md',
+    'lg',
+    'xl',
+    'xxl'
+);
+
+.p-0 {
+    padding: 0 !important;
+}
+
+@each $size in $sizes {
+    .p-#{$size} {
+        padding: var(--spacing-#{$size});
+    }
+    .pb-#{$size} {
+        padding-bottom: var(--spacing-#{$size});
+    }
+    .pl-#{$size} {
+        padding-left: var(--spacing-#{$size});
+    }
+    .pr-#{$size} {
+        padding-right: var(--spacing-#{$size});
+    }
+    .pt-#{$size} {
+        padding-top: var(--spacing-#{$size});
+    }
+    .px-#{$size} {
+        padding-left: var(--spacing-#{$size});
+        padding-right: var(--spacing-#{$size});
+    }
+    .py-#{$size} {
+        padding-bottom: var(--spacing-#{$size});
+        padding-top: var(--spacing-#{$size});
+    }
+    .m-#{$size} {
+        margin: var(--spacing-#{$size});
+    }
+    .mb-#{$size} {
+        margin-bottom: var(--spacing-#{$size});
+    }
+    .overlapping-section.mb-#{$size} {
+       margin-bottom: calc(var(--spacing-#{$size}) * -1);
+    }
+    .ml-#{$size} {
+        margin-left: var(--spacing-#{$size});
+    }
+    .overlapping-section.ml-#{$size} {
+       margin-left: calc(var(--spacing-#{$size}) * -1);
+    }
+    .mr-#{$size} {
+        margin-right: var(--spacing-#{$size});
+    }
+    .overlapping-section.mr-#{$size} {
+       margin-right: calc(var(--spacing-#{$size}) * -1);
+    }
+    .mt-#{$size} {
+        margin-top: var(--spacing-#{$size});
+    }
+    .overlapping-section.mt-#{$size} {
+       margin-top: calc(var(--spacing-#{$size}) * -1);
+    }
+    .mx-#{$size} {
+        margin-left: var(--spacing-#{$size});
+        margin-right: var(--spacing-#{$size});
+    }
+    .my-#{$size} {
+        margin-bottom: var(--spacing-#{$size});
+        margin-top: var(--spacing-#{$size});
+    }
+}
+
+
+@media (max-width: 576px) {
+    @each $size in $sizes {
+        .sm-p-#{$size} {
+            padding: var(--spacing-#{$size});
+        }
+        .sm-pb-#{$size} {
+            padding-bottom: var(--spacing-#{$size});
+        }
+        .sm-pl-#{$size} {
+            padding-left: var(--spacing-#{$size});
+        }
+        .sm-pr-#{$size} {
+            padding-right: var(--spacing-#{$size});
+        }
+        .sm-pt-#{$size} {
+            padding-top: var(--spacing-#{$size});
+        }
+        .sm-px-#{$size} {
+            padding-left: var(--spacing-#{$size});
+            padding-right: var(--spacing-#{$size});
+        }
+        .sm-py-#{$size} {
+            padding-bottom: var(--spacing-#{$size});
+            padding-top: var(--spacing-#{$size});
+        }
+        .sm-m-#{$size} {
+            margin: var(--spacing-#{$size});
+        }
+        .sm-mb-#{$size} {
+            margin-bottom: var(--spacing-#{$size});
+        }
+        .overlapping-section.sm-mb-#{$size} {
+            margin-bottom: calc(var(--spacing-#{$size}) * -1);
+        }
+        .sm-ml-#{$size} {
+            margin-left: var(--spacing-#{$size});
+        }
+        .overlapping-section.sm-ml-#{$size} {
+            margin-left: calc(var(--spacing-#{$size}) * -1);
+        }
+        .sm-mr-#{$size} {
+            margin-right: var(--spacing-#{$size});
+        }
+        .overlapping-section.sm-mr-#{$size} {
+            margin-right: calc(var(--spacing-#{$size}) * -1);
+        }
+        .sm-mt-#{$size} {
+            margin-top: var(--spacing-#{$size});
+        }
+        .overlapping-section.sm-mt-#{$size} {
+            margin-top: calc(var(--spacing-#{$size}) * -1);
+        }
+        .sm-mx-#{$size} {
+            margin-left: var(--spacing-#{$size});
+            margin-right: var(--spacing-#{$size});
+        }
+        .sm-my-#{$size} {
+            margin-bottom: var(--spacing-#{$size});
+            margin-top: var(--spacing-#{$size});
+        }
+    }
+}
+
+@media (min-width: 577px) and (max-width: 800px) {
+    @each $size in $sizes {
+        .md-p-#{$size} {
+            padding: var(--spacing-#{$size});
+        }
+        .md-pb-#{$size} {
+            padding-bottom: var(--spacing-#{$size});
+        }
+        .md-pl-#{$size} {
+            padding-left: var(--spacing-#{$size});
+        }
+        .md-pr-#{$size} {
+            padding-right: var(--spacing-#{$size});
+        }
+        .md-pt-#{$size} {
+            padding-top: var(--spacing-#{$size});
+        }
+        .md-px-#{$size} {
+            padding-left: var(--spacing-#{$size});
+            padding-right: var(--spacing-#{$size});
+        }
+        .md-py-#{$size} {
+            padding-bottom: var(--spacing-#{$size});
+            padding-top: var(--spacing-#{$size});
+        }
+        .md-m-#{$size} {
+            margin: var(--spacing-#{$size});
+        }
+        .overlapping-section.md-mb-#{$size} {
+            margin-bottom: calc(var(--spacing-#{$size}) * -1);
+        }
+        .md-ml-#{$size} {
+            margin-left: var(--spacing-#{$size});
+        }
+        .overlapping-section.md-ml-#{$size} {
+            margin-left: calc(var(--spacing-#{$size}) * -1);
+        }
+        .md-mr-#{$size} {
+            margin-right: var(--spacing-#{$size});
+        }
+        .overlapping-section.md-mr-#{$size} {
+            margin-right: calc(var(--spacing-#{$size}) * -1);
+        }
+        .md-mt-#{$size} {
+            margin-top: var(--spacing-#{$size});
+        }
+        .overlapping-section.md-mt-#{$size} {
+            margin-top: calc(var(--spacing-#{$size}) * -1);
+        }
+        .md-mx-#{$size} {
+            margin-left: var(--spacing-#{$size});
+            margin-right: var(--spacing-#{$size});
+        }
+        .md-my-#{$size} {
+            margin-bottom: var(--spacing-#{$size});
+            margin-top: var(--spacing-#{$size});
+        }
+    }
+}

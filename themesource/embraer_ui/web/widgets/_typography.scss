@@ -1,0 +1,82 @@
+/* ==========================================================================
+       Typography
+    ========================================================================== */
+
+p {
+    line-height: calc(var(--line-height-base) * 1.25);
+    margin: 0 0 var(--spacing-sm);
+}
+
+.mx-title {
+    margin: var(--font-header-margin);
+    color: var(--font-color-header);
+    font-size: var(--font-size-h1);
+    font-weight: var(--font-weight-h1);
+}
+
+h1,
+.h1,
+.h1>* {
+    font-size: var(--font-size-h1);
+    font-weight: var(--font-weight-h1);
+    line-height: 1.1;
+    letter-spacing: -0.25px;
+}
+
+h2,
+.h2,
+.h2>* {
+    font-size: var(--font-size-h2);
+    font-weight: var(--font-weight-h2);
+    line-height: 1.15;
+    letter-spacing: -0.25px;
+}
+
+h3,
+.h3,
+.h3>* {
+    font-size: var(--font-size-h3);
+    font-weight: var(--font-weight-h3);
+    line-height: 1.2;
+    letter-spacing: 0;
+}
+
+h4,
+.h4,
+.h4>* {
+    font-size: var(--font-size-h4);
+    font-weight: var(--font-weight-h4);
+}
+
+h5,
+.h5,
+.h5>* {
+    font-size: var(--font-size-h5);
+    font-weight: var(--font-weight-h5);
+}
+
+h6,
+.h6,
+.h6>* {
+    font-size: var(--font-size-h6);
+    font-weight: var(--font-weight-h6);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.h1,
+.h2,
+.h3,
+.h4,
+.h5,
+.h6 {
+    font-family: var(--font-family-heading);
+    font-stretch: var(--font-stretch-heading); // Embraer: compressed headings (GT America Compressed feel)
+    margin: var(--font-header-margin);
+    color: var(--font-color-header);
+    line-height: 1.3;
+}

@@ -1,0 +1,97 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CDU-D03 · Gerar Etiqueta Local</title><link rel="stylesheet" href="../../theme/dist/embraer-ui.css"><style>
+body{margin:0;background:#eff4f7;font-family:var(--font-family-base);color:#1e3137}
+.top{background:#fff;border-bottom:1px solid #cfdde5;padding:12px 24px;display:flex;gap:16px;align-items:center;position:sticky;top:0}
+.top img{height:16px}.top a{font-size:13px}
+.wrap{max-width:1400px;margin:0 auto;padding:24px}
+h1{font-stretch:75%;color:#0a1a5c;margin:0 0 4px;font-size:32px}
+.meta{color:#5c6c74;margin:0 0 16px}
+.note{background:#fff4d1;border:1px solid #e6c46a;border-radius:6px;padding:10px 14px;font-size:13px;margin-bottom:16px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.col{background:#fff;border:1px solid #cfdde5;border-radius:8px;padding:16px;min-width:0}
+.col h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:#5c6c74;margin:0 0 8px;font-stretch:112%}
+pre{white-space:pre-wrap;font:12px/1.5 var(--font-family-mono);margin:0}
+.figs{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+.figs figure{margin:0;background:#fff;border:1px solid #cfdde5;border-radius:8px;padding:8px;max-width:100%}
+.figs img{max-width:min(640px,100%);display:block}.figs figcaption{font-size:12px;color:#5c6c74;margin-top:4px}
+table{border-collapse:collapse;width:100%;background:#fff}td,th{border-bottom:1px solid #dee9ef;padding:8px 10px;text-align:left;font-size:14px}th{background:#eff4f7}
+@media(max-width:900px){.cols{grid-template-columns:1fr}}
+</style></head><body><div class="top"><a href="../../index.html"><img src="../../shared/img/embraer-logo-blue.svg" alt="Embraer"></a><a href="index.html">RFP use cases / Casos de uso</a></div><div class="wrap"><p class="meta"><a href="CDU-D02.html">← D02</a> &nbsp; <a href="CDU-D04.html">D04 →</a></p><h1>CDU-D03 · Gerar Etiqueta Local</h1><p class="meta">EN: Generate Location Label · Tenda / Tool Crib · RFP p.55</p><div class="note">Raw PDF extraction. Neighbouring use cases can bleed in at the start/end; tables that wrap across pages may be split. The RFP treats use cases as intent, not literal specs.</div><div class="figs"><figure><img src="img/p056-1122200cfb.png" alt="Current GFF screen, RFP p.56" loading="lazy"><figcaption>GFF atual / current GFF · p.56</figcaption></figure><figure><img src="img/p056-4ef3f1c29b.png" alt="Current GFF screen, RFP p.56" loading="lazy"><figcaption>GFF atual / current GFF · p.56</figcaption></figure></div><div class="cols"><div class="col"><h2>Português</h2><pre>&lt;!-- p.55 --&gt;
+•  CDU-D03 – Gerar Etiqueta Local
+Nome do CDU:D03    Gerar Etiqueta Local
+CDU Geral
+Ator:                     Gestor
+Resumo:                   Este Caso de Uso descreve os passos necessários para um Gestor Gerar uma Etiqueta
+                          para o Local(Estoque)
+Pré-Condições:       O Gestor deve efetuar o login no sistema.
+                         Permissão de Acesso
+                            Local do Estoque Cadastrado
+Pós-Condições:
+Fluxo Básico:               [P01] O Sistema exibe a tela de Gerar Etiqueta
+Gerar Etiqueta              [P02] O Sistema informa a Tenda do Operador
+                            [P03] O Gestor entra o Código do Local
+                            [P05] O Gestor aciona o Botão “Imprimir”.
+                            [P06] O Sistema valida os dados[E01].
+                            [P06] O Sistema envia para a impressora
+                            [P07] O Caso de uso se encerra.
+Exceções [E01]:            [P01] O Gestor entra com Código do Local
+No Passo [P01] do Fluxo    [P02] O Sistema exibe a Mensagem “Código do Local Inválido” para etiquetas que
+Básico o Gestor entra      não existe.
+com Código do Local       [P03] O cursor continua no campo.
+Inválido.
+Regras de Negócio        Atributos a serem          Obrigatório?   Limite  Observação
+[RN01]:                   incluídos
+No passo [P05] do Fluxo    Código do Local           Sim                Número
+básico, O Gestor aciona o                                                      Para Imprimir mais de um
+Botão “Imprimir”                                                           código local inserir o
+                                                                                 delimitador “;”
+
+&lt;!-- p.56 --&gt;
+Figure 11: Etiquetas para identificação de Local
+
+                                Figure 12: Etiqueta para modelo de impressão
+
+   •  CDU-D04 – Cadastrar Porta Ferramenta
+Nome do CDU:D04    Cadastrar Porta Ferramenta
+CDU Geral
+Ator:                     Gestor</pre></div><div class="col"><h2>English</h2><pre>&lt;!-- p.55 --&gt;
+•  CDU-D03 – Generate Locati on Label
+Use Case (CDU) Name: D03 Generate Location Label
+
+General CDU
+Actor:                   Manager
+Summary:                     This Use Case describes the steps required for a Manager to Generate a Label for the (Stock)
+                            Location
+
+Preconditions:             The Manager must log in to the system.
+                            Access Permission
+                              Registered Stock Location
+Postconditions:
+Basic Flow:                   [P01] The System displays the Generate Label screen
+Generate Label               [P02] The System displays the Operator&#x27;s Tool Crib
+                              [P03] The Manager enters the Location Code
+                              [P05] The Manager clicks the &quot;Print&quot; Buon.
+                              [P06] The System validates the data[E01].
+                              [P06] The System sends to the printer
+                              [P07] The Use case ends.
+Exceptions [E01]:             [P01] The Manager enters the Location Code
+In Step [P01] of the Basic      [P02] The System displays the Message &quot;Invalid Location Code&quot; for labels that do not exist.
+Basic Flow, the Manager enters
+an Invalid Location            [P03] The cursor remains in the field.
+Code.
+Business Rules              Aributes to be               Required?       Limit    Note
+[RN01]:                 added
+In step [P05] of the Basic      Location Code                  Yes                  Number
+Flow, the Manager clicks the                                                        To  print more  than one
+&quot;Print&quot; Buon                                                                             location code, use the  &quot;;&quot;
+                                                                                            delimiter
+
+&lt;!-- p.56 --&gt;
+Figure 11: Locaࢡon idenࢡficaࢡon labels
+
+                                           Figure 12: Label print template
+
+  •  CDU-D04 – Register Tool Holder
+Use Case (CDU) Name: D04 Register Tool Holder
+
+General CDU
+Actor:                   Manager</pre></div></div></div></body></html>

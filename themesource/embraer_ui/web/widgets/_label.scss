@@ -1,0 +1,18 @@
+
+    .label {
+        display: inline-block;
+        margin: 0;
+        padding: var(--spacing-xs) var(--spacing-sm);
+        text-align: center;
+        vertical-align: baseline;
+        white-space: nowrap;
+        color: #ffffff;
+        border-radius: 0.25em;
+        font-size: 100%;
+        line-height: 1;
+
+        .form-control-static {
+            font-weight: var(--font-weight-default);
+            all: unset;
+        }
+    }

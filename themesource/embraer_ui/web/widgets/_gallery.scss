@@ -1,0 +1,37 @@
+
+.widget-gallery {
+
+    .widget-gallery-clickable {
+        cursor: pointer;
+
+        &:focus:not(:focus-visible) {
+            outline: none;
+        }
+
+        &:focus-visible {
+            outline: 1px solid var(--brand-primary);
+            outline-offset: -1px;
+        }
+    }
+
+    &:not(.widget-gallery-disable-selected-items-highlight) {
+        .widget-gallery-item.widget-gallery-clickable.widget-gallery-selected {
+            color: var(--brand-tertiary);
+            background-color: transparent;
+        }
+    }
+
+    .infinite-loading {
+        overflow: auto;
+    }
+
+    .widget-gallery-filter,
+    .widget-gallery-empty,
+    .widget-gallery-pagination {
+        flex: 1;
+    }
+}
+
+.widget-gallery-item-button {
+    width: inherit;
+}

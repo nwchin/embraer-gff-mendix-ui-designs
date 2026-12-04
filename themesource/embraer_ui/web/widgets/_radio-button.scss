@@ -1,0 +1,159 @@
+
+    /* ==========================================================================
+       Radio button
+
+       Default Mendix radio button widget
+    ========================================================================== */
+    .mx-radiobuttons.inline .mx-radiogroup {
+        display: flex;
+        flex-direction: row;
+
+        .radio {
+            margin: 0 20px 0 0;
+        }
+    }
+
+    .mx-radiobuttons .radio:last-child {
+        margin-bottom: 0;
+    }
+
+    .radio {
+        display: flex !important; // Remove after mxui merge
+        align-items: center;
+        margin-top: 0;
+    }
+
+    input[type="radio"] {
+        position: relative !important; // Remove after mxui merge
+        width: 16px;
+        height: 16px;
+        margin: 0;
+        cursor: pointer;
+        -webkit-user-select: none;
+        user-select: none;
+        appearance: none;
+        -moz-appearance: none;
+        -webkit-appearance: none;
+
+        &:before,
+        &:after {
+            position: absolute;
+            display: block;
+            transition: all 0.3s ease-in-out;
+            border-radius: 50%;
+        }
+
+        &:before {
+            width: 100%;
+            height: 100%;
+            content: "";
+            border: 1px solid var(--form-input-border-color);
+            background-color: transparent;
+        }
+
+        &:after {
+            top: 50%;
+            left: 50%;
+            width: 50%;
+            height: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            background-color: var( --form-input-border-focus-color);
+        }
+
+        &:not(:disabled):not(:checked):hover {
+
+            &:before {
+                background-color: var(--form-input-bg-hover);
+                border-color: var(--form-input-hover-color);
+            }
+
+            &:after {
+                background-color: transparent;
+            }
+        }
+
+        &:not(:checked):after {
+            transform: translate(-50%, -50%) scale(0);
+            opacity: 0;
+        }
+
+        &:checked:after,
+        &:not(:disabled):not(:checked):hover:after {
+            content: "";
+            transform: translate(-50%, -50%) scale(1);
+            opacity: 1;
+            background-color: var(--bg-color);
+        }
+
+        &:checked:before {
+            border-color: var(--form-input-hover-color);
+            background-color: var(--form-input-hover-color);
+        }
+
+        &:disabled:before {
+            background-color: var(--bg-color);
+        }
+
+        &:checked:disabled:before {
+            border-color: var(--form-input-bg-disabled);
+            background-color: var(--form-input-bg-disabled);
+        }
+
+        &:checked:disabled:after {
+            background-color: var(--bg-color);
+        }
+
+        & + label {
+            margin-left: var(--form-label-gutter);
+        }
+
+        &:focus {
+            outline: none;
+        }
+
+        &:focus-visible {
+            @extend .input-focus-visible-state;
+        }
+    }
+
+
+// Segment Pattern
+.mx-radiobuttons.inline.segment {
+    .mx-radiogroup {
+        border: 1px solid var(--border-color-default);
+        border-radius: var(--spacing-xs);
+        width: fit-content;
+        display: flex;
+
+        .radio {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--spacing-sm) var(--spacing-md);
+            margin: 0;
+
+            &:first-child {
+                border-right: 1px solid var(--border-color-default);
+            }
+
+            &:has(input[type=radio]:checked) {
+                background-color: var(--form-input-bg-hover);
+            }
+
+            input[type="radio"] {
+                margin: 0;
+                display: none;
+
+                &::before {
+                    display: none;
+                }
+            }
+
+            label {
+                margin: 0;
+                font-weight: var(--font-weight-semibold);
+            }
+        }
+    }
+}

@@ -1,0 +1,45 @@
+// ACCESSIBILITY ---------------------------------------
+
+/* Screen Reader */
+.sr-only,
+.label-sr-only label {
+    position:absolute;
+    left:-10000px;
+    top:auto;
+    width:1px;
+    height:1px;
+    overflow:hidden;
+}
+
+/* Focus and Hover States */
+.input-focus-visible-state {
+    border-color: var(--form-input-border-focus-color);
+    outline: 1px solid var(--focus-color-default);
+    outline-offset: 2px;
+}
+
+.radio .input-focus-visible-state {
+    border-color: var(--form-input-border-focus-color);
+    border-radius: var(--border-radius-full);
+    outline: 1px solid var(--focus-color-default);
+    outline-offset: 2px;
+}
+
+.btn-focus-visible-state {
+    outline: 1px solid var(--focus-color-default);
+    outline-offset: 2px;
+}
+
+.checkbox-focus-visible-state {
+    border-radius: var(--form-input-border-radius);
+    outline: 1px solid var(--focus-color-default);
+    outline-offset: 2px;
+}
+
+.mx-link.text-link-hover {
+    color: var(--link-hover-color);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+// -----------------------------------------------------

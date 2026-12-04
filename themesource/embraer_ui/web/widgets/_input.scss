@@ -1,0 +1,328 @@
+/* ==========================================================================
+       Input
+
+       The form-control class style all inputs
+    ========================================================================== */
+.form-control {
+  display: flex;
+  flex: 1;
+  min-width: 50px;
+  height: var(--form-input-height);
+  padding: var(--form-input-padding-y) var(--form-input-padding-x);
+  transition: border-color ease-in-out 0.15s, box-shadow ease-in-out 0.15s;
+  color: var(--form-input-color);
+  border: 1px solid var(--form-input-border-color);
+  border-radius: var(--form-input-border-radius);
+  background-color: var(--form-input-bg);
+  background-image: none;
+  box-shadow: 0 2px 4px 0 rgba(0, 0, 40, 0.12) inset;
+  // box-shadow: none;
+  font-size: var(--form-input-font-size);
+  line-height: var(--form-input-line-height);
+  appearance: none;
+  -moz-appearance: none;
+  -webkit-appearance: none;
+
+
+
+  &:hover{
+    background-color: var(--form-input-bg-hover);
+    border-color: var(--form-input-hover-color);
+    &::placeholder {
+      color: var(--form-input-placeholder-hover-color);
+    }
+  }
+
+  &:focus,
+  &:active {
+    background-color: var(--form-input-bg-hover);
+    border-color: var(--form-input-border-color);
+  }
+
+  @if $form-input-style==lined {
+    @extend .form-control-lined;
+  }
+
+  &::placeholder {
+    color: var(--form-input-placeholder-color);
+  }
+}
+
+// To style focus state, update in the utility-classes partial
+.form-control:not([readonly]):focus-visible {
+  @extend .input-focus-visible-state;
+  background-color: var(--form-input-bg-hover);
+  box-shadow: 0 2px 4px 0 rgba(0, 0, 40, 0.12) inset;
+}
+
+.form-control[disabled],
+.form-control[readonly],
+fieldset[disabled] .form-control {
+  opacity: .6;
+  background-color: var(--brand-gray-300);
+}
+
+.form-control[disabled],
+fieldset[disabled] .form-control {
+  cursor: not-allowed;
+}
+
+// Lined
+.form-control-lined {
+  border: 0;
+  border-bottom: 1px solid var(--form-input-border-color);
+  border-radius: 0;
+  background-color: transparent;
+
+  &:focus {
+    background-color: transparent;
+  }
+}
+
+// Read only form control class
+.form-control-static {
+  overflow: hidden;
+  flex: 1;
+  min-height: auto;
+  padding: var(--form-input-static-padding-y) var(--form-input-static-padding-x);
+  //border-bottom: 1px solid $form-input-static-border-color;
+  font-size: var(--form-input-font-size);
+  line-height: var(--form-input-line-height);
+
+  & + .control-label {
+    margin-left: var(--form-label-gutter);
+  }
+}
+
+// Dropdown input widget
+select.form-control {
+  $arrow: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='15px' height='8px'><polyline id='Line' fill='none' stroke='%23555555' points='0.5 0.5 6 6 11.545361 0.5'></polyline></svg>";
+  padding-right: 30px;
+  background-image: url($arrow);
+  background-repeat: no-repeat;
+  background-position: calc(100% - #{var(--form-input-padding-x)}) center;
+  appearance: none;
+  -moz-appearance: none;
+  -webkit-appearance: none;
+}
+
+.form-control.mx-selectbox {
+  align-items: center;
+  flex-direction: row-reverse;
+  justify-content: space-between;
+}
+
+// Not editable textarea, textarea will be rendered as a label
+.mx-textarea .control-label {
+  height: auto;
+}
+
+.mx-textarea-counter {
+  display: block;
+  width: 100%;
+  text-align: right;
+  margin-top: var(--spacing-sm);
+}
+
+textarea.form-control {
+  flex-basis: auto;
+}
+
+.mx-compound-control {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  max-width: 100%;
+
+  .btn {
+    margin-left: var(--spacing-sm);
+  }
+
+  .mx-validation-message {
+    flex-basis: 100%;
+    margin-top: 4px;
+  }
+}
+
+.has-error .form-control {
+  background-color: var(--form-input-bg-error);
+  border-color: var(--form-input-border-error-color); 
+}
+
+.has-error .mx-validation-message {
+  margin-top: var(--spacing-sm);
+  margin-bottom: 0;
+  padding: 0;
+  color: var(--validation-warning-color);
+  border-color: var(--validation-warning-border-color);
+  background-color: var(--validation-warning-bg);
+}
+
+// Form Group
+.form-group {
+  display: flex;
+  flex-direction: row;
+  margin-bottom: var(--form-group-margin-bottom);
+
+  & > div[class*="col-"] {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  & > [class*="col-"] {
+    padding-right: var(--form-group-gutter);
+    padding-left:  var(--form-group-gutter);
+  }
+
+  // Alignment content
+  div[class*="textBox"] > .control-label,
+  div[class*="textArea"] > .control-label,
+  div[class*="datePicker"] > .control-label {
+    @extend .form-control-static;
+  }
+
+  // Label
+  .control-label {
+    display: flex;
+    overflow: hidden;
+    margin-bottom: 4px;
+    text-align: left;
+    text-overflow: ellipsis;
+    color: var(--font-color-detail);
+    font-size: var(--form-label-size);
+    font-weight: var(--form-label-weight);
+  }
+
+  .mx-validation-message {
+    flex-basis: 100%;
+  }
+
+  &.no-columns:not(.label-after) {
+    flex-direction: column;
+  }
+}
+
+.form-group.label-after {
+  .form-control-static {
+    flex: unset;
+  }
+
+  .control-label {
+    margin-bottom: 0;
+  }
+}
+
+.mx-dateinput,
+.mx-referenceselector,
+.mx-referencesetselector {
+  flex: 1;
+}
+
+// Targets only webkit iOS devices
+.dj_webkit.dj_ios .form-control {
+  transform: translateZ(0);
+}
+
+@media only screen and (min-width: var(--screen-md)) {
+  .form-horizontal {
+    .control-label {
+      margin-bottom: 0;
+      padding-top: var(--form-input-padding-y);
+      padding-bottom: var(--form-input-padding-y);
+      line-height: var(--form-input-line-height);
+    }
+  }
+}
+
+@media only screen and (max-width: var(--screen-sm-max)) {
+  .form-group {
+    flex-direction: column;
+  }
+}
+
+@media only screen and (max-device-width: 1024px) and (-webkit-min-device-pixel-ratio: 0) {
+  // Fixes alignment bug on iPads / iPhones where datefield is not aligned vertically
+  input[type="date"],
+  input[type="time"],
+  input[type="datetime-local"],
+  input[type="month"] {
+    line-height: 1;
+  }
+  // Fix shrinking of date inputs because inability of setting a placeholder
+  input[type="time"]:not(.has-value):before,
+  input[type="date"]:not(.has-value):before,
+  input[type="month"]:not(.has-value):before,
+  input[type="datetime-local"]:not(.has-value):before {
+    margin-right: 0.5em;
+    content: attr(placeholder) !important;
+    color: #aaaaaa;
+  }
+  input[type="time"].has-value:before,
+  input[type="date"].has-value:before,
+  input[type="month"].has-value:before,
+  input[type="datetime-local"].has-value:before {
+    content: "" !important;
+  }
+}
+
+@media (-ms-high-contrast: none), (-ms-high-contrast: active) {
+  // Target IE10+
+  .form-group {
+    display: block;
+  }
+}
+
+[dir="rtl"] {
+  // Dropdown input widget
+  select.form-control {
+    padding-right: 30px;
+    padding-left: 0;
+    background-position: #{var(--form-input-padding-x)} center;
+  }
+
+  .mx-compound-control .btn {
+    margin-right:var(--spacing-sm);
+    margin-left: 0;
+  }
+}
+
+.required .control-label::after {
+    content: "✱";
+    color: var(--brand-primary);
+    font-size: 0.6rem;
+    padding-bottom: 5px;
+    margin-left: 0.15rem;
+   
+}
+// .required {
+//   ::after {
+//     content: "✱";
+//     color: var(--brand-primary);
+//     font-size: 0.6rem;
+//     padding-bottom: 5px;
+//     margin-left: 0.15rem;
+//   }
+// }
+
+
+
+// Removes calendar modal in lieue of HTML type attribute date
+.accessible-datepicker {
+  .mx-button {
+    display: none;
+  }
+}
+
+.theme-Rounded {
+  .form-group input {
+    border-radius: 20px;
+  }
+}
+
+.theme-elevation {
+  .form-group input {
+    box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+
+  }
+}

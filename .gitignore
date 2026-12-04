@@ -1,0 +1,15 @@
+# Dependencies / build tooling
+node_modules/
+.sass-cache/
+*.log
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Claude instruction files and local Claude settings (any folder, any case)
+[Cc][Ll][Aa][Uu][Dd][Ee].md
+[Cc][Ll][Aa][Uu][Dd][Ee].local.md
+.claude/

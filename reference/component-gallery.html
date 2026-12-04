@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Galeria de componentes · GFF</title>
+<link rel="icon" href="../shared/img/embraer-logo-blue.svg">
+<link rel="stylesheet" href="../vendor/atlas/theme.compiled.css">
+<link rel="stylesheet" href="../vendor/atlas/widgets.css">
+<link rel="stylesheet" href="../theme/dist/embraer-ui.css">
+<link rel="stylesheet" href="../shared/css/gff-shell.css">
+<style>
+  /* Gallery-only layout (reference page, not part of the app) */
+  body { background: var(--bg-color-secondary); }
+  .g-top { background: #fff; border-bottom: 1px solid var(--border-color-default); position: sticky; top: 0; z-index: 10; }
+  .g-top-in { max-width: 1200px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .g-top img { height: 18px; }
+  .g-top nav { display: flex; gap: 4px 14px; flex-wrap: wrap; font-size: 13px; }
+  .g-wrap { max-width: 1200px; margin: 0 auto; padding: 32px 24px 96px; }
+  .g-sec { background: #fff; border: 1px solid var(--border-color-default); border-radius: 8px; padding: 24px 28px; margin-top: 24px; scroll-margin-top: 80px; }
+  .g-sec > h2 { margin: 0 0 4px; }
+  .g-note { color: var(--font-color-detail); font-size: 13px; margin: 0 0 20px; }
+  .g-note code, .g-cls code { font-family: var(--font-family-mono); font-size: 12px; background: var(--bg-color-secondary); padding: 1px 5px; border-radius: 3px; color: var(--brand-tertiary); }
+  .g-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .g-cls { font-size: 12px; color: var(--font-color-detail); margin-top: 6px; }
+  .g-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .g-sw { border: 1px solid var(--border-color-default); border-radius: 6px; overflow: hidden; font-size: 12px; }
+  .g-sw i { display: block; height: 64px; }
+  .g-sw div { padding: 8px 10px; line-height: 1.35; }
+  .g-sw b { display: block; font-size: 13px; color: var(--font-color-header); }
+  .g-sw code { font-family: var(--font-family-mono); }
+  .g-sw .src { color: var(--font-color-detail); }
+  .g-type > * { margin: 0 0 12px; }
+  .g-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 8px 32px; }
+  .g-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .g-icons div { display: flex; align-items: center; gap: 10px; font-size: 12px; padding: 8px; border: 1px solid var(--border-color-default); border-radius: 6px; }
+  .g-icons [class*="mx-icon-"] { font-size: 20px; color: var(--brand-primary); }
+  /* Data grid 2 preview: the real widget sets grid-template-columns inline, as here */
+  .g-dg .widget-datagrid-grid { display: grid; }
+  .g-dg .widget-datagrid-grid-head, .g-dg .widget-datagrid-grid-body { display: contents; }
+</style>
+<script src="../shared/i18n/strings.js"></script>
+<script src="../shared/js/gff-i18n.js"></script>
+<script src="../shared/data/master-data.js"></script>
+</head>
+<body class="gff-ready">
+<header class="g-top">
+  <div class="g-top-in">
+    <div style="display:flex;align-items:center;gap:14px">
+      <a href="../index.html"><img src="../shared/img/embraer-logo-blue.svg" alt="Embraer"></a>
+      <strong data-i18n="gallery.title"></strong>
+    </div>
+    <nav>
+      <a href="#colors" data-i18n="gallery.colors"></a>
+      <a href="#type" data-i18n="gallery.type"></a>
+      <a href="#buttons" data-i18n="gallery.buttons"></a>
+      <a href="#inputs" data-i18n="gallery.inputs"></a>
+      <a href="#badges" data-i18n="gallery.badges"></a>
+      <a href="#grid" data-i18n="gallery.grid"></a>
+      <a href="#tabs" data-i18n="gallery.tabs"></a>
+      <a href="#alerts" data-i18n="gallery.alerts"></a>
+      <a href="#kpi" data-i18n="gallery.kpi"></a>
+      <a href="#icons" data-i18n="gallery.icons"></a>
+    </nav>
+    <div class="gff-lang" role="group" aria-label="Idioma / Language">
+      <span class="mx-icon-lined mx-icon-globe" aria-hidden="true"></span>
+      <button type="button" class="gff-lang-btn" data-lang="pt-BR">PT</button>
+      <button type="button" class="gff-lang-btn" data-lang="en">EN</button>
+    </div>
+  </div>
+</header>
+
+<main class="g-wrap">
+  <div class="gff-page-header">
+    <div>
+      <span class="text-eyebrow">Mendix 11.12 · Atlas Core · embraer_ui</span>
+      <h1 class="mx-title" data-i18n="gallery.title"></h1>
+      <p class="gff-page-header-context" data-i18n="gallery.subtitle"></p>
+    </div>
+  </div>
+
+  <!-- COLORS -->
+  <section class="g-sec" id="colors">
+    <h2 class="h3" data-i18n="gallery.colors"></h2>
+    <p class="g-note">Tokens in <code>themesource/embraer_ui/web/variables.scss</code>. "embraer.com" = taken from the public site's CSS; "derived" = our choice from that palette (check AA contrast before changing).</p>
+    <div class="g-swatches" id="swatches"></div>
+  </section>
+
+  <!-- TYPE -->
+  <section class="g-sec" id="type">
+    <h2 class="h3" data-i18n="gallery.type"></h2>
+    <p class="g-note">Archivo (Google Fonts) stands in for GT America; headings use <code>font-stretch: 75%</code> for the compressed look. IBM Plex Mono for codes (<code>.gff-code</code>).</p>
+    <div class="g-type">
+      <h1>H1 · Solicitação de ferramentas</h1>
+      <h2>H2 · Montagem Preset / Balluf</h2>
+      <h3>H3 · Lista de ferramentas da operação</h3>
+      <h4>H4 · Informações do usuário</h4>
+      <p>Corpo 14px · O sistema exibe somente as máquinas do centro de trabalho selecionado pelo operador.</p>
+      <p class="text-eyebrow">Eyebrow · CDU-U01 · .text-eyebrow</p>
+      <p><span class="gff-code">F6401-094-00,5</span> · <span class="gff-code">SG170-67451-001-000</span> · <span class="gff-code">T 00012</span> · <span class="gff-code">.gff-code</span></p>
+    </div>
+  </section>
+
+  <!-- BUTTONS -->
+  <section class="g-sec" id="buttons">
+    <h2 class="h3" data-i18n="gallery.buttons"></h2>
+    <p class="g-note">Studio Pro: Action button → Button style. DOM: <code>button.btn.mx-button.btn-*</code></p>
+    <div class="g-row">
+      <button type="button" class="btn mx-button btn-primary"><span class="mx-icon-lined mx-icon-floppy-disk-checkmark" aria-hidden="true"></span> <span data-i18n="action.save"></span></button>
+      <button type="button" class="btn mx-button btn-default" data-i18n="action.cancel"></button>
+      <button type="button" class="btn mx-button btn-default"><span class="mx-icon-lined mx-icon-print" aria-hidden="true"></span> <span data-i18n="action.printLabel"></span></button>
+      <button type="button" class="btn mx-button btn-link" data-i18n="action.viewDrawing"></button>
+      <button type="button" class="btn mx-button btn-danger"><span class="mx-icon-lined mx-icon-trash-can" aria-hidden="true"></span> <span data-i18n="action.delete"></span></button>
+      <button type="button" class="btn mx-button btn-primary" disabled data-i18n="action.submit"></button>
+    </div>
+    <div class="g-cls">btn-primary · btn-default · btn-link · btn-danger · [disabled]</div>
+    <div class="g-row gff-touch" style="margin-top:20px">
+      <button type="button" class="btn mx-button btn-primary"><span class="mx-icon-lined mx-icon-add-circle" aria-hidden="true"></span> <span data-i18n="nav.newRequest"></span></button>
+      <button type="button" class="btn mx-button btn-default"><span class="mx-icon-lined mx-icon-swap" aria-hidden="true"></span> <span data-i18n="nav.toolChange"></span></button>
+    </div>
+    <div class="g-cls">Inside <code>.gff-touch</code> (P4 machine terminal): 48px targets</div>
+  </section>
+
+  <!-- INPUTS -->
+  <section class="g-sec" id="inputs">
+    <h2 class="h3" data-i18n="gallery.inputs"></h2>
+    <p class="g-note">Fields from CDU-U01 RN01. Studio Pro: Data view → Form orientation "Vertical": Mendix 11 renders each field as <code>.form-group.no-columns</code> (label above input). DOM matches Mendix 11 (<code>.mx-textbox.form-group</code>, <code>.widget-combobox</code>, <code>.mx-datepicker</code>, <code>.mx-radiobuttons</code>).</p>
+    <div class="form-vertical g-cols">
+      <div class="mx-textbox form-group no-columns">
+        <label class="control-label" for="i1" data-i18n="field.confirmationNo"></label>
+        <input id="i1" class="form-control gff-code" type="text" value="10458872" inputmode="numeric">
+      </div>
+      <div class="form-group no-columns">
+        <label class="control-label" for="i2" data-i18n="field.workCenter"></label>
+        <div class="widget-combobox">
+          <div class="widget-combobox-input-container form-control">
+            <div class="widget-combobox-selected-items">
+              <input id="i2" class="widget-combobox-input widget-combobox-input-nofilter" role="combobox" aria-expanded="false" readonly placeholder=" " value="0025 – Célula CCT 0025">
+              <div class="widget-combobox-placeholder-text"><span class="widget-combobox-caption-text">0025 – Célula CCT 0025</span></div>
+            </div>
+            <div class="widget-combobox-down-arrow"><span class="widget-combobox-icon-container"><svg class="widget-combobox-down-arrow-icon" width="16" height="16" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 23.41L4.29004 11.71L5.71004 10.29L16 20.59L26.29 10.29L27.71 11.71L16 23.41Z"></path></svg></span></div>
+          </div>
+        </div>
+      </div>
+      <div class="mx-datepicker form-group no-columns">
+        <label class="control-label" for="i3" data-i18n="field.neededAt"></label>
+        <div class="mx-compound-control">
+          <input id="i3" class="form-control" type="text" value="04/12/2026 15:24">
+          <button type="button" class="btn mx-button" aria-label="Calendário"><span class="mx-icon-filled mx-icon-calendar" aria-hidden="true"></span></button>
+        </div>
+      </div>
+      <div class="mx-radiobuttons inline form-group no-columns">
+        <label class="control-label" id="i4l" data-i18n="field.priority"></label>
+        <div class="mx-radiogroup" role="radiogroup" aria-labelledby="i4l">
+          <div class="radio"><input type="radio" name="prio" id="i4a" checked><label for="i4a" data-i18n="priority.normal"></label></div>
+          <div class="radio"><input type="radio" name="prio" id="i4b"><label for="i4b" data-i18n="priority.urgent"></label></div>
+        </div>
+      </div>
+      <div class="mx-textbox form-group no-columns">
+        <label class="control-label" for="i5" data-i18n="field.partPn"></label>
+        <div class="form-control-static gff-code" id="i5">SG170-67451-001-000</div>
+      </div>
+      <div class="mx-textbox form-group no-columns has-error">
+        <label class="control-label" for="i6" data-i18n="field.neededAt"></label>
+        <input id="i6" class="form-control" type="text" value="01/12/2026 08:00" aria-invalid="true" aria-describedby="i6e">
+        <div class="alert alert-danger mx-validation-message" id="i6e" data-i18n="msg.neededAtPast"></div>
+      </div>
+      <div class="mx-checkbox label-after form-group">
+        <input type="checkbox" id="i7"><label class="control-label" for="i7" data-i18n="field.productionStopped"></label>
+      </div>
+      <div class="mx-textarea form-group no-columns">
+        <label class="control-label" for="i8" data-i18n="field.notes"></label>
+        <textarea id="i8" class="form-control mx-textarea-input" rows="2"></textarea>
+      </div>
+    </div>
+    <div class="g-cls">Read-only "Somente informativo" fields: Editability = Never → <code>.form-control-static</code>. Validation: <code>.has-error</code> + <code>.mx-validation-message</code>.</div>
+  </section>
+
+  <!-- BADGES -->
+  <section class="g-sec" id="badges">
+    <h2 class="h3" data-i18n="gallery.badges"></h2>
+    <p class="g-note">Request status letters from the RFP (U01–U03, D08–D13). Studio Pro: Text widget with class <code>gff-status gff-status-{tone}</code> and a dynamic class expression on the status enum. Keep the letter: it's what tool crib staff know today.</p>
+    <div class="g-row" id="statuses"></div>
+    <div class="g-row" style="margin-top:16px">
+      <span class="widget-badge badge">Atlas badge</span>
+      <span class="gff-priority-urgent"><span class="mx-icon-filled mx-icon-alert-triangle" aria-hidden="true"></span> <span data-i18n="priority.urgent"></span></span>
+      <span class="gff-tolerance gff-tolerance-pass"><span class="mx-icon-filled mx-icon-checkmark-circle" aria-hidden="true"></span> Ø +9,848 OK</span>
+      <span class="gff-tolerance gff-tolerance-fail"><span class="mx-icon-filled mx-icon-remove-circle" aria-hidden="true"></span> CM 181,2 &gt; 180 ± 0,5</span>
+    </div>
+    <div class="g-cls">.gff-priority-urgent · .gff-tolerance-pass / -fail (D13 assembly)</div>
+  </section>
+
+  <!-- DATA GRID 2 -->
+  <section class="g-sec g-dg" id="grid">
+    <h2 class="h3" data-i18n="gallery.grid"></h2>
+    <p class="g-note">Columns from CDU-U03 (Consultar Solicitação). DOM mirrors Data grid 2 (<code>.widget-datagrid</code>, <code>.tr</code>/<code>.th</code>/<code>.td</code>). Classes on the widget: <code>table-hover</code>.</p>
+    <div class="widget-datagrid table-hover">
+      <div class="widget-datagrid-header header-filters">
+        <div class="g-row" style="margin-bottom:12px">
+          <div class="filter-container" style="flex:0 1 260px"><input class="form-control filter-input" type="text" data-i18n-attr="placeholder:app.search"></div>
+          <button type="button" class="btn mx-button btn-default"><span class="mx-icon-lined mx-icon-download-bottom" aria-hidden="true"></span> <span data-i18n="action.export"></span></button>
+        </div>
+      </div>
+      <div class="widget-datagrid-content">
+        <div class="widget-datagrid-grid table" role="grid" id="dg" style="grid-template-columns: 110px 1fr 100px 160px 1.3fr 120px 150px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TABS + GROUP BOX -->
+  <section class="g-sec" id="tabs">
+    <h2 class="h3"><span data-i18n="gallery.tabs"></span> · <span data-i18n="gallery.groupbox"></span></h2>
+    <div class="mx-tabcontainer">
+      <ul class="nav nav-tabs mx-tabcontainer-tabs" role="tablist">
+        <li class="active" role="presentation"><a href="#" role="tab" aria-selected="true"><span data-i18n="nav.requests"></span><span class="mx-tabcontainer-badge">18</span></a></li>
+        <li role="presentation"><a href="#" role="tab" aria-selected="false" data-i18n="nav.assembly"></a></li>
+        <li role="presentation"><a href="#" role="tab" aria-selected="false" data-i18n="nav.stock"></a></li>
+      </ul>
+      <div class="tab-content mx-tabcontainer-content"><div class="tab-pane mx-tabcontainer-pane active" role="tabpanel">
+        <div class="mx-groupbox mx-groupbox-collapsible" style="margin-top:16px">
+          <h4 class="mx-groupbox-header" role="button"><i class="mx-icon-filled mx-groupbox-collapse-icon mx-icon-substract" aria-hidden="true"></i><span data-i18n="home.userInfo"></span></h4>
+          <div class="mx-groupbox-body" role="region"><p class="mx-text">Group box · Studio Pro: set the header element to <b>H4</b> (the starter maps H1–H6 to the heading scale; H2 is too large inside forms).</p></div>
+        </div>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- ALERTS -->
+  <section class="g-sec" id="alerts">
+    <h2 class="h3" data-i18n="gallery.alerts"></h2>
+    <div class="alert alert-info" data-i18n="home.placeholder.title"></div>
+    <div class="alert alert-success" data-i18n="msg.requestCreated" data-i18n-vars='{"no":"6480613"}'></div>
+    <div class="alert alert-warning" data-i18n="msg.requestExists"></div>
+    <div class="alert alert-danger" data-i18n="msg.bdmMismatch"></div>
+  </section>
+
+  <!-- KPI -->
+  <section class="g-sec" id="kpi">
+    <h2 class="h3" data-i18n="gallery.kpi"></h2>
+    <p class="g-note">REQ_FUN_03–06 pending items. Studio Pro: Container with class <code>gff-kpi</code> (+ <code>gff-kpi-alert</code> / <code>gff-kpi-warning</code>), on-click → page.</p>
+    <div class="gff-grid gff-grid-kpi">
+      <a href="#kpi" class="gff-kpi"><span class="gff-kpi-value">18</span><span class="gff-kpi-label" data-i18n="home.pending.released"></span></a>
+      <a href="#kpi" class="gff-kpi gff-kpi-alert"><span class="gff-kpi-value">3</span><span class="gff-kpi-label" data-i18n="home.pending.urgent"></span></a>
+      <a href="#kpi" class="gff-kpi gff-kpi-warning"><span class="gff-kpi-value">12</span><span class="gff-kpi-label" data-i18n="home.pending.belowMin"></span></a>
+    </div>
+  </section>
+
+  <!-- ICONS -->
+  <section class="g-sec" id="icons">
+    <h2 class="h3" data-i18n="gallery.icons"></h2>
+    <p class="g-note">Atlas icon font (Atlas_Core). Class: <code>mx-icon-lined mx-icon-{name}</code> or <code>mx-icon-filled …</code>. Full list in <code>reference/atlas-widgets.md</code>.</p>
+    <div class="g-icons" id="iconlist"></div>
+  </section>
+</main>
+
+<script>
+(function () {
+  var I = window.GFF_I18N, D = window.GFF_DATA;
+  var sw = [
+    ["--brand-primary", "#100590", "Embraer Blue", "embraer.com"],
+    ["--brand-secondary", "#005baf", "Light Blue", "embraer.com"],
+    ["--brand-tertiary", "#0a1a5c", "Deep Blue", "embraer.com"],
+    ["--grey-4", "#1e3137", "Grey4 · text", "embraer.com"],
+    ["--grey-3", "#5c6c74", "Grey3 · detail", "embraer.com"],
+    ["--grey-2", "#a3b5bf", "Grey2 · disabled", "embraer.com"],
+    ["--grey-1", "#dee9ef", "Grey1 · fills", "embraer.com"],
+    ["--bg-color-secondary", "#eff4f7", "Page tint", "embraer.com"],
+    ["--sky-blue", "#82a7c7", "Sky (on dark)", "embraer.com"],
+    ["--border-color-default", "#cfdde5", "Borders", "derived"],
+    ["--form-input-border-color", "#7a8b93", "Input border 3:1", "derived"],
+    ["--brand-success", "#1d7a3e", "Success", "derived"],
+    ["--brand-warning", "#a65f00", "Warning", "derived"],
+    ["--brand-danger", "#c8102e", "Danger", "derived"]
+  ];
+  document.getElementById("swatches").innerHTML = sw.map(function (s) {
+    return '<div class="g-sw"><i style="background:var(' + s[0] + ')"></i><div><b>' + s[2] + '</b><code>' + s[0] + '</code><br><code>' + s[1] + '</code> <span class="src">· ' + s[3] + '</span></div></div>';
+  }).join("");
+
+  function renderStatuses() {
+    document.getElementById("statuses").innerHTML = D.enums.requestStatus.map(function (c) {
+      return '<span class="gff-status gff-status-' + D.statusTone[c] + '">' + c + ' · ' + I.t("status." + c) + '</span>';
+    }).join("");
+  }
+
+  function renderGrid() {
+    var cols = ["field.requestNo", "field.machine", "field.priority", "field.neededAt", "field.partPn", "field.operation", "field.requestStatus"];
+    var h = '<div class="widget-datagrid-grid-head" role="rowgroup"><div class="tr" role="row" style="display:contents">' +
+      cols.map(function (k) { return '<div class="th" role="columnheader"><div class="column-container"><div class="column-header align-column-left"><span>' + I.t(k) + '</span></div></div></div>'; }).join("") +
+      '</div></div><div class="widget-datagrid-grid-body table-content" role="rowgroup">';
+    h += D.requests.map(function (r) {
+      return '<div class="tr" role="row" style="display:contents">' +
+        '<div class="td" role="gridcell"><span class="td-text gff-code">' + r.no + '</span></div>' +
+        '<div class="td" role="gridcell"><span class="td-text">' + r.machine + '</span></div>' +
+        '<div class="td" role="gridcell"><span class="td-text' + (r.priority === "URGENTE" ? " gff-priority-urgent" : "") + '">' + I.t(r.priority === "URGENTE" ? "priority.urgent" : "priority.normal") + '</span></div>' +
+        '<div class="td" role="gridcell"><span class="td-text">' + I.fmtDate(r.neededAt, true) + '</span></div>' +
+        '<div class="td" role="gridcell"><span class="td-text gff-code">' + r.partPn + '</span></div>' +
+        '<div class="td" role="gridcell"><span class="td-text gff-code">' + r.operation + '</span></div>' +
+        '<div class="td" role="gridcell"><span class="gff-status gff-status-' + D.statusTone[r.status] + '">' + r.status + ' · ' + I.t("status." + r.status) + '</span></div>' +
+        '</div>';
+    }).join("") + '</div>';
+    document.getElementById("dg").innerHTML = h;
+  }
+
+  var icons = ["home","add-circle","notes-checklist","swap","user-neutral-sync","wrench","hammer-wench","shipment-box","location-pin","barcode","qr-code","print","refresh","dashboard","user-neutral-group","camping-tent","search","filter","download-bottom","upload-bottom","calendar","time-clock","alert-triangle","checkmark-circle","remove-circle","info-circle","trash-can","pencil","globe","logout","navigation-menu","lock","tag","cube","data-transfer","synchronize-arrow-clock","alarm-bell","cog"];
+  document.getElementById("iconlist").innerHTML = icons.map(function (n) {
+    return '<div><span class="mx-icon-lined mx-icon-' + n + '" aria-hidden="true"></span>' + n + '</div>';
+  }).join("");
+
+  function sync() {
+    renderStatuses(); renderGrid();
+    document.querySelectorAll(".gff-lang-btn").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.lang === I.lang)); });
+    document.title = I.t("gallery.title") + " · GFF";
+  }
+  document.querySelectorAll(".gff-lang-btn").forEach(function (b) { b.addEventListener("click", function () { I.setLang(b.dataset.lang); }); });
+  document.querySelectorAll('a[href="#"]').forEach(function (a) { a.addEventListener("click", function (e) { e.preventDefault(); }); });
+  I.onChange(sync);
+  document.addEventListener("DOMContentLoaded", sync);
+})();
+</script>
+</body>
+</html>

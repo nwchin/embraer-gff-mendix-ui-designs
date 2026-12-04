@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CDU-L03 · Cadastrar Local do Estoque</title><link rel="stylesheet" href="../../theme/dist/embraer-ui.css"><style>
+body{margin:0;background:#eff4f7;font-family:var(--font-family-base);color:#1e3137}
+.top{background:#fff;border-bottom:1px solid #cfdde5;padding:12px 24px;display:flex;gap:16px;align-items:center;position:sticky;top:0}
+.top img{height:16px}.top a{font-size:13px}
+.wrap{max-width:1400px;margin:0 auto;padding:24px}
+h1{font-stretch:75%;color:#0a1a5c;margin:0 0 4px;font-size:32px}
+.meta{color:#5c6c74;margin:0 0 16px}
+.note{background:#fff4d1;border:1px solid #e6c46a;border-radius:6px;padding:10px 14px;font-size:13px;margin-bottom:16px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.col{background:#fff;border:1px solid #cfdde5;border-radius:8px;padding:16px;min-width:0}
+.col h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:#5c6c74;margin:0 0 8px;font-stretch:112%}
+pre{white-space:pre-wrap;font:12px/1.5 var(--font-family-mono);margin:0}
+.figs{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+.figs figure{margin:0;background:#fff;border:1px solid #cfdde5;border-radius:8px;padding:8px;max-width:100%}
+.figs img{max-width:min(640px,100%);display:block}.figs figcaption{font-size:12px;color:#5c6c74;margin-top:4px}
+table{border-collapse:collapse;width:100%;background:#fff}td,th{border-bottom:1px solid #dee9ef;padding:8px 10px;text-align:left;font-size:14px}th{background:#eff4f7}
+@media(max-width:900px){.cols{grid-template-columns:1fr}}
+</style></head><body><div class="top"><a href="../../index.html"><img src="../../shared/img/embraer-logo-blue.svg" alt="Embraer"></a><a href="index.html">RFP use cases / Casos de uso</a></div><div class="wrap"><p class="meta"><a href="CDU-L02.html">← L02</a> &nbsp; <a href="CDU-L04.html">L04 →</a></p><h1>CDU-L03 · Cadastrar Local do Estoque</h1><p class="meta">EN: Register Stock Location · Logística / Logistics · RFP p.130</p><div class="note">Raw PDF extraction. Neighbouring use cases can bleed in at the start/end; tables that wrap across pages may be split. The RFP treats use cases as intent, not literal specs.</div><div class="figs"><figure><img src="img/p127-dd362e4179.png" alt="Current GFF screen, RFP p.130" loading="lazy"><figcaption>GFF atual / current GFF · p.130</figcaption></figure></div><div class="cols"><div class="col"><h2>Português</h2><pre>&lt;!-- p.130 --&gt;
+Figure 53: Manutenção de Cadastros de Ferramentas
+
+    •  CDU-L03 - Cadastrar Local do Estoque
+Vide Caso de Uso CDU-D01.
+
+    •  CDU-L04 - Cadastrar Kits de Ferramentas
+ Nome do CDU: L04     Cadastrar Kits de Ferramenta
+ CDU Geral
+ Ator:                     Operador Logística
+ Resumo:                  Este Caso de Uso descreve os passos necessários para um Operador Cadastrar
+                                  Kits de Ferramenta.
+ Pré-Condições:           Operador deve efetuar o login no sistema.
+                           Permissão de Acesso
+                           Ferramentas Cadastradas
+ Pós-Condições:
+ Fluxo Básico:               [P01] O Sistema exibe a tela de Cadastrar Kits de Ferramenta.
+ Cadastrar Kits de            [P02] O Sistema informa a Tenda do Operador.
+ Ferramenta                  [P03] O Operador entra com o Código do KIT
+                              [P04] O Operador entra com a Descrição do Kit.
+                              [P05] O Operador entra com o Local Físico (Fabrica) do Kit (F107/1; F24/2 etc...)
+                              [P06] O Operador entra com a Localização do Kit no Estoque.
+                              [P07] O Operador entra com os Responsáveis pelo Kit.
+                              [P08] O Sistema informa o Centro de Custo do Responsável
+                              [P09] O Operador entra com as Ferramentas que compõem o Kit (Mostrar somente
+                             ferramentas que não estão em outro kit)</pre></div><div class="col"><h2>English</h2><pre>&lt;!-- p.130 --&gt;
+Figure 53: Tool Registraࢡon Maintenance
+
+CDU-L03•      - Register Stock Location. See Use Case CDU-
+D01.
+
+   •   CDU-L04 - Register Tool Kits
+ Use Case (CDU) Name: L04 Register Tool Kits
+ General CDU
+ Actor:                        Logistics Operator
+ Summary:                  This Use Case describes the steps required for an Operator to Register Tool Kits.
+
+ Preconditions:             Operator must log in to the system.
+                          Access Permission
+                             Registered Tools
+ Postconditions:
+ Basic Flow:                 [P01] The System displays the Register Tool Kits screen.
+ Register Kits of               [P02] The System displays the Operator&#x27;s Tool Crib.
+ Tool                           [P03] The Operator enters the KIT Code
+                               [P04] The Operator enters the Kit Description.
+                              [P05] The Operator enters the Kit&#x27;s Physical Location (Plant) (F107/1; F24/2 etc...)
+                              [P06] The Operator enters the Kit&#x27;s Stock Location.
+                               [P07] The Operator enters those Responsible for the Kit.
+                              [P08] The System displays the Responsible person&#x27;s Cost Center
+                              [P09] The Operator enters the Tools that make up the Kit (Show only tools not in
+                             another kit)</pre></div></div></div></body></html>

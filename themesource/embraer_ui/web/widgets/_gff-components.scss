@@ -1,0 +1,144 @@
+/* ==========================================================================
+   GFF components (Embraer)
+   Project-specific classes used on top of Atlas widgets. Everything here is
+   applied in Studio Pro through the Class property (or design-properties.json),
+   so it carries straight into the Mendix app.
+   ========================================================================== */
+
+// --- Codes: T-Code, PN, Embraer code, badge (chapa), request number --------
+.text-mono,
+.gff-code {
+    font-family: var(--font-family-mono);
+    font-size: 0.95em;
+    letter-spacing: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.text-eyebrow {
+    font-stretch: var(--font-stretch-eyebrow);
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--font-color-detail);
+}
+
+// --- Page header (title + context + primary actions) ---------------------
+.gff-page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--spacing-md);
+    margin-bottom: var(--spacing-lg);
+
+    h1, .h1 { margin: 0; }
+    .gff-page-header-context { color: var(--font-color-detail); margin-top: var(--spacing-xs); }
+    .gff-page-header-actions { display: flex; gap: var(--spacing-sm); flex-wrap: wrap; }
+}
+
+// --- Status badges (RFP statuses: L-Liberado, R-Reaproveitado, etc.) ------
+.gff-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 8px;
+    border-radius: var(--border-radius-full);
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-semibold);
+    line-height: 18px;
+    white-space: nowrap;
+    border: 1px solid transparent;
+
+    &::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+
+    &.gff-status-neutral { background: #eff4f7; color: #1e3137; border-color: #cfdde5; }
+    &.gff-status-info    { background: var(--notification-bg-info);    color: var(--notification-color-info); }
+    &.gff-status-success { background: var(--notification-bg-success); color: var(--notification-color-success); }
+    &.gff-status-warning { background: var(--notification-bg-warning); color: var(--notification-color-warning); }
+    &.gff-status-danger  { background: var(--notification-bg-error);   color: var(--notification-color-error); }
+    &.gff-status-brand   { background: #e7e6f6; color: var(--brand-primary); }
+}
+
+// --- Priority (NORMAL / URGENTE) ------------------------------------------
+.gff-priority-urgent {
+    color: var(--brand-danger);
+    font-weight: var(--font-weight-semibold);
+}
+
+// --- Pending-work tiles (Home page, REQ_FUN_03–06) -------------------------
+.gff-kpi {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    padding: var(--spacing-md) var(--spacing-lg);
+    background: var(--bg-card);
+    border: 1px solid var(--border-color-default);
+    border-left: 4px solid var(--brand-secondary);
+    border-radius: var(--border-radius-md);
+    color: var(--font-color-default);
+    text-decoration: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+
+    .gff-kpi-value {
+        font-family: var(--font-family-heading);
+        font-stretch: var(--font-stretch-heading);
+        font-size: 36px;
+        font-weight: var(--font-weight-semibold);
+        line-height: 1;
+        color: var(--font-color-header);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .gff-kpi-label { color: var(--font-color-detail); }
+
+    &.gff-kpi-alert { border-left-color: var(--brand-danger); }
+    &.gff-kpi-warning { border-left-color: var(--brand-warning); }
+
+    &:hover, &:focus-visible {
+        border-color: var(--brand-secondary);
+        box-shadow: var(--shadow-card);
+        text-decoration: none;
+    }
+}
+
+// --- Tolerance check (Assembly D13: pass / fail) --------------------------
+.gff-tolerance {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    font-weight: var(--font-weight-semibold);
+
+    &.gff-tolerance-pass { color: var(--brand-success); }
+    &.gff-tolerance-fail { color: var(--brand-danger); }
+}
+
+// --- Shop-floor density (P4 machine terminal / tablet) --------------------
+// Apply .gff-touch on the page's main container for 48px targets.
+.gff-touch {
+    .btn, .mx-button { min-height: 48px; padding: 12px 20px; font-size: var(--font-size-large); }
+    .form-control, .widget-combobox-input-container { min-height: 48px; font-size: var(--font-size-large); }
+    .control-label { font-size: var(--font-size-large); }
+}
+
+
+// --- Vertical form groups ---------------------------------------------------
+// .form-group is display:flex in the starter; in a vertical (no-columns) group
+// the label could shrink to nothing when a validation message is added.
+.form-group.no-columns > .control-label { flex-shrink: 0; }
+.form-group.no-columns > .form-control,
+.form-group.no-columns > select.form-control { flex: 0 0 auto; }
+
+// --- Danger button (destructive confirmations: log missing items, write-off) -
+.btn.btn-danger, .mx-button.btn-danger {
+    background-color: var(--btn-danger-bg);
+    border-color: var(--btn-danger-border-color);
+    color: var(--btn-danger-color);
+    &:hover, &:active, &:focus { background-color: var(--btn-danger-bg-hover); border-color: var(--btn-danger-bg-hover); color: var(--btn-danger-color); }
+}

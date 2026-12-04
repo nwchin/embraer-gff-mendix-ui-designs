@@ -1,0 +1,241 @@
+/* ============================================================================
+   P6 · Logistics Tent kiosk — mock data + prototype state store
+   ----------------------------------------------------------------------------
+   FICTIONAL data. Shapes follow the RFP:
+     • Loan request  → CDU-L07 RN01 / L08 RN02 (Nº solicitação, chapa/responsável,
+       área, tipo de solicitação, tipo/nº documento, atividade, data do empréstimo,
+       dias em atraso, kit de trabalho)
+     • Kit items     → CDU-L10 RN02 + current GFF "Consulta – Itens do Kit de
+       Trabalho" (Nº Ferr., Qtd., Cód. Embraer, PN, Descrição)
+     • Tool class    → L21 (C-Consumo, F-Instrumento, E-Equipamento, X-Instrumento consumo)
+     • Item status   → E-Emprestado (RFP L07 P15), D-Devolvido, F-Faltante (FOE, ours)
+   State lives in sessionStorage so check-outs, returns and transfers carry
+   across pages; "Reiniciar dados" in the prototype bar restores the seed.
+   ========================================================================== */
+(function () {
+  var HOUR = 3600e3;
+
+  var operators = [
+    { badge: "149230", name: "Juliana Pereira",  area: "Montagem Estrutural · Linha E2", cr: "5120" },
+    { badge: "151874", name: "Marcos Ribeiro",   area: "Inspeção de Qualidade · Hangar F55", cr: "5135" },
+    { badge: "152018", name: "Rodrigo Almeida",  area: "Montagem Estrutural · Linha E2", cr: "5120" },
+    { badge: "153390", name: "Diego Fernandes",  area: "Inspeção Estrutural · Hangar F55", cr: "5131" },
+    { badge: "148102", name: "Ana Luiza Santos", area: "Montagem Final · Posto 3", cr: "5142" },
+    { badge: "147655", name: "Patrícia Lima",    area: "Elétrica · Posto 5", cr: "5150" },
+    { badge: "150441", name: "Bruno Carvalho",   area: "Montagem Final · Posto 4", cr: "5142" }
+  ];
+
+  // Kits de trabalho (L04 / L10). Item: [toolNo, embraerCode, pn, desc, qty, class]
+  var kits = {
+    "117927": { desc: "Instrumentos de medição", descEn: "Measuring instruments", items: [
+      ["F180211", "9861102", "500-196-30", "Paquímetro digital 150 mm 0,01", 1, "F"],
+      ["F184022", "9851290", "293-240-30", "Micrômetro externo 0–25 mm", 1, "F"],
+      ["F185377", "8402291", "DIN-100KG", "Dinamômetro 100 kg", 1, "F"],
+      ["F197410", "9850876", "INT-7-10", "Intramess 7–10 mm", 1, "F"],
+      ["F239118", "9790412", "MOHM-10E", "Milliohmímetro digital", 1, "E"],
+      ["F273301", "9863307", "2046S", "Relógio comparador 0,01 mm", 1, "F"]
+    ] },
+    "118310": { desc: "Torque – fixação estrutural", descEn: "Torque – structural fastening", items: [
+      ["F201554", "9870231", "QD2R25", "Torquímetro 5–25 N·m", 1, "F"],
+      ["F201560", "9870244", "QD3R100", "Torquímetro 20–100 in·lb", 1, "F"],
+      ["F211007", "7296307", "SK-3/8-12", "Jogo de soquetes 3/8\" (12 pç)", 1, "E"],
+      ["F211020", "7296318", "EXT-3/8-150", "Extensão 3/8\" 150 mm", 1, "E"]
+    ] },
+    "118422": { desc: "Inspeção visual", descEn: "Visual inspection", items: [
+      ["F220871", "9811604", "LED-INSP-3W", "Lanterna LED de inspeção", 1, "E"],
+      ["F220880", "9811611", "ESP-TEL-50", "Espelho telescópico Ø50 mm", 1, "E"],
+      ["F220893", "9811620", "LUPA-10X", "Lupa 10x com iluminação", 1, "F"],
+      ["F221004", "9811702", "VS-6MM-1M", "Boroscópio Ø6 mm 1 m", 1, "E"],
+      ["F221015", "9811715", "GAP-0.05", "Calibrador de folga 0,05–1 mm", 1, "F"]
+    ] },
+    "118045": { desc: "Rebitagem", descEn: "Riveting", items: [
+      ["F230112", "8206901", "RB-3X", "Rebitadeira pneumática 3X", 1, "E"],
+      ["F230125", "8206347", "CE-1/8", "Contra-estampo 1/8\"", 1, "E"],
+      ["F230131", "8206352", "BR-3,3", "Broca 3,3 mm (x5)", 5, "C"],
+      ["F230140", "8206360", "GAB-RB-12", "Gabarito de rebitagem 12 furos", 1, "E"],
+      ["F230154", "8206371", "CLECO-1/8", "Grampo cleco 1/8\" (x10)", 10, "C"],
+      ["F230167", "8206380", "MED-CAB-RB", "Medidor de cabeça de rebite", 1, "F"]
+    ] },
+    "118507": { desc: "Elétrica – chicotes", descEn: "Electrical – harnesses", items: [
+      ["F240330", "8811205", "M22520/1-01", "Alicate crimpador M22520", 1, "E"],
+      ["F240341", "8811219", "DESC-26-12", "Alicate decapador 26–12 AWG", 1, "E"],
+      ["F240355", "8811227", "MULT-87V", "Multímetro digital", 1, "F"],
+      ["F240368", "8811233", "INS-EXT-20", "Ferramenta de inserção/extração", 1, "E"]
+    ] }
+  };
+
+  // Loose tools (Ativo) that can be read on their own
+  var looseTools = {
+    "F250077": ["F250077", "8205517", "CH-COMB-7", "Chave combinada 7,0 mm", 1, "E"],
+    "F250190": ["F250190", "8301142", "FUR-PN-3000", "Furadeira pneumática 3.000 rpm", 1, "E"],
+    "F250233": ["F250233", "8301207", "LIXA-ORB-5", "Lixadeira orbital 5\"", 1, "E"]
+  };
+
+  function items(kitCode) {
+    return kits[kitCode].items.map(function (r) {
+      return { toolNo: r[0], embraerCode: r[1], pn: r[2], desc: r[3], qty: r[4], cls: r[5], kit: kitCode, st: "E", at: null, how: null };
+    });
+  }
+  function loose(no) {
+    var r = looseTools[no];
+    return { toolNo: r[0], embraerCode: r[1], pn: r[2], desc: r[3], qty: r[4], cls: r[5], kit: null, st: "E", at: null, how: null };
+  }
+  function mark(list, n, st, when) {
+    for (var i = 0; i < n && i < list.length; i++) { list[i].st = st; list[i].at = when; list[i].how = "rfid"; }
+    return list;
+  }
+
+  function seed() {
+    var now = Date.now();
+    var iso = function (ms) { return new Date(ms).toISOString(); };
+    var reqs = [
+      { no: "6489121", owner: "149230", type: "kit", docType: "OP/OM", docNo: "4500812-0030", activity: "Inspeção de fixação – painel 12, asa esquerda",
+        loanAt: iso(now - 2.2 * HOUR), dueAt: iso(now + 5.8 * HOUR),
+        items: items("117927").concat([loose("F250077")]), createdBy: "149230",
+        history: [{ k: "created", at: iso(now - 2.2 * HOUR), by: "149230" }] },
+      { no: "6489108", owner: "149230", type: "kit", docType: "TASK", docNo: "TSK-22041", activity: "Reaperto de fixadores – caverna 18",
+        loanAt: iso(now - 6 * HOUR), dueAt: iso(now + 2 * HOUR),
+        items: mark(items("118310"), 1, "D", iso(now - 1.5 * HOUR)), createdBy: "149230",
+        history: [{ k: "created", at: iso(now - 6 * HOUR), by: "149230" }, { k: "partial", at: iso(now - 1.5 * HOUR), n: 1 }] },
+      { no: "6489087", owner: "149230", type: "maint", docType: "NS", docNo: "NS-0550-00066", activity: "Calibração de instrumentos",
+        loanAt: iso(now - 50 * HOUR), dueAt: iso(now - 42 * HOUR), closedAt: iso(now - 43 * HOUR),
+        items: mark(items("118422"), 5, "D", iso(now - 43 * HOUR)), createdBy: "149230",
+        history: [{ k: "created", at: iso(now - 50 * HOUR), by: "149230" }, { k: "closed", at: iso(now - 43 * HOUR) }] },
+      { no: "6489130", owner: "151874", type: "kit", docType: "OP/OM", docNo: "4500815-0010", activity: "Inspeção visual – compartimento do trem",
+        loanAt: iso(now - 1.1 * HOUR), dueAt: iso(now + 6.9 * HOUR),
+        items: items("118422"), createdBy: "151874",
+        history: [{ k: "created", at: iso(now - 1.1 * HOUR), by: "151874" }] },
+      { no: "6489115", owner: "152018", type: "kit", docType: "OP/OM", docNo: "4500812-0040", activity: "Rebitagem – revestimento intradorso",
+        loanAt: iso(now - 13 * HOUR), dueAt: iso(now - 5 * HOUR),
+        items: mark(items("118045"), 2, "D", iso(now - 7 * HOUR)), createdBy: "153390",
+        history: [{ k: "created", at: iso(now - 13 * HOUR), by: "153390" }, { k: "transferred", at: iso(now - 12 * HOUR), from: "153390", to: "152018" }, { k: "partial", at: iso(now - 7 * HOUR), n: 2 }] },
+      { no: "6489002", owner: "153390", type: "kit", docType: "CIL", docNo: "CIL-7781", activity: "Inspeção estrutural – longarina 3",
+        loanAt: iso(now - 30 * HOUR), dueAt: iso(now - 22 * HOUR), foe: "FOE-2026-0142",
+        items: (function () { var l = mark(items("117927").slice(0, 5), 4, "D", iso(now - 21 * HOUR)); l[4].st = "F"; l[4].at = iso(now - 21 * HOUR); return l; })(),
+        createdBy: "153390",
+        history: [{ k: "created", at: iso(now - 30 * HOUR), by: "153390" }, { k: "foe", at: iso(now - 21 * HOUR), no: "FOE-2026-0142", n: 1 }] },
+      { no: "6488990", owner: "148102", type: "internal", docType: "FICSA", docNo: "FIC-30118", activity: "Montagem de chicote – posto 3",
+        loanAt: iso(now - 74 * HOUR), dueAt: iso(now - 66 * HOUR), closedAt: iso(now - 67 * HOUR),
+        items: mark(items("118507"), 4, "D", iso(now - 67 * HOUR)), createdBy: "148102",
+        history: [{ k: "created", at: iso(now - 74 * HOUR), by: "148102" }, { k: "closed", at: iso(now - 67 * HOUR) }] },
+      { no: "6489126", owner: "150441", type: "external", docType: "N-AV", docNo: "NAV-0912", activity: "Serviço externo – oficina de pintura",
+        loanAt: iso(now - 0.5 * HOUR), dueAt: iso(now + 7.5 * HOUR),
+        items: [loose("F250190"), loose("F250233")], createdBy: "150441",
+        history: [{ k: "created", at: iso(now - 0.5 * HOUR), by: "150441" }] }
+    ];
+    return { user: null, requests: reqs, reqSeq: 6489140, foeSeq: 143, autoLogout: false, flash: null };
+  }
+
+  var KEY = "gff.p6.kiosk.v1";
+  var state;
+  function load() {
+    try { state = JSON.parse(window.sessionStorage.getItem(KEY)); } catch (e) { state = null; }
+    if (!state || !state.requests) state = seed();
+    return state;
+  }
+  function save() { try { window.sessionStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* in-memory only */ } }
+  load();
+
+  // --- Derived values ------------------------------------------------------
+  function op(badge) { return operators.filter(function (o) { return o.badge === badge; })[0]; }
+  function counts(r) {
+    var total = r.items.length, d = 0, f = 0;
+    r.items.forEach(function (i) { if (i.st === "D") d++; if (i.st === "F") f++; });
+    return { total: total, returned: d, missing: f, out: total - d - f };
+  }
+  function status(r) {
+    var c = counts(r);
+    if (r.foe && c.missing) return "foe";
+    if (c.out === 0) return "closed";
+    if (new Date(r.dueAt).getTime() < Date.now()) return "overdue";
+    if (c.returned > 0) return "partial";
+    return "open";
+  }
+  function isOpen(r) { return status(r) !== "closed"; }
+  function kitCodes(r) {
+    var seen = {}; var out = [];
+    r.items.forEach(function (i) { if (i.kit && !seen[i.kit]) { seen[i.kit] = 1; out.push(i.kit); } });
+    return out;
+  }
+  function userBlock(badge) {
+    var mine = state.requests.filter(function (r) { return r.owner === badge; });
+    if (mine.some(function (r) { return status(r) === "foe"; })) return "foe";
+    if (mine.some(function (r) { return status(r) === "overdue"; })) return "overdue";
+    return null;
+  }
+
+  // --- Mutations ------------------------------------------------------------
+  function find(no) { return state.requests.filter(function (r) { return r.no === no; })[0]; }
+  function login(badge) { state.user = badge; save(); }
+  function logout() { state.user = null; save(); }
+  function returnItems(nos, checked) {
+    // checked: { "<reqNo>|<toolNo>": "rfid"|"manual" }
+    var now = new Date().toISOString(), missingTotal = 0, returnedTotal = 0, foeNo = null;
+    nos.forEach(function (no) {
+      var r = find(no); if (!r) return;
+      var ret = 0, miss = 0;
+      r.items.forEach(function (i) {
+        if (i.st !== "E") return;
+        var how = checked[no + "|" + i.toolNo];
+        if (how) { i.st = "D"; i.at = now; i.how = how; ret++; }
+        else { i.st = "F"; i.at = now; miss++; }
+      });
+      returnedTotal += ret; missingTotal += miss;
+      if (miss) {
+        foeNo = foeNo || ("FOE-2026-" + String(state.foeSeq++).padStart(4, "0"));
+        r.foe = foeNo;
+        if (ret) r.history.push({ k: "partial", at: now, n: ret });
+        r.history.push({ k: "foe", at: now, no: foeNo, n: miss });
+      } else {
+        r.closedAt = now;
+        r.history.push({ k: "closed", at: now });
+      }
+    });
+    save();
+    return { returned: returnedTotal, missing: missingTotal, foe: foeNo };
+  }
+  function transfer(nos, toBadge, note) {
+    var now = new Date().toISOString();
+    nos.forEach(function (no) {
+      var r = find(no); if (!r) return;
+      r.history.push({ k: "transferred", at: now, from: r.owner, to: toBadge, note: note || "" });
+      r.owner = toBadge;
+    });
+    save();
+  }
+  function create(data) {
+    var now = Date.now();
+    var no = String(state.reqSeq++);
+    var list = [];
+    data.reads.forEach(function (code) {
+      if (kits[code]) list = list.concat(items(code));
+      else if (looseTools[code]) list.push(loose(code));
+    });
+    var due = data.dueAt ? new Date(data.dueAt).getTime() : now + 8 * HOUR;
+    var r = { no: no, owner: state.user, type: data.type, docType: data.docType, docNo: data.docNo, activity: data.activity || "",
+      loanAt: new Date(now).toISOString(), dueAt: new Date(due).toISOString(), items: list, createdBy: state.user,
+      history: [{ k: "created", at: new Date(now).toISOString(), by: state.user }] };
+    state.requests.unshift(r);
+    save();
+    return r;
+  }
+
+  window.P6 = {
+    get state() { return state; },
+    operators: operators, kits: kits, looseTools: looseTools,
+    op: op, counts: counts, status: status, isOpen: isOpen, kitCodes: kitCodes, userBlock: userBlock,
+    find: find, login: login, logout: logout, returnItems: returnItems, transfer: transfer, create: create,
+    save: save,
+    reset: function () { var keepUser = state.user; state = seed(); state.user = keepUser; save(); },
+    flash: function (msg) { if (msg === undefined) { var m = state.flash; state.flash = null; save(); return m; } state.flash = msg; save(); },
+    statusTone: { open: "info", partial: "brand", overdue: "warning", foe: "danger", closed: "neutral" },
+    docTypes: ["OP/OM", "FICSA", "CD", "NS", "TASK", "N-AV", "CIL"],
+    types: ["kit", "maint", "internal", "external"]
+  };
+
+  // Signed-in operator drives the shell's user block
+  if (state.user) {
+    var u = op(state.user);
+    if (u) window.GFF_CURRENT_USER = { name: u.name, badge: u.badge, tent: "L210/1", tentName: "Tenda de Logística – Hangar F55" };
+  }
+})();

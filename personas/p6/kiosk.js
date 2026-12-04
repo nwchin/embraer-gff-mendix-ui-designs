@@ -1,0 +1,718 @@
+/* ============================================================================
+   P6 · Logistics Tent kiosk — page logic
+   ----------------------------------------------------------------------------
+   One controller per page (<body data-page="…">):
+     login        index.html          Badge scan or Embraer account (Azure AD)
+     list         requests.html       Open/closed · mine/whole tent · multi-select
+     detail       request.html?no=    Request data, kit composition, history
+     return       return.html?nos=    RFID/manual check-in → done or FOE stop
+     transfer     transfer.html?nos=  Change owner (badge scan or search)
+     new          new-request.html    New loan request (L07), read kits/tools
+   Markup uses Atlas widget DOM + classes from widgets/_gff-kiosk.scss.
+   ========================================================================== */
+(function () {
+  var I = window.GFF_I18N, S = window.GFF_SHELL, P6 = window.P6;
+  var t = function (k, v) { return I.t(k, v); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+  var ic = function (name, filled) { return '<span class="' + (filled ? "mx-icon-filled" : "mx-icon-lined") + " mx-icon-" + name + '" aria-hidden="true"></span>'; };
+  var params = new URLSearchParams(window.location.search);
+  // Scripts run in <head>, before <body> exists, so the page comes from the file name
+  var file = (window.location.pathname.split("/").pop() || "index.html").toLowerCase();
+  var page = { "index.html": "login", "requests.html": "list", "request.html": "detail", "return.html": "return", "transfer.html": "transfer", "new-request.html": "new" }[file] || "login";
+
+  function initials(name) { return name.split(/\s+/).filter(Boolean).slice(0, 2).map(function (s) { return s[0]; }).join("").toUpperCase(); }
+  function fmt(iso, withTime) { return I.fmtDate(iso, withTime !== false); }
+  function timeOnly(iso) { return new Intl.DateTimeFormat(I.lang === "en" ? "en-US" : "pt-BR", { hour: "2-digit", minute: "2-digit" }).format(new Date(iso)); }
+  function kitName(code) { var k = P6.kits[code]; return k ? (I.lang === "en" ? k.descEn : k.desc) : code; }
+  function me() { return P6.state.user; }
+  function go(href) { window.location.href = href; }
+  function statusBadge(st) { return '<span class="gff-status gff-status-' + P6.statusTone[st] + '">' + t("loan.status." + st) + "</span>"; }
+  function itemBadge(st) { var tone = st === "D" ? "success" : st === "F" ? "danger" : "info"; return '<span class="gff-status gff-status-' + tone + '">' + st + " · " + t("item.status." + st) + "</span>"; }
+  function overdueText(r) {
+    var ms = Date.now() - new Date(r.dueAt).getTime();
+    if (ms <= 0) return null;
+    var h = Math.floor(ms / 3600e3);
+    return h >= 24 ? t("list.overdueDays", { n: Math.floor(h / 24) }) : t("list.overdueHours", { n: Math.max(1, h) });
+  }
+  function kitSummary(r) {
+    var codes = P6.kitCodes(r);
+    var looseN = r.items.filter(function (i) { return !i.kit; }).length;
+    var parts = codes.map(function (c) { return t("f.kit") + " " + c + " · " + kitName(c); });
+    if (looseN) parts.push("+" + looseN + " " + t("detail.looseTools").toLowerCase());
+    return parts.join(" · ");
+  }
+
+  // --- Mendix-style pop-up page -------------------------------------------
+  function modal(opts) {
+    var under = document.createElement("div"); under.className = "mx-underlay";
+    var dlg = document.createElement("div");
+    dlg.className = "modal-dialog mx-dialog" + (opts.danger ? " is-danger" : "");
+    dlg.setAttribute("role", "dialog"); dlg.setAttribute("aria-modal", "true"); dlg.setAttribute("aria-labelledby", "gff-modal-title");
+    dlg.innerHTML = '<div class="modal-content">' +
+      '<div class="modal-header">' + (opts.icon ? ic(opts.icon, true) : "") + '<h4 class="modal-title" id="gff-modal-title">' + opts.title + "</h4></div>" +
+      '<div class="modal-body">' + opts.body + "</div>" +
+      '<div class="modal-footer"></div></div>';
+    var foot = $(".modal-footer", dlg);
+    function close() { under.remove(); dlg.remove(); document.removeEventListener("keydown", onKey); if (opts.returnFocus) opts.returnFocus.focus(); }
+    function onKey(e) { if (e.key === "Escape") close(); }
+    (opts.buttons || []).forEach(function (b) {
+      var btn = document.createElement("button");
+      btn.type = "button"; btn.className = "btn mx-button " + (b.cls || "btn-default");
+      btn.innerHTML = (b.icon ? ic(b.icon) + " " : "") + "<span>" + b.label + "</span>";
+      btn.addEventListener("click", function () { close(); if (b.onClick) b.onClick(); });
+      foot.appendChild(btn);
+    });
+    document.body.appendChild(under); document.body.appendChild(dlg);
+    under.addEventListener("click", close);
+    document.addEventListener("keydown", onKey);
+    var first = $(".modal-footer .btn", dlg); if (first) first.focus();
+    return { close: close };
+  }
+
+  // --- Session (shared kiosk) --------------------------------------------
+  function sessionTimer() {
+    var cfg = window.GFF_PERSONA("p6").kiosk;
+    var left = cfg.idleSeconds, banner = null;
+    var chip = document.createElement("span");
+    chip.className = "gff-session";
+    var right = $(".gff-topbar-right");
+    if (right) right.insertBefore(chip, right.firstChild);
+    function paint() {
+      var m = Math.floor(left / 60), s = String(left % 60).padStart(2, "0");
+      chip.innerHTML = ic("time-clock") + '<span class="sr-only">' + t("kiosk.session") + " </span>" + m + ":" + s;
+      chip.classList.toggle("is-ending", left <= 15);
+      if (P6.state.autoLogout && left <= 15) {
+        if (!banner) { banner = document.createElement("div"); banner.className = "gff-session-banner"; banner.setAttribute("role", "alert"); document.body.appendChild(banner); }
+        banner.textContent = t("kiosk.sessionEnding", { s: left });
+      } else if (banner) { banner.remove(); banner = null; }
+    }
+    ["pointerdown", "keydown", "touchstart"].forEach(function (ev) {
+      document.addEventListener(ev, function () { left = cfg.idleSeconds; paint(); }, { passive: true });
+    });
+    setInterval(function () {
+      left = Math.max(0, left - 1); paint();
+      if (left === 0 && P6.state.autoLogout) { P6.logout(); go("index.html"); }
+    }, 1000);
+    I.onChange(paint); paint();
+  }
+
+  // --- Prototype-only controls ---------------------------------------------
+  function protoBtn(label, onClick) {
+    var b = document.createElement("button"); b.type = "button"; b.className = "gff-proto-btn";
+    b.setAttribute("data-i18n", label); b.addEventListener("click", onClick); return b;
+  }
+  function protoBadgeSelect(includeUnknown, exclude) {
+    var wrap = document.createElement("label"); wrap.className = "gff-proto-check";
+    var span = document.createElement("span"); span.setAttribute("data-i18n", "proto.p6.badgeAs");
+    var sel = document.createElement("select"); sel.className = "gff-proto-select"; sel.id = "gff-proto-badge";
+    P6.operators.forEach(function (o) {
+      if (exclude && o.badge === exclude) return;
+      var opt = document.createElement("option"); opt.value = o.badge; opt.textContent = o.badge + " · " + o.name; sel.appendChild(opt);
+    });
+    if (includeUnknown) { var u = document.createElement("option"); u.value = "000000"; u.textContent = "000000 · ?"; sel.appendChild(u); }
+    wrap.appendChild(span); wrap.appendChild(sel);
+    return wrap;
+  }
+  function addCommonProto() {
+    var auto = document.createElement("label"); auto.className = "gff-proto-check";
+    auto.innerHTML = '<input type="checkbox" id="gff-proto-auto"' + (P6.state.autoLogout ? " checked" : "") + '> <span data-i18n="proto.p6.autoLogout"></span>';
+    auto.querySelector("input").addEventListener("change", function (e) { P6.state.autoLogout = e.target.checked; P6.save(); });
+    S.addProtoControl(auto);
+    S.addProtoControl(protoBtn("proto.p6.reset", function () { P6.reset(); window.location.reload(); }));
+  }
+
+  // --- Guard: every page but login needs a signed-in operator -------------
+  if (page !== "login" && !me()) { go("index.html"); return; }
+
+  // ==========================================================================
+  // LOGIN
+  // ==========================================================================
+  if (page === "login") {
+    P6.logout();
+    S.addProtoControl(protoBadgeSelect(true));
+    S.addProtoControl(protoBtn("proto.p6.scan", function () { scanBadge(); }));
+    S.addProtoControl(protoBtn("proto.p6.reset", function () { P6.reset(); window.location.reload(); }));
+
+    function scanBadge() {
+      var zone = $("#gff-badge-zone"); var sel = $("#gff-proto-badge");
+      var badge = sel ? sel.value : "149230";
+      zone.classList.add("is-reading");
+      $(".gff-scan-title", zone).textContent = t("login.badge.reading");
+      setTimeout(function () {
+        if (!P6.op(badge)) {
+          zone.classList.remove("is-reading"); renderLogin();
+          $("#gff-login-error").hidden = false;
+          return;
+        }
+        P6.login(badge); go("requests.html");
+      }, 700);
+    }
+
+    function renderLogin() {
+      $("#gff-page").innerHTML =
+        '<div class="gff-login">' +
+          '<div class="gff-login-head"><span class="text-eyebrow">' + esc(t("app.fullName")) + '</span>' +
+          '<h1 class="mx-title">' + t("login.title") + '</h1><p class="gff-page-header-context">' + t("login.subtitle") + "</p></div>" +
+          '<div class="alert alert-danger" id="gff-login-error" role="alert" hidden>' + t("login.unknownBadge") + "</div>" +
+          '<div class="gff-login-grid">' +
+            '<div class="gff-scan" id="gff-badge-zone" role="button" tabindex="0" aria-describedby="gff-badge-hint">' +
+              '<div class="gff-scan-icon">' + ic("user-neutral-shield") + "</div>" +
+              '<p class="gff-scan-title">' + t("login.badge.title") + "</p>" +
+              '<p class="gff-scan-hint" id="gff-badge-hint">' + t("login.badge.hint") + "</p>" +
+            "</div>" +
+            '<div class="gff-login-or"><span>' + t("login.or") + "</span></div>" +
+            '<div class="gff-card gff-login-ad">' +
+              '<div class="gff-empty-icon" aria-hidden="true">' + ic("lock-key") + "</div>" +
+              '<h2 class="h3">' + t("login.ad.title") + "</h2>" +
+              "<p>" + t("login.ad.hint") + "</p>" +
+              '<button type="button" class="btn mx-button btn-primary" id="gff-ad">' + ic("user") + " <span>" + t("login.ad.button") + "</span></button>" +
+              '<p class="gff-login-redirect" id="gff-ad-status" role="status"></p>' +
+            "</div>" +
+          "</div>" +
+          '<p class="gff-login-help">' + ic("info-circle") + " " + t("login.help") + "</p>" +
+        "</div>";
+      var zone = $("#gff-badge-zone");
+      zone.addEventListener("click", scanBadge);
+      zone.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); scanBadge(); } });
+      $("#gff-ad").addEventListener("click", function () {
+        $("#gff-ad-status").textContent = t("login.ad.redirect");
+        this.disabled = true;
+        setTimeout(function () { P6.login("149230"); go("requests.html"); }, 1100);
+      });
+    }
+    document.addEventListener("DOMContentLoaded", function () { renderLogin(); I.onChange(renderLogin); });
+    return;
+  }
+
+  // Every signed-in page
+  addCommonProto();
+  document.addEventListener("DOMContentLoaded", function () {
+    sessionTimer();
+    var msg = P6.flash();
+    if (msg) setTimeout(function () { S.toast(msg.key, msg.vars, msg.tone || "success"); }, 250);
+  });
+
+  // ==========================================================================
+  // LIST
+  // ==========================================================================
+  if (page === "list") {
+    var ui = P6.state.ui || (P6.state.ui = { status: "open", owner: "mine" });
+    var selected = {};
+
+    function rows() {
+      return P6.state.requests.filter(function (r) {
+        var open = P6.isOpen(r);
+        if (ui.status === "open" ? !open : open) return false;
+        if (ui.owner === "mine" && r.owner !== me()) return false;
+        return true;
+      }).sort(function (a, b) {
+        // mine first, then problems first, then newest
+        var rank = { foe: 0, overdue: 1, partial: 2, open: 3, closed: 4 };
+        if ((a.owner === me()) !== (b.owner === me())) return a.owner === me() ? -1 : 1;
+        if (rank[P6.status(a)] !== rank[P6.status(b)]) return rank[P6.status(a)] - rank[P6.status(b)];
+        return new Date(b.loanAt) - new Date(a.loanAt);
+      });
+    }
+    function selectable(r) { return r.owner === me() && P6.isOpen(r) && P6.counts(r).out > 0; }
+    function selNos() { return Object.keys(selected).filter(function (k) { return selected[k]; }); }
+    function count(status, owner) {
+      return P6.state.requests.filter(function (r) {
+        return (status === "open" ? P6.isOpen(r) : !P6.isOpen(r)) && (owner === "all" || r.owner === me());
+      }).length;
+    }
+    function seg(name, value, current, labelKey, n) {
+      var id = "seg-" + name + "-" + value;
+      return '<div class="radio"><input type="radio" name="' + name + '" id="' + id + '" value="' + value + '"' + (current === value ? " checked" : "") + ">" +
+        '<label for="' + id + '">' + t(labelKey) + (n !== undefined ? ' <span class="gff-seg-count">' + n + "</span>" : "") + "</label></div>";
+    }
+
+    function rowHtml(r) {
+      var st = P6.status(r), c = P6.counts(r), o = P6.op(r.owner) || { name: r.owner, area: "" };
+      var mine = r.owner === me(), can = selectable(r);
+      var tone = st === "foe" ? "tone-danger" : st === "overdue" ? "tone-warning" : st === "closed" ? "tone-neutral" : "";
+      var od = overdueText(r);
+      var due = st === "closed" ? t("list.closedAt", { t: fmt(r.closedAt) }) : od || t("list.dueIn", { t: fmt(r.dueAt) });
+      var check = can
+        ? '<label class="gff-check" onclick="event.stopPropagation()"><input type="checkbox" data-no="' + r.no + '"' + (selected[r.no] ? " checked" : "") +
+          ' aria-label="' + esc(t("list.select", { no: r.no })) + '"></label>'
+        : '<span class="gff-check" title="' + esc(mine ? "" : t("list.notYours", { name: o.name })) + '">' + (mine ? "" : ic("lock", true)) + "</span>";
+      var pct = Math.round(100 * c.returned / c.total);
+      return '<li class="mx-listview-item ' + tone + (mine ? "" : " is-other") + (selected[r.no] ? " is-selected" : "") + '" data-open="' + r.no + '" tabindex="0" role="link" aria-label="' + esc(t("list.open", { no: r.no })) + '">' +
+        check +
+        '<div><span class="gff-cell-main gff-code">' + r.no + '</span><span class="gff-cell-sub">' + esc(kitSummary(r)) + "</span></div>" +
+        '<div><span class="gff-cell-label">' + t("f.owner") + '</span><span class="gff-cell-main">' + esc(o.name) + (mine ? '<span class="gff-you">' + t("list.you") + "</span>" : "") + '</span><span class="gff-cell-sub"><span class="gff-code">' + r.owner + "</span> · " + esc(o.area) + "</span></div>" +
+        '<div class="gff-col-hide-md"><span class="gff-cell-label">' + t("f.document") + '</span><span class="gff-cell-main"><span class="gff-code">' + esc(r.docType) + " " + esc(r.docNo) + '</span></span><span class="gff-cell-sub">' + t("type." + r.type) + "</span></div>" +
+        '<div class="gff-col-hide-md"><span class="gff-cell-label">' + t("f.loanDate") + '</span><span class="gff-cell-main">' + fmt(r.loanAt) + '</span><span class="gff-cell-sub' + (od && st !== "closed" ? " text-danger" : "") + '">' + due + "</span></div>" +
+        '<div><div class="gff-ratio' + (c.missing ? " has-missing" : "") + '"><span class="gff-cell-label">' + t("f.returned") + '</span><span class="gff-ratio-text">' + c.returned + "/" + c.total + "</span>" +
+          '<div class="progress" aria-hidden="true"><div class="progress-bar" style="width:' + pct + '%"></div></div></div>' +
+          '<div style="margin-top:8px">' + statusBadge(st) + "</div></div>" +
+        '<span class="gff-chevron">' + ic("chevron-right") + "</span>" +
+      "</li>";
+    }
+
+    function render() {
+      var u = P6.op(me()), list = rows(), block = P6.userBlock(me());
+      var n = selNos().length;
+      var mineSelectable = list.filter(selectable);
+      var allSel = mineSelectable.length && mineSelectable.every(function (r) { return selected[r.no]; });
+      var emptyMine = !list.length && ui.status === "open" && ui.owner === "mine";
+
+      var html =
+        '<div class="gff-page-header"><div><span class="text-eyebrow">' + t("list.title") + "</span>" +
+        '<h1 class="mx-title">' + t("list.greeting", { name: esc(u.name.split(" ")[0]) }) + "</h1>" +
+        '<p class="gff-page-header-context">' + t("list.subtitle") + "</p></div></div>" +
+        (block ? '<div class="alert alert-' + (block === "foe" ? "danger" : "warning") + '" role="alert">' + ic("alert-triangle", true) + " " + t("block." + block) + "</div>" : "") +
+        '<div class="gff-action-bar"' + (emptyMine ? " hidden" : "") + ">" +
+          '<button type="button" class="btn mx-button btn-primary gff-btn-tile" id="act-new"' + (block ? ' aria-disabled="true"' : "") + ">" + ic("add-circle") + "<span>" + t("act.new") + "</span></button>" +
+          '<button type="button" class="btn mx-button btn-default gff-btn-tile" id="act-transfer"' + (n ? "" : " disabled") + ">" + ic("user-neutral-sync") + "<span>" + t("act.transfer") + "</span>" + (n ? '<span class="gff-btn-count">' + n + "</span>" : "") + "</button>" +
+          '<button type="button" class="btn mx-button btn-default gff-btn-tile" id="act-return"' + (n ? "" : " disabled") + ">" + ic("download-bottom") + "<span>" + t("act.return") + "</span>" + (n ? '<span class="gff-btn-count">' + n + "</span>" : "") + "</button>" +
+        "</div>" +
+        '<div class="gff-list-toolbar">' +
+          '<div class="mx-radiobuttons gff-segmented" role="group" aria-label="' + esc(t("list.filter.status")) + '"><div class="mx-radiogroup" role="radiogroup">' +
+            seg("status", "open", ui.status, "list.filter.open", count("open", ui.owner)) + seg("status", "closed", ui.status, "list.filter.closed", count("closed", ui.owner)) + "</div></div>" +
+          '<div class="mx-radiobuttons gff-segmented" role="group" aria-label="' + esc(t("list.filter.owner")) + '"><div class="mx-radiogroup" role="radiogroup">' +
+            seg("owner", "mine", ui.owner, "list.filter.mine") + seg("owner", "all", ui.owner, "list.filter.all") + "</div></div>" +
+          '<div class="gff-list-select">' +
+            (mineSelectable.length ? '<label class="gff-check-label"><span class="gff-check"><input type="checkbox" id="sel-all"' + (allSel ? " checked" : "") + "></span>" + t("list.selectAll") + "</label>" : "") +
+            (n ? '<span class="gff-sel-count" role="status">' + t("list.selected", { n: n }) + '</span><button type="button" class="btn mx-button btn-link" id="sel-clear">' + t("list.clearSelection") + "</button>" : "") +
+          "</div>" +
+        "</div>";
+
+      if (emptyMine) {
+        html += '<div class="gff-empty">' +
+          '<div class="gff-empty-icon">' + ic("shipment-box") + "</div>" +
+          '<h2 class="h2">' + t("empty.title") + "</h2><p>" + t("empty.body") + "</p>" +
+          '<button type="button" class="btn mx-button btn-primary gff-btn-hero" id="empty-new"' + (block ? ' aria-disabled="true"' : "") + ">" + ic("add-circle") + " <span>" + t("empty.cta") + "</span></button>" +
+          '<button type="button" class="btn mx-button btn-link" id="empty-all">' + t("empty.seeAll") + "</button>" +
+        "</div>";
+      } else if (!list.length) {
+        html += '<div class="gff-empty"><p>' + t("empty.none") + "</p></div>";
+      } else {
+        html += '<div class="mx-listview gff-req-list"><ul>' + list.map(rowHtml).join("") + "</ul></div>";
+      }
+      $("#gff-page").innerHTML = html;
+      wire();
+    }
+
+    function startNew() {
+      var block = P6.userBlock(me());
+      if (block) { S.toast("block." + block, null, block === "foe" ? "danger" : "warning"); return; }
+      go("new-request.html");
+    }
+    function wire() {
+      $$('input[name="status"]').forEach(function (r) { r.addEventListener("change", function () { ui.status = r.value; selected = {}; P6.save(); render(); }); });
+      $$('input[name="owner"]').forEach(function (r) { r.addEventListener("change", function () { ui.owner = r.value; P6.save(); render(); }); });
+      $$("input[data-no]").forEach(function (cb) {
+        cb.addEventListener("change", function () { selected[cb.dataset.no] = cb.checked; render(); var again = $('input[data-no="' + cb.dataset.no + '"]'); if (again) again.focus(); });
+      });
+      $$("[data-open]").forEach(function (li) {
+        var open = function () { go("request.html?no=" + li.dataset.open); };
+        li.addEventListener("click", open);
+        li.addEventListener("keydown", function (e) { if (e.key === "Enter") open(); });
+      });
+      var all = $("#sel-all");
+      if (all) all.addEventListener("change", function () { rows().filter(selectable).forEach(function (r) { selected[r.no] = all.checked; }); render(); });
+      var clr = $("#sel-clear"); if (clr) clr.addEventListener("click", function () { selected = {}; render(); });
+      $("#act-new").addEventListener("click", startNew);
+      var en = $("#empty-new"); if (en) en.addEventListener("click", startNew);
+      var ea = $("#empty-all"); if (ea) ea.addEventListener("click", function () { ui.owner = "all"; P6.save(); render(); });
+      $("#act-return").addEventListener("click", function () { go("return.html?nos=" + selNos().join(",")); });
+      $("#act-transfer").addEventListener("click", function () { go("transfer.html?nos=" + selNos().join(",")); });
+    }
+    document.addEventListener("DOMContentLoaded", function () { render(); I.onChange(render); });
+    return;
+  }
+
+  // ==========================================================================
+  // DETAIL
+  // ==========================================================================
+  function compositionHtml(r, opts) {
+    opts = opts || {};
+    var groups = {}, order = [];
+    r.items.forEach(function (i) { var k = i.kit || "_loose"; if (!groups[k]) { groups[k] = []; order.push(k); } groups[k].push(i); });
+    return order.map(function (k) {
+      var list = groups[k];
+      var d = list.filter(function (i) { return i.st === "D"; }).length;
+      var head = k === "_loose"
+        ? ic("wrench") + '<span class="gff-kit-title">' + t("detail.looseTools") + "</span>"
+        : ic("shipment-box") + '<span class="gff-kit-title">' + t("f.kit") + ' <span class="gff-code">' + k + "</span> · " + esc(kitName(k)) + "</span>";
+      return '<section class="gff-kit"><div class="gff-kit-head">' + head +
+        '<span class="gff-kit-meta">' + t("detail.kitItems", { n: list.length }) + " · " + t("f.returned") + " " + d + "/" + list.length + "</span></div>" +
+        '<div class="table-responsive"><table class="table gff-table"><thead><tr>' +
+          "<th>" + t("f.toolNo") + "</th><th>" + t("f.embraerCode") + "</th><th>" + t("f.toolPn") + "</th><th>" + t("f.toolDesc") + '</th><th class="text-right">' + t("f.qty") + "</th><th>" + t("f.class") + "</th><th>" + t("f.status") + "</th>" +
+        "</tr></thead><tbody>" +
+        list.map(function (i) {
+          return '<tr class="' + (i.st === "F" ? "gff-row-missing" : "") + '"><td class="gff-code">' + i.toolNo + '</td><td class="gff-code">' + i.embraerCode + '</td><td class="gff-code">' + esc(i.pn) + "</td><td>" + esc(i.desc) +
+            '</td><td class="text-right">' + i.qty + "</td><td>" + i.cls + " · " + t("class." + i.cls) + "</td><td>" + itemBadge(i.st) + "</td></tr>";
+        }).join("") + "</tbody></table></div></section>";
+    }).join("");
+  }
+  function historyHtml(r) {
+    return '<ul class="gff-history">' + r.history.slice().reverse().map(function (h) {
+      var nm = function (b) { var o = P6.op(b); return o ? o.name : b; };
+      var text = h.k === "created" ? t("hist.created", { name: nm(h.by) })
+        : h.k === "transferred" ? t("hist.transferred", { from: nm(h.from), to: nm(h.to) })
+        : h.k === "partial" ? t("hist.partial", { n: h.n })
+        : h.k === "foe" ? t("hist.foe", { no: h.no, n: h.n })
+        : t("hist.closed");
+      var cls = h.k === "foe" ? "is-danger" : h.k === "closed" ? "is-success" : "";
+      return '<li class="' + cls + '"><span class="gff-history-dot" aria-hidden="true"></span><div><div>' + esc(text) + (h.note ? ' <span class="text-detail">— ' + esc(h.note) + "</span>" : "") + '</div><div class="gff-history-time">' + fmt(h.at) + "</div></div></li>";
+    }).join("") + "</ul>";
+  }
+
+  if (page === "detail") {
+    function renderDetail() {
+      var r = P6.find(params.get("no"));
+      if (!r) { go("requests.html"); return; }
+      var st = P6.status(r), c = P6.counts(r), o = P6.op(r.owner) || { name: r.owner, area: "", cr: "" };
+      var mine = r.owner === me(), canAct = mine && P6.isOpen(r) && c.out > 0;
+      var od = st !== "closed" ? overdueText(r) : null;
+      $("#gff-page").innerHTML =
+        '<button type="button" class="btn mx-button btn-link gff-back" id="back">' + ic("arrow-left") + " <span>" + t("act.back") + "</span></button>" +
+        '<div class="gff-page-header"><div><span class="text-eyebrow">' + t("f.requestNo") + "</span>" +
+          '<h1 class="mx-title">' + t("detail.title", { no: '<span class="gff-code">' + r.no + "</span>" }) + " " + statusBadge(st) + "</h1>" +
+          '<p class="gff-page-header-context">' + esc(kitSummary(r)) + "</p></div>" +
+          (canAct ? '<div class="gff-page-header-actions">' +
+            '<button type="button" class="btn mx-button btn-default" id="d-transfer">' + ic("user-neutral-sync") + " <span>" + t("act.transfer") + "</span></button>" +
+            '<button type="button" class="btn mx-button btn-primary" id="d-return">' + ic("download-bottom") + " <span>" + t("act.return") + "</span></button></div>" : "") +
+        "</div>" +
+        (!mine ? '<div class="alert alert-info" role="note">' + ic("lock", true) + " " + t("list.notYours", { name: esc(o.name) }) + "</div>" : "") +
+        (r.foe && c.missing ? '<div class="alert alert-danger" role="alert">' + ic("alert-triangle", true) + " " + t("detail.foe", { no: r.foe, n: c.missing }) + "</div>" : "") +
+        '<div class="gff-detail-grid">' +
+          '<section class="gff-card"><h2 class="h4">' + t("detail.info") + '</h2><dl class="gff-dl">' +
+            "<dt>" + t("f.owner") + "</dt><dd>" + esc(o.name) + (mine ? '<span class="gff-you">' + t("list.you") + "</span>" : "") + ' · <span class="gff-code">' + r.owner + "</span></dd>" +
+            "<dt>" + t("f.ownerArea") + "</dt><dd>" + esc(o.area) + "</dd>" +
+            "<dt>" + t("f.tent") + '</dt><dd><span class="gff-code">L210/1</span> · Tenda de Logística – Hangar F55</dd>' +
+            "<dt>" + t("f.requestType") + "</dt><dd>" + t("type." + r.type) + "</dd>" +
+            "<dt>" + t("f.document") + '</dt><dd><span class="gff-code">' + esc(r.docType) + " · " + esc(r.docNo) + "</span></dd>" +
+            "<dt>" + t("f.activity") + "</dt><dd>" + esc(r.activity || "—") + "</dd>" +
+            "<dt>" + t("f.loanDate") + "</dt><dd>" + fmt(r.loanAt) + "</dd>" +
+            "<dt>" + t("f.dueDate") + "</dt><dd>" + fmt(r.dueAt) + (od ? ' <span class="text-danger">· ' + od + "</span>" : "") + "</dd>" +
+            "<dt>" + t("f.returned") + '</dt><dd><span class="gff-code">' + c.returned + "/" + c.total + "</span></dd>" +
+          "</dl></section>" +
+          '<section class="gff-card"><h2 class="h4">' + t("detail.history") + "</h2>" + historyHtml(r) + "</section>" +
+        "</div>" +
+        '<h2 class="h3 gff-section-title">' + t("detail.composition") + '</h2><p class="gff-page-header-context" style="margin-top:-8px">' + t("detail.compositionHint") + "</p>" +
+        compositionHtml(r);
+      $("#back").addEventListener("click", function () { go("requests.html"); });
+      if (canAct) {
+        $("#d-return").addEventListener("click", function () { go("return.html?nos=" + r.no); });
+        $("#d-transfer").addEventListener("click", function () { go("transfer.html?nos=" + r.no); });
+      }
+    }
+    document.addEventListener("DOMContentLoaded", function () { renderDetail(); I.onChange(renderDetail); });
+    return;
+  }
+
+  // Requests from ?nos= that the signed-in operator can act on
+  function actionable() {
+    return (params.get("nos") || "").split(",").map(P6.find).filter(function (r) {
+      return r && r.owner === me() && P6.isOpen(r) && P6.counts(r).out > 0;
+    });
+  }
+
+  // ==========================================================================
+  // RETURN
+  // ==========================================================================
+  if (page === "return") {
+    var reqs = actionable();
+    var checked = {};      // "<no>|<toolNo>" → { how, at }
+    var result = null;
+    function pending() {
+      var out = [];
+      reqs.forEach(function (r) { r.items.forEach(function (i) { if (i.st === "E") out.push(r.no + "|" + i.toolNo); }); });
+      return out;
+    }
+    function readNext() {
+      var next = pending().filter(function (k) { return !checked[k]; })[0];
+      if (!next) return;
+      checked[next] = { how: "rfid", at: new Date().toISOString() };
+      renderReturn(next);
+    }
+    S.addProtoControl(protoBtn("proto.p6.scan", function () { readNext(); }));
+
+    function renderReturn(flashKey) {
+      if (result) return renderResult();
+      if (!reqs.length) {
+        $("#gff-page").innerHTML = '<button type="button" class="btn mx-button btn-link gff-back" id="back">' + ic("arrow-left") + " <span>" + t("act.back") + '</span></button><div class="gff-empty"><p>' + t("ret.nothing") + "</p></div>";
+        $("#back").addEventListener("click", function () { go("requests.html"); });
+        return;
+      }
+      var all = pending(), done = all.filter(function (k) { return checked[k]; }).length;
+      var html =
+        '<button type="button" class="btn mx-button btn-link gff-back" id="back">' + ic("arrow-left") + " <span>" + t("act.back") + "</span></button>" +
+        '<div class="gff-page-header"><div><span class="text-eyebrow">' + reqs.map(function (r) { return r.no; }).join(" · ") + "</span>" +
+        '<h1 class="mx-title">' + t("ret.title") + '</h1><p class="gff-page-header-context">' + t("ret.subtitle") + "</p></div></div>" +
+        '<div class="gff-return-top">' +
+          '<div class="gff-scan is-compact" id="rfid" role="button" tabindex="0">' +
+            '<div class="gff-scan-icon">' + ic("data-transfer") + '</div><div><p class="gff-scan-title">' + t("ret.reader") + '</p><p class="gff-scan-hint">' + t("ret.readerHint") + "</p></div></div>" +
+          '<div class="gff-card gff-return-progress"><div class="gff-ratio' + "" + '"><span class="gff-ratio-text" role="status">' + t("ret.progress", { done: done, total: all.length }) + "</span>" +
+            '<div class="progress" aria-hidden="true"><div class="progress-bar" style="width:' + Math.round(100 * done / all.length) + '%"></div></div></div>' +
+            '<button type="button" class="btn mx-button btn-link" id="check-all">' + ic("checkmark-circle") + " <span>" + t("act.checkAll") + "</span></button></div>" +
+        "</div>";
+      reqs.forEach(function (r) {
+        var groups = {}, order = [];
+        r.items.forEach(function (i) { if (i.st !== "E") return; var k = i.kit || "_loose"; if (!groups[k]) { groups[k] = []; order.push(k); } groups[k].push(i); });
+        var already = r.items.length - r.items.filter(function (i) { return i.st === "E"; }).length;
+        html += '<h2 class="h4 gff-section-title">' + t("detail.title", { no: '<span class="gff-code">' + r.no + "</span>" }) +
+          ' <span class="text-detail" style="font-weight:400">· <span class="gff-code">' + esc(r.docType + " " + r.docNo) + "</span>" + (already ? " · " + t("hist.partial", { n: already }) : "") + "</span></h2>";
+        order.forEach(function (k) {
+          var head = k === "_loose" ? ic("wrench") + '<span class="gff-kit-title">' + t("detail.looseTools") + "</span>"
+            : ic("shipment-box") + '<span class="gff-kit-title">' + t("f.kit") + ' <span class="gff-code">' + k + "</span> · " + esc(kitName(k)) + "</span>";
+          var list = groups[k];
+          var kd = list.filter(function (i) { return checked[r.no + "|" + i.toolNo]; }).length;
+          html += '<section class="gff-kit"><div class="gff-kit-head">' + head + '<span class="gff-kit-meta">' + kd + "/" + list.length + '</span></div><ul class="gff-item-rows">' +
+            list.map(function (i) {
+              var key = r.no + "|" + i.toolNo, c = checked[key];
+              var state = c ? (c.how === "rfid" ? t("ret.readAt", { t: timeOnly(c.at) }) : t("ret.manual", { t: timeOnly(c.at) })) : t("ret.pending");
+              return '<li><button type="button" class="gff-item-row' + (c ? " is-checked" : "") + (flashKey === key ? " is-flash" : "") + '" data-key="' + key + '" aria-pressed="' + (!!c) + '">' +
+                '<span class="gff-item-mark">' + ic("checkmark", true) + "</span>" +
+                '<span><span class="gff-item-desc">' + esc(i.desc) + '</span><br><span class="gff-item-meta"><span class="gff-code">' + i.toolNo + "</span> · " + t("f.qty") + " " + i.qty + "</span></span>" +
+                '<span class="gff-item-meta"><span class="gff-code">' + i.embraerCode + "</span><br>" + esc(i.pn) + "</span>" +
+                '<span class="gff-item-state">' + state + "</span></button></li>";
+            }).join("") + "</ul></section>";
+        });
+      });
+      html += '<div class="gff-footer-bar"><span class="gff-ratio-text">' + t("ret.progress", { done: done, total: all.length }) + "</span>" +
+        '<div class="gff-footer-actions"><button type="button" class="btn mx-button btn-default" id="r-cancel">' + t("act.cancel") + "</button>" +
+        '<button type="button" class="btn mx-button btn-primary" id="r-finish">' + ic("checkmark-circle") + " <span>" + t("act.finishReturn") + "</span></button></div></div>";
+      $("#gff-page").innerHTML = html;
+
+      $("#back").addEventListener("click", function () { go("requests.html"); });
+      $("#r-cancel").addEventListener("click", function () { go("requests.html"); });
+      var z = $("#rfid");
+      z.addEventListener("click", readNext);
+      z.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); readNext(); } });
+      $("#check-all").addEventListener("click", function () { pending().forEach(function (k) { if (!checked[k]) checked[k] = { how: "manual", at: new Date().toISOString() }; }); renderReturn(); });
+      $$(".gff-item-row").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var k = b.dataset.key;
+          if (checked[k]) delete checked[k]; else checked[k] = { how: "manual", at: new Date().toISOString() };
+          renderReturn();
+          var again = $('.gff-item-row[data-key="' + k + '"]'); if (again) again.focus();
+        });
+      });
+      $("#r-finish").addEventListener("click", function () {
+        var missing = pending().filter(function (k) { return !checked[k]; });
+        if (!missing.length) return commit();
+        var names = missing.map(function (k) {
+          var parts = k.split("|"); var r = P6.find(parts[0]); var i = r.items.filter(function (x) { return x.toolNo === parts[1]; })[0];
+          return "<li><span class=\"gff-code\">" + i.toolNo + "</span> · " + esc(i.desc) + (i.kit ? ' <span class="text-detail">(' + t("f.kit") + " " + i.kit + ")</span>" : "") + "</li>";
+        }).join("");
+        modal({
+          danger: true, icon: "alert-triangle", title: t("ret.missingTitle", { n: missing.length }),
+          body: "<p>" + t("ret.missingBody") + '</p><ul class="gff-missing-list">' + names + "</ul>",
+          returnFocus: $("#r-finish"),
+          buttons: [
+            { label: t("act.keepChecking"), cls: "btn-default" },
+            { label: t("act.registerMissing"), cls: "btn-danger", icon: "alert-triangle", onClick: commit }
+          ]
+        });
+      });
+    }
+    function commit() {
+      var map = {};
+      Object.keys(checked).forEach(function (k) { map[k] = checked[k].how; });
+      result = P6.returnItems(reqs.map(function (r) { return r.no; }), map);
+      renderResult();
+    }
+    function renderResult() {
+      var foe = !!result.missing;
+      $("#gff-page").innerHTML =
+        '<div class="gff-result' + (foe ? " is-danger" : "") + '" role="status">' +
+          '<span class="gff-result-icon">' + ic(foe ? "alert-triangle" : "checkmark-circle", true) + "</span>" +
+          '<h1 class="mx-title">' + (foe ? t("ret.foeTitle", { no: '<span class="gff-code">' + result.foe + "</span>" }) : t("ret.successTitle")) + "</h1>" +
+          "<p>" + (foe ? t("ret.foeBody", { returned: result.returned, missing: result.missing }) : t("ret.successBody", { n: result.returned })) + "</p>" +
+          '<p class="text-detail">' + t("ret.signOutHint") + "</p>" +
+          '<div class="gff-result-actions"><button type="button" class="btn mx-button btn-default" id="res-back">' + t("act.back") + "</button>" +
+          '<button type="button" class="btn mx-button btn-primary" id="res-out">' + ic("logout") + " <span>" + t("act.signOut") + "</span></button></div>" +
+        "</div>";
+      $("#res-back").addEventListener("click", function () { go("requests.html"); });
+      $("#res-out").addEventListener("click", function () { P6.logout(); go("index.html"); });
+    }
+    document.addEventListener("DOMContentLoaded", function () { renderReturn(); I.onChange(function () { renderReturn(); }); });
+    return;
+  }
+
+  // ==========================================================================
+  // TRANSFER (change owner)
+  // ==========================================================================
+  if (page === "transfer") {
+    var treqs = actionable();
+    var target = null, query = "", note = "";
+    S.addProtoControl(protoBadgeSelect(false, me()));
+    S.addProtoControl(protoBtn("proto.p6.scan", function () { var s = $("#gff-proto-badge"); pick(s ? s.value : null, true); }));
+
+    function blockedOp(b) { return !!P6.userBlock(b); }
+    function pick(badge, viaScan) {
+      if (!badge || badge === me()) { S.toast("tr.cantSelf", null, "warning"); return; }
+      var o = P6.op(badge); if (!o) return;
+      if (blockedOp(badge)) { S.toast("tr.blocked", { name: o.name }, "warning"); return; }
+      target = badge; renderTransfer();
+    }
+    function renderTransfer() {
+      if (!treqs.length) {
+        $("#gff-page").innerHTML = '<button type="button" class="btn mx-button btn-link gff-back" id="back">' + ic("arrow-left") + " <span>" + t("act.back") + '</span></button><div class="gff-empty"><p>' + t("ret.nothing") + "</p></div>";
+        $("#back").addEventListener("click", function () { go("requests.html"); });
+        return;
+      }
+      var u = P6.op(me());
+      var items = treqs.reduce(function (a, r) { return a + P6.counts(r).out; }, 0);
+      var html =
+        '<button type="button" class="btn mx-button btn-link gff-back" id="back">' + ic("arrow-left") + " <span>" + t("act.back") + "</span></button>" +
+        '<div class="gff-page-header"><div><span class="text-eyebrow">' + t("tr.selected") + "</span>" +
+        '<h1 class="mx-title">' + t("tr.title") + '</h1><p class="gff-page-header-context">' + t("tr.subtitle") + "</p></div></div>" +
+        '<div class="gff-chips">' + treqs.map(function (r) {
+          return '<span class="gff-chip"><span class="gff-code">' + r.no + "</span> · " + esc(kitSummary(r)) + " · " + t("list.items", { n: P6.counts(r).out }) + "</span>";
+        }).join("") + "</div>";
+
+      if (!target) {
+        var q = query.trim().toLowerCase();
+        var people = P6.operators.filter(function (o) { return o.badge !== me() && (!q || o.name.toLowerCase().indexOf(q) >= 0 || o.badge.indexOf(q) >= 0); });
+        html += '<h2 class="h3 gff-section-title">' + t("tr.who") + "</h2>" +
+          '<div class="gff-scan is-compact" id="tr-scan" role="button" tabindex="0"><div class="gff-scan-icon">' + ic("user-neutral-shield") + '</div><div><p class="gff-scan-title">' + t("tr.scan") + '</p><p class="gff-scan-hint">' + t("tr.scanHint") + "</p></div></div>" +
+          '<div class="form-group no-columns gff-tr-search"><label class="control-label" for="tr-q">' + t("tr.search") + "</label>" +
+          '<input class="form-control" id="tr-q" type="search" autocomplete="off" value="' + esc(query) + '" placeholder="' + esc(t("tr.searchPh")) + '"></div>' +
+          '<ul class="gff-pick-list">' + people.map(function (o) {
+            var bl = blockedOp(o.badge);
+            return '<li><button type="button" data-badge="' + o.badge + '"' + (bl ? ' disabled aria-describedby="bl-' + o.badge + '"' : "") + ">" +
+              '<span class="gff-avatar" aria-hidden="true">' + initials(o.name) + "</span>" +
+              '<span><span class="gff-cell-main">' + esc(o.name) + '</span><br><span class="gff-cell-sub"><span class="gff-code">' + o.badge + "</span> · " + esc(o.area) + "</span>" +
+              (bl ? '<br><span class="text-danger" id="bl-' + o.badge + '" style="font-size:13px">' + t("tr.blocked", { name: esc(o.name.split(" ")[0]) }) + "</span>" : "") +
+              "</span></button></li>";
+          }).join("") + "</ul>";
+      } else {
+        var o = P6.op(target);
+        html += '<h2 class="h3 gff-section-title">' + t("tr.summary", { n: treqs.length, items: items }) + "</h2>" +
+          '<div class="gff-handover">' +
+            '<div class="gff-person"><span class="gff-avatar-lg" aria-hidden="true">' + initials(u.name) + '</span><p class="text-eyebrow">' + t("tr.me") + '</p><span class="gff-person-name">' + esc(u.name) + '</span><span class="gff-person-meta gff-code">' + u.badge + "</span></div>" +
+            '<span class="gff-handover-arrow" aria-hidden="true">' + ic("arrow-right") + "</span>" +
+            '<div class="gff-person"><span class="gff-avatar-lg is-target" aria-hidden="true">' + initials(o.name) + '</span><p class="text-eyebrow">' + t("tr.to") + '</p><span class="gff-person-name">' + esc(o.name) + '</span><span class="gff-person-meta"><span class="gff-code">' + o.badge + "</span> · " + esc(o.area) + "</span></div>" +
+          "</div>" +
+          '<div class="alert alert-info gff-section-title" role="note">' + t("tr.notice", { name: esc(o.name) }) + "</div>" +
+          '<div class="form-group no-columns"><label class="control-label" for="tr-note">' + t("f.notes") + "</label>" +
+          '<input class="form-control" id="tr-note" type="text" maxlength="100" value="' + esc(note) + '" placeholder="' + esc(t("tr.notesPh")) + '"></div>' +
+          '<div class="gff-footer-bar"><button type="button" class="btn mx-button btn-link" id="tr-change">' + t("act.changeRecipient") + "</button>" +
+          '<div class="gff-footer-actions"><button type="button" class="btn mx-button btn-default" id="tr-cancel">' + t("act.cancel") + "</button>" +
+          '<button type="button" class="btn mx-button btn-primary" id="tr-confirm">' + ic("user-neutral-sync") + " <span>" + t("act.confirmTransfer") + "</span></button></div></div>";
+      }
+      $("#gff-page").innerHTML = html;
+      $("#back").addEventListener("click", function () { go("requests.html"); });
+      if (!target) {
+        var z = $("#tr-scan");
+        z.addEventListener("click", function () { var s = $("#gff-proto-badge"); pick(s ? s.value : null, true); });
+        var qi = $("#tr-q");
+        qi.addEventListener("input", function () { query = qi.value; renderTransfer(); var again = $("#tr-q"); again.focus(); again.setSelectionRange(query.length, query.length); });
+        $$(".gff-pick-list button").forEach(function (b) { b.addEventListener("click", function () { pick(b.dataset.badge); }); });
+      } else {
+        $("#tr-note").addEventListener("input", function (e) { note = e.target.value; });
+        $("#tr-change").addEventListener("click", function () { target = null; renderTransfer(); });
+        $("#tr-cancel").addEventListener("click", function () { go("requests.html"); });
+        $("#tr-confirm").addEventListener("click", function () {
+          var name = P6.op(target).name;
+          P6.transfer(treqs.map(function (r) { return r.no; }), target, note);
+          P6.flash({ key: "tr.done", vars: { name: name }, tone: "success" });
+          go("requests.html");
+        });
+      }
+    }
+    document.addEventListener("DOMContentLoaded", function () { renderTransfer(); I.onChange(renderTransfer); });
+    return;
+  }
+
+  // ==========================================================================
+  // NEW REQUEST (CDU-L07, simplified for self-service)
+  // ==========================================================================
+  if (page === "new") {
+    var form = { type: "kit", docType: "OP/OM", docNo: "", activity: "", period: "default", dueAt: "", reads: [] };
+    var errors = {};
+    function available() {
+      var out = {};
+      P6.state.requests.forEach(function (r) { if (P6.isOpen(r)) r.items.forEach(function (i) { if (i.st === "E") { out[i.kit || i.toolNo] = 1; } }); });
+      return Object.keys(P6.kits).concat(Object.keys(P6.looseTools)).filter(function (c) { return !out[c] && form.reads.indexOf(c) < 0; });
+    }
+    function readOne() { var a = available(); if (!a.length) return; form.reads.push(a[0]); delete errors.reads; renderNew(); }
+    S.addProtoControl(protoBtn("proto.p6.scan", readOne));
+
+    function segN(name, value, labelKey) {
+      var id = "n-" + name + "-" + value;
+      return '<div class="radio"><input type="radio" name="' + name + '" id="' + id + '" value="' + value + '"' + (form[name] === value ? " checked" : "") + '><label for="' + id + '">' + t(labelKey) + "</label></div>";
+    }
+    function renderNew() {
+      var u = P6.op(me()), block = P6.userBlock(me());
+      var readsHtml = form.reads.length ? form.reads.map(function (c, idx) {
+        var isKit = !!P6.kits[c];
+        var label = isKit ? t("f.kit") + ' <span class="gff-code">' + c + "</span> · " + esc(kitName(c)) : '<span class="gff-code">' + c + "</span> · " + esc(P6.looseTools[c][3]);
+        var n = isKit ? P6.kits[c].items.length : 1;
+        return '<li class="gff-read-row">' + ic(isKit ? "shipment-box" : "wrench") + "<span>" + label + '</span><span class="text-detail">' + t("list.items", { n: n }) + "</span>" +
+          '<button type="button" class="btn mx-button btn-link" data-rm="' + idx + '">' + ic("trash-can") + " <span>" + t("act.remove") + "</span></button></li>";
+      }).join("") : '<li class="gff-read-empty">' + t("new.noTools") + "</li>";
+      var err = function (k) { return errors[k] ? '<div class="alert alert-danger mx-validation-message">' + t(errors[k]) + "</div>" : ""; };
+
+      $("#gff-page").innerHTML =
+        '<button type="button" class="btn mx-button btn-link gff-back" id="back">' + ic("arrow-left") + " <span>" + t("act.back") + "</span></button>" +
+        '<div class="gff-page-header"><div><span class="text-eyebrow">CDU-L07</span><h1 class="mx-title">' + t("new.title") + '</h1><p class="gff-page-header-context">' + t("new.subtitle") + "</p></div></div>" +
+        (block ? '<div class="alert alert-' + (block === "foe" ? "danger" : "warning") + '" role="alert">' + t("block." + block) + "</div>" : "") +
+        '<div class="gff-new-grid">' +
+          '<section class="gff-card">' +
+            '<dl class="gff-dl gff-new-who"><dt>' + t("f.owner") + "</dt><dd>" + esc(u.name) + ' · <span class="gff-code">' + u.badge + "</span></dd><dt>" + t("f.costCenter") + '</dt><dd class="gff-code">' + u.cr + "</dd><dt>" + t("f.tent") + '</dt><dd><span class="gff-code">L210/1</span></dd></dl>' +
+            '<div class="form-group no-columns"><span class="control-label" id="lbl-type">' + t("f.requestType") + "</span>" +
+              '<div class="mx-radiobuttons gff-segmented"><div class="mx-radiogroup" role="radiogroup" aria-labelledby="lbl-type">' +
+              P6.types.map(function (x) { return segN("type", x, "type." + x); }).join("") + "</div></div></div>" +
+            '<div class="gff-form-row">' +
+              '<div class="form-group no-columns"><label class="control-label" for="n-doctype">' + t("f.docType") + '</label><select class="form-control" id="n-doctype">' +
+                P6.docTypes.map(function (d) { return "<option" + (form.docType === d ? " selected" : "") + ">" + d + "</option>"; }).join("") + "</select></div>" +
+              '<div class="form-group no-columns required' + (errors.docNo ? " has-error" : "") + '"><label class="control-label" for="n-docno">' + t("f.docNo") + '</label><input class="form-control gff-code" id="n-docno" type="text" value="' + esc(form.docNo) + '">' + err("docNo") + "</div>" +
+            "</div>" +
+            '<div class="form-group no-columns' + (form.type === "external" ? " required" : "") + (errors.activity ? " has-error" : "") + '"><label class="control-label" for="n-act">' + t("f.activity") + '</label><input class="form-control" id="n-act" type="text" maxlength="100" value="' + esc(form.activity) + '">' + err("activity") + "</div>" +
+            '<div class="form-group no-columns"><span class="control-label" id="lbl-period">' + t("f.loanPeriod") + "</span>" +
+              '<div class="mx-radiobuttons gff-segmented"><div class="mx-radiogroup" role="radiogroup" aria-labelledby="lbl-period">' +
+              segN("period", "default", "f.loanPeriod.default") + segN("period", "fixed", "f.loanPeriod.fixed") + "</div></div>" +
+              (form.period === "fixed" ? '<input class="form-control" id="n-due" type="datetime-local" value="' + esc(form.dueAt) + '" aria-labelledby="lbl-period" style="margin-top:12px;max-width:320px">' : "") +
+            "</div>" +
+          "</section>" +
+          '<section class="gff-card">' +
+            '<h2 class="h4">' + t("new.tools") + "</h2>" +
+            '<div class="gff-scan is-compact" id="n-scan" role="button" tabindex="0"><div class="gff-scan-icon">' + ic("data-transfer") + '</div><div><p class="gff-scan-title">' + t("new.scan") + '</p><p class="gff-scan-hint">' + t("new.scanHint") + "</p></div></div>" +
+            err("reads") +
+            '<ul class="gff-read-list">' + readsHtml + "</ul>" +
+          "</section>" +
+        "</div>" +
+        '<div class="gff-footer-bar"><div class="gff-footer-actions"><button type="button" class="btn mx-button btn-default" id="n-cancel">' + t("act.cancel") + "</button>" +
+        '<button type="button" class="btn mx-button btn-primary" id="n-create"' + (block ? " disabled" : "") + ">" + ic("checkmark-circle") + " <span>" + t("act.create") + "</span></button></div></div>";
+
+      $("#back").addEventListener("click", function () { go("requests.html"); });
+      $("#n-cancel").addEventListener("click", function () { go("requests.html"); });
+      $$('input[name="type"]').forEach(function (r) { r.addEventListener("change", function () { form.type = r.value; delete errors.activity; renderNew(); }); });
+      $$('input[name="period"]').forEach(function (r) { r.addEventListener("change", function () { form.period = r.value; renderNew(); }); });
+      $("#n-doctype").addEventListener("change", function (e) { form.docType = e.target.value; });
+      function clearErr(el, key) {
+        if (!errors[key]) return;
+        delete errors[key];
+        var g = el.closest(".form-group"); g.classList.remove("has-error");
+        var m = g.querySelector(".mx-validation-message"); if (m) m.remove();
+      }
+      $("#n-docno").addEventListener("input", function (e) { form.docNo = e.target.value; clearErr(e.target, "docNo"); });
+      $("#n-act").addEventListener("input", function (e) { form.activity = e.target.value; clearErr(e.target, "activity"); });
+      var due = $("#n-due"); if (due) due.addEventListener("input", function (e) { form.dueAt = e.target.value; });
+      var z = $("#n-scan");
+      z.addEventListener("click", readOne);
+      z.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); readOne(); } });
+      $$("[data-rm]").forEach(function (b) { b.addEventListener("click", function () { form.reads.splice(+b.dataset.rm, 1); renderNew(); }); });
+      $("#n-create").addEventListener("click", function () {
+        errors = {};
+        if (!form.docNo.trim()) errors.docNo = "new.docRequired";
+        if (form.type === "external" && !form.activity.trim()) errors.activity = "new.activityRequired";
+        if (!form.reads.length) errors.reads = "new.toolsRequired";
+        if (Object.keys(errors).length) { renderNew(); var f = $(".has-error input, .has-error select") || $("#n-scan"); if (f) f.focus(); return; }
+        var r = P6.create({ type: form.type, docType: form.docType, docNo: form.docNo.trim(), activity: form.activity.trim(), reads: form.reads, dueAt: form.period === "fixed" && form.dueAt ? form.dueAt : null });
+        (P6.state.ui || (P6.state.ui = {})).status = "open"; P6.state.ui.owner = "mine"; P6.save();
+        P6.flash({ key: "new.created", vars: { no: r.no, t: fmt(r.dueAt) }, tone: "success" });
+        go("requests.html");
+      });
+    }
+    document.addEventListener("DOMContentLoaded", function () { renderNew(); I.onChange(renderNew); });
+  }
+})();

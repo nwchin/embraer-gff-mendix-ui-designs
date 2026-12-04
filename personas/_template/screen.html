@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GFF</title>
+<link rel="icon" href="../../shared/img/embraer-logo-blue.svg">
+<!-- 1 Atlas Core (Mendix 11) · 2 pluggable widgets · 3 Embraer theme module (compiled SCSS) · 4 shell -->
+<link rel="stylesheet" href="../../vendor/atlas/theme.compiled.css">
+<link rel="stylesheet" href="../../vendor/atlas/widgets.css">
+<link rel="stylesheet" href="../../theme/dist/embraer-ui.css">
+<link rel="stylesheet" href="../../shared/css/gff-shell.css">
+<script src="../../shared/i18n/strings.js"></script>
+<script src="../../shared/js/gff-i18n.js"></script>
+<script src="../../shared/data/personas.js"></script>
+<script src="../../shared/data/master-data.js"></script>
+<script src="../../shared/js/gff-shell.js"></script>
+<!-- Flow-specific strings: put them in a sibling file, e.g. <script src="strings-new-request.js"></script>,
+     calling GFF_I18N.extend({ "pt-BR": {...}, "en": {...} }) -->
+</head>
+<!--
+  TEMPLATE for a new prototype page. Copy into personas/pX/<flow>-<step>.html (same folder depth, so the ../../ paths still work)
+  • data-persona  : p1–p6 (drives the menu, user block and layout)
+  • data-nav      : the nav key to highlight (see shared/data/personas.js)
+  • Markup inside #gff-page should use Atlas widget DOM/classes so it maps 1:1 to
+    Studio Pro widgets. Copy snippets from reference/component-gallery.html.
+  • Every visible string uses data-i18n="key" (pt-BR primary, EN via the toggle).
+-->
+<body data-persona="p4" data-nav="nav.newRequest" data-root="../../">
+<main id="gff-page">
+  <div class="gff-page-header">
+    <div>
+      <span class="text-eyebrow">CDU-U01</span>
+      <h1 class="mx-title" data-i18n="nav.newRequest"></h1>
+    </div>
+    <div class="gff-page-header-actions">
+      <button type="button" class="btn mx-button btn-default" data-i18n="action.cancel"></button>
+      <button type="button" class="btn mx-button btn-primary" data-i18n="action.save"></button>
+    </div>
+  </div>
+
+  <div class="gff-card">
+    <!-- Vertical form orientation: Mendix 11 renders .form-group.no-columns (label above input) -->
+    <div class="form-vertical">
+      <div class="mx-textbox form-group no-columns">
+        <label class="control-label" for="f1" data-i18n="field.confirmationNo"></label>
+        <input id="f1" class="form-control gff-code" type="text" inputmode="numeric">
+      </div>
+    </div>
+  </div>
+</main>
+</body>
+</html>

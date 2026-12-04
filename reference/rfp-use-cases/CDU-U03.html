@@ -1,0 +1,379 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CDU-U03 · Consultar Solicitação de Ferramentas</title><link rel="stylesheet" href="../../theme/dist/embraer-ui.css"><style>
+body{margin:0;background:#eff4f7;font-family:var(--font-family-base);color:#1e3137}
+.top{background:#fff;border-bottom:1px solid #cfdde5;padding:12px 24px;display:flex;gap:16px;align-items:center;position:sticky;top:0}
+.top img{height:16px}.top a{font-size:13px}
+.wrap{max-width:1400px;margin:0 auto;padding:24px}
+h1{font-stretch:75%;color:#0a1a5c;margin:0 0 4px;font-size:32px}
+.meta{color:#5c6c74;margin:0 0 16px}
+.note{background:#fff4d1;border:1px solid #e6c46a;border-radius:6px;padding:10px 14px;font-size:13px;margin-bottom:16px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.col{background:#fff;border:1px solid #cfdde5;border-radius:8px;padding:16px;min-width:0}
+.col h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:#5c6c74;margin:0 0 8px;font-stretch:112%}
+pre{white-space:pre-wrap;font:12px/1.5 var(--font-family-mono);margin:0}
+.figs{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+.figs figure{margin:0;background:#fff;border:1px solid #cfdde5;border-radius:8px;padding:8px;max-width:100%}
+.figs img{max-width:min(640px,100%);display:block}.figs figcaption{font-size:12px;color:#5c6c74;margin-top:4px}
+table{border-collapse:collapse;width:100%;background:#fff}td,th{border-bottom:1px solid #dee9ef;padding:8px 10px;text-align:left;font-size:14px}th{background:#eff4f7}
+@media(max-width:900px){.cols{grid-template-columns:1fr}}
+</style></head><body><div class="top"><a href="../../index.html"><img src="../../shared/img/embraer-logo-blue.svg" alt="Embraer"></a><a href="index.html">RFP use cases / Casos de uso</a></div><div class="wrap"><p class="meta"><a href="CDU-U02.html">← U02</a> &nbsp; <a href="CDU-U04.html">U04 →</a></p><h1>CDU-U03 · Consultar Solicitação de Ferramentas</h1><p class="meta">EN: View Tool Requests · Usinagem / Machining · RFP p.41</p><div class="note">Raw PDF extraction. Neighbouring use cases can bleed in at the start/end; tables that wrap across pages may be split. The RFP treats use cases as intent, not literal specs.</div><div class="figs"><figure><img src="img/p041-aac915d1bf.png" alt="Current GFF screen, RFP p.41" loading="lazy"><figcaption>GFF atual / current GFF · p.41</figcaption></figure><figure><img src="img/p041-6b9f8f7939.png" alt="Current GFF screen, RFP p.41" loading="lazy"><figcaption>GFF atual / current GFF · p.41</figcaption></figure><figure><img src="img/p044-b945459443.png" alt="Current GFF screen, RFP p.44" loading="lazy"><figcaption>GFF atual / current GFF · p.44</figcaption></figure></div><div class="cols"><div class="col"><h2>Português</h2><pre>&lt;!-- p.41 --&gt;
+Figure 6: Troca de Ferramenta em Sistema Atual
+
+                               Figure 7: Troca de Ferramenta em Sistema atual
+
+   •  CDU-U03 - Consultar Solicitação de Ferramentas
+Nome do CDU: U03   Consultar de Solicitação de Ferramenta
+CDU Geral
+Ator:                   Operador da Usinagem
+Resumo:                   Este Caso de Uso descreve os passos necessários para um operador Consultar
+                             Solicitação de Ferramentas.
+Pré-Condições:
+
+&lt;!-- p.42 --&gt;
+Pós-Condições:
+Fluxo Básico:               [P01] O Sistema exibe a tela de Consulta de Solicitação de Ferramentas.
+Pesquisar Solicitação        [P02] O Operador escolhe por qual campo deseja pesquisar
+                            [P03] O Operador informa os dados da pesquisa
+                            [P04] O Operador aciona o botão “Pesquisar”
+                            [P05] O Sistema exibe os registros encontrados.
+                            [P06] O Caso de uso se encerra
+Fluxo Alternativo [A01]:   [P01] O Sistema exporta os dados para o Aplicativo Microsoft Excel
+No Passo [P01] do Fluxo
+básico, o Operador
+aciona o botão “Exportar”
+Fluxo Alternativo [A02]:   [P01] O Operador aciona o Botão “Montar”
+No Passo [P01] do Fluxo    [P02] O Sistema identifica que a solicitação é do tipo “Kit Montado”
+básico, o Operador         [P03] O Sistema valida se a Solicitação está com o Status “L-Liberado”, “M-Montado”,
+aciona o botão “Montar”    “R-Reserva” ou “T-Troca”
+(Usado somente para o     [P03 O Sistema exibe a tela de Montagem.
+Perfil de Tenda)             [P04] O caso de uso se encerra.
+Fluxo Alternativo [A03]:   [P01] O Operador aciona o Botão “Reservar”
+No Passo [P01] do Fluxo    [P02] O Sistema altera o status da Solicitação para “R-Reservado”
+básico, o Operador         [P03] O caso de uso se encerra.
+aciona o botão “Reservar”
+(Usado somente para o
+Perfil de Tenda)
+Fluxo Alternativo [A04]:   [P01] O Operador aciona o Botão “Cancelar”
+No Passo [P01] do Fluxo    [P02] O Sistema altera o status da Solicitação para “C-Cancelado”
+básico, o Operador         [P03] O caso de uso se encerra.
+aciona o botão
+“Cancelar”
+(Usado somente para o
+Perfil de Tenda)
+Fluxo Alternativo [A04]:   [P01] O Operador aciona o Botão “Entregue Área”
+No Passo [P01] do Fluxo    [P02] O Sistema altera o status da Solicitação para “EA – Entregue na Área”
+básico, o Operador         [P03] O caso de uso se encerra.
+aciona o botão “Entregue
+na Área”
+(Usado somente para o
+Perfil de Tenda)
+Fluxo Alternativo [A05]:   [P01] O Operador aciona o Botão “Em Devolução”
+No Passo [P01] do Fluxo    [P02] O Sistema altera o status da Solicitação para “ED – Em Devolução”
+básico, o Operador         [P03] O caso de uso se encerra.
+aciona o botão “Em
+Devolução”
+(Usado somente para o
+Perfil de Tenda)
+Exceções [E01]:            [P01] O Sistema exibe a Mensagem “Data da final não pode ser menor que a data
+Para Fluxo Básico [P01] o     inicial”.
+Operador Informou a       [P02] O cursor continua no campo.
+data final da solicitação
+menor que a data inicial.
+
+&lt;!-- p.43 --&gt;
+Exceções [E02]:            [P01] O Operador aciona o Botão “Montar”
+No Passo [A02] do Fluxo    [P02] O Sistema identifica que a solicitação é do tipo “Kit não Montado”
+Alternativo, o Operador     [P03] O Sistema exibe a mensagem “Kit não Montado não requer montagem”.
+aciona o botão “Montar”    [P04] O caso de uso se encerra.
+(Usado somente para o
+Perfil de Tenda)
+Regras de Negócio        Atributos a serem            Observação
+[RN01]                  pesquisados
+No Fluxo Básico [P01],      Data Início da Solicitação
+Pesquisar Solicitação de    Data Final da Solicitação
+Ferramentas            Número da Solicitação
+                     Número da Confirmação
+                         Centro de Trabalho (CT)
+                       Tenda
+Regras de Negócio        Atributos a serem exibidos    Observação
+[RN02]               Número da Solicitação
+No Fluxo Básico [P05],      Tipo da Solicitação           Montado (K) ou Não Montado (A)
+Exibe os registros        PN da Peça
+Encontrados                          Tipo de Documento         OP/OM
+                     Número da Confirmação
+                        Código ANDOM
+                         Data da Necessidade
+                            Status da Solicitação           A-Atendida (Tela de Retirada da Ferramenta)
+                                                      C-Cancelado (Tela de Cons. Da Solicitação)
+                                                               F-Finalizada (Tela de Devolução da Ferramenta)
+                                                          L-Liberado (Tela de Solicitação de Ferramenta)
+                                             M-Montagem (Status é alterado na Tela de
+                                             Montagem
+                                                        R-Reserva (Tela de Cons. De Ferramenta)
+                                                         T-Troca (Na Tela de Troca de Ferramenta)
+                            Status de Urgência                   •  N – Normal
+                                                                •  U – Urgente
+                                                                •   P – Máquina parada
+                         Centro de Custo (CR)
+                         Centro de Trabalho (CT)
+                            Local da Ferramenta no
+                         Estoque
+                   Nome do Usuário              Login do Usuário
+                         Data de Criação               Data de Criação do Registro
+                         Data de Atualização            Data de Atualização do Registro
+
+&lt;!-- p.44 --&gt;
+Figure 8: Requisição de Ferramentas em sistema atual
+
+MELHORIAS:
+
+O sistema GFF não deve cadastrar ferramentas de corte, sendo que as mesmas devem ser extraídas
+do GESFER, evitando redundância nos dados. Essas informações deverão ser armazenadas em uma
+tabela do GFF.
+Criar a tabela com as seguintes informações:
+
+    •  Código Embraer
+    •   Part Number
+    •   Descrição da Ferramenta
+    •  Dimensões
+    •  Quantidade em Estoque
+    •   Local da Ferramenta (SAP)
+    •  OP
+    •  Operação
+    •   Revisão
+    •  Número de Confirmação
+
+&lt;!-- p.45 --&gt;
+•  CDU-U04 - Cadastrar Motivos da Troca
+Nome do CDU: U04   Cadastrar Motivos da Troca
+CDU Geral
+Ator:                     Gestor
+Resumo:                   Este Caso de Uso descreve os passos necessários para um Gestor incluir, excluir,
+                               alterar e pesquisar Motivos da Troca.
+Pré-Condições:            Gestor deve efetuar o login no sistema.
+                         Permissão de Acesso
+Pós-Condições:
+Fluxo Básico:               [P01] O Sistema exibe a tela de Incluir Nova Motivo.
+Incluir Motivo               [P02] O Gestor entra com o Código do Motivo.
+                            [P03] O Sistema informa a Descrição do Motivo.
+                            [P04] O Gestor aciona o botão “Salvar”.
+                            [P05] O Sistema valida o dado [E01]
+                            [P06] O Sistema salva as informações na base de dados.
+                            [P07] O Caso de uso se encerra
+Fluxo Alternativo[A01]:    [P01] O Sistema exibe a tela de pesquisa
+No Passo [P01] do Fluxo    [P02] O Gestor escolhe por qual campo deseja pesquisar.
+básico, o Gestor aciona o   [P03] O Gestor informa os dados da pesquisa
+botão “Pesquisar Motivo”   [P04] O Gestor aciona o botão “Pesquisar”
+                            [P05] O Sistema exibe os registros encontrados.
+                            [P06] O Caso de uso se encerra
+Fluxo Alternativo[A02]:    [P01] O Gestor inicia uma Pesquisa.
+No Passo [P01] do Fluxo    [P02] O Sistema exibe os registros encontrados.
+básico, o Gestor aciona o   [P03] O Gestor seleciona o registro desejado
+botão “Alterar”             [P04] O Gestor altera os dados necessários
+                            [P05] O Gestor aciona o botão “Alterar”
+                            [P06] O Sistema valida os dados [E01].
+                            [P07] O Sistema salva as informações na base de dados.
+                            [P08] O Caso de uso se encerra
+Fluxo Alternativo[A03]:    [P01] O Gestor inicia uma Pesquisa.
+No Passo [P01] do Fluxo    [P02] O Sistema exibe os registros encontrados.
+básico, o Gestor aciona o   [P03] O Gestor seleciona o registro desejado
+botão “Excluir”              [P04] O Gestor aciona o botão “Excluir”
+                            [P05] O Sistema emite uma mensagem “Deseja excluir o registro selecionado? ”
+                            [P06] O Gestor aciona a tecla “Sim”
+                            [P07] O Sistema exclui o registro selecionado na base de dados
+                            [P08] O Caso de uso se encerra
+Fluxo Alternativo [A04]:   [P01] O Sistema exporta os dados para o Aplicativo Microsoft Excel
+No Passo [A01][P05] do     [P02] O Sistema abre o Microsoft Excel com os dados da pesquisa.
+Fluxo Alternativo, o         [P03] O Caso de uso se encerra
+Gestor aciona o botão
+“Exportar”
+SubFluxo [SF01]:           [P01] O Sistema não altera o registro na base de dados.
+No Passo [A03][P05] do     [P02] O Sistema retorna para a tela de cadastro.
+Fluxo alternativo o Gestor
+acionou o Botão “Não”</pre></div><div class="col"><h2>English</h2><pre>&lt;!-- p.41 --&gt;
+Figure 6: Tool Change in Current System
+
+                                       Figure 7: Tool Change in Current System
+
+  •  CDU-U03 - View Tool Requests
+Use Case (CDU) Name: U03          View Tool Request
+
+General CDU
+Actor:                     Machining Operator
+Summary:                     This Use Case describes the steps required for an operator to View Tool Requests.
+
+Preconditions:
+
+&lt;!-- p.42 --&gt;
+Postconditions:
+Basic Flow:                   [P01] The System displays the Tool Request Query screen.
+Search Request               [P02] The Operator chooses which field to search by
+                                   [P03] The Operator enters the search data
+                             [P04] The Operator clicks the &quot;Search&quot; buon
+                                 [P05] The System displays the records found.
+                             [P06] The Use case ends
+Alternati ve Flow [A01]:       [P01] The System exports the data to the Microso[ Excel Application
+In Step [P01] of the Basic
+Flow, the Operator clicks the
+&quot;Export&quot; buon Alternative
+Flow [A02]:
+                             [P01] The Operator clicks the &quot;Assemble&quot; Buon
+In Step [P01] of the Basic  [P02] The System identifies that the request is of type &quot;Assembled Kit&quot;
+Flow, the Operator clicks the                             [P03] The System validates whether the Request has Status &quot;L-Released&quot;, &quot;M-Assembled&quot;, &quot;R-
+&quot;Assemble&quot;  buon  (Used                           Reserved&quot; or &quot;T-Change&quot;
+only   for  the  Tool  Crib
+Profile)                     [P03 The System displays the Assembly screen.
+                             [P04] The use case ends.
+Alternati ve Flow [A03]:       [P01] The Operator clicks the &quot;Reserve&quot; Buon
+In Step [P01] of the Basic  [P02] The System changes the Request status to &quot;R-Reserved&quot;
+Flow, the Operator clicks the                             [P03] The use case ends.
+&quot;Reserve&quot; buon (Used only
+for the Tool Crib Profile)
+
+Alternati ve Flow [A04]:       [P01] The Operator clicks the &quot;Cancel&quot; Buon
+In Step [P01] of the Basic  [P02] The System changes the Request status to &quot;C-Canceled&quot;
+Flow, the Operator clicks the                             [P03] The use case ends.
+&quot;Cancel&quot; buon
+
+(Used only for the Tool Crib
+Profile)
+
+Alternati ve Flow [A04]:       [P01] The Operator clicks the &quot;Delivered to Area&quot; Buon
+In Step [P01] of the Basic  [P02] The System changes the Request status to &quot;EA – Delivered to Area&quot;
+Flow, the Operator clicks the                             [P03] The use case ends.
+&quot;Delivered to Area&quot; buon
+
+(Used only for the Tool Crib
+Profile)
+
+Alternati ve Flow [A05]:       [P01] The Operator clicks the &quot;Being Returned&quot; Buon
+In Step [P01] of the Basic  [P02] The System changes the Request status to &quot;ED – Being Returned&quot;
+Flow, the Operator clicks the                             [P03] The use case ends.
+&quot;Being Returned&quot; buon
+
+(Used only for the Tool Crib
+Profile) Exceptions [E01]:
+
+                             [P01] The System displays the Message &quot;End date cannot be earlier than the start date&quot;.
+For  Basic Flow  [P01], the
+Operator entered a request                             [P02] The cursor remains in the field.
+end date  earlier than the
+start date.
+
+&lt;!-- p.43 --&gt;
+Exceptions [E02]:             [P01] The Operator clicks the &quot;Assemble&quot; Buon
+In  Step  [A02]  of  the    [P02] The System identifies that the request is of type &quot;Unassembled Kit&quot; [P03] The
+Alternative    Flow,   the   System displays the message &quot;Unassembled Kit does not require assembly&quot;. [P04] The
+Operator     clicks    the   use case ends.
+&quot;Assemble&quot; buon (Used
+only  for  the  Tool  Crib
+Profile)   Business   Rules
+[RN01]
+                           Aributes to be                Note
+                           searched
+In Basic Flow [P01], Search   Request Start Date
+Tool Requests                           Request End Date
+                           Request Number
+                        Confirmation Number
+                       Work Center (WC)
+                              Tool Crib
+Business Rules [RN02]        Aributes to be displayed        Note
+                           Request Number
+In Basic Flow [P05], Display   Request Type                   Assembled (K) or Unassembled (A)
+the Records Found
+                              Part PN
+                        Document Type              OP/OM (Production/Maintenance Order)
+                        Confirmation Number
+                    ANDON Code
+                       Need Date
+                           Request Status                     A-Fulfilled  (Tool  Checkout  Screen)  C-Canceled
+                                                             (Request Query Screen) F-Finalized (Tool Return
+                                                               Screen)  L-Released  (Tool  Request  Screen) M-
+                                                         Assembly  (Status  is changed on the Assembly
+                                                            Screen
+
+                                                            R-Reserved (Tool Query Screen) T-Change (On the
+                                                                 Tool Change Screen)
+
+                          Urgency Status                       •  N – Normal
+                                                                •   U – Urgent
+                                                                •   P – Machine stopped
+                            Cost Center (CR)
+                       Work Center (WC)
+                              Tool Location in
+                             Stock
+                           User Name                      User Login
+                           Creation Date                    Record Creation Date
+                         Update Date                     Record Update Date
+
+&lt;!-- p.44 --&gt;
+Figure 8: Tool Requisiࢡon in Current System
+
+IMPROVEMENTS:
+
+The GFF system must not register cutting tools; they must instead be pulled from GESFER, avoiding data
+redundancy. This information must be stored in a GFF table.
+
+Create the table with the following informati on:
+
+    •   Embraer Code
+    •   Part Number
+    •   Tool Description
+    •   Dimensions
+    •   Stock Quantity
+    •   Tool Location (SAP)
+    •  OP
+    •   Operation
+    •   Revision
+    •   Confirmation Number
+
+&lt;!-- p.45 --&gt;
+•  CDU-U04 - Register Change Reasons
+Use Case (CDU) Name: U04 Register Change Reasons
+
+General CDU
+Actor:                   Manager
+Summary:                     This Use Case describes the steps required for a Manager to add, delete, edit and
+                             search Change Reasons.
+
+Preconditions:             Manager must log in to the system.
+                            Access Permission
+Postconditions:
+Basic Flow:                    [P01] The System displays the Add New Reason screen.
+Add Reason                  [P02] The Manager enters the Reason Code.
+                               [P03] The System displays the Reason Description.
+                             [P04] The Manager clicks the &quot;Save&quot; buon.
+                             [P05] The System validates the data [E01]
+                                [P06] The System saves the information to the database.
+                             [P07] The Use case ends
+Alternative Flow [A01]:       [P01] The System displays the search screen
+In Step [P01] of the Basic           [P02] The Manager chooses which field to search by.
+Flow, the Manager clicks the   [P03] The Manager enters the search data
+&quot;Search Reason&quot; buon       [P04] The Manager clicks the &quot;Search&quot; buon
+                                 [P05] The System displays the records found.
+                             [P06] The Use case ends
+Alternative Flow [A02]:       [P01] The Manager starts a Search.
+In Step [P01] of the Basic         [P02] The System displays the records found.
+Flow, the Manager clicks the   [P03] The Manager selects the desired record
+&quot;Edit&quot; buon                 [P04] The Manager edits the necessary data
+                             [P05] The Manager clicks the &quot;Edit&quot; buon
+                             [P06] The System validates the data [E01].
+                                [P07] The System saves the information to the database.
+                             [P08] The Use case ends
+Alternative Flow [A03]:       [P01] The Manager starts a Search.
+In Step [P01] of the Basic         [P02] The System displays the records found.
+Flow, the Manager clicks the   [P03] The Manager selects the desired record
+&quot;Delete&quot; buon              [P04] The Manager clicks the &quot;Delete&quot; buon
+                             [P05] The System displays the message &quot;Do you want to delete the selected record?&quot;
+                             [P06] The Manager presses &quot;Yes&quot;
+
+                             [P07] The System deletes the selected record from the database
+                             [P08] The Use case ends
+Alternative Flow [A04]:       [P01] The System exports the data to the Microso[ Excel Application
+In Step [A01][P05] of the      [P02] The System opens Microso[ Excel with the search data.
+Alternative Flow, the          [P03] The Use case ends
+Manager clicks the buon
+&quot;Export&quot;
+SubFlow [SF01]:              [P01] The System does not change the record in the database.
+In Step [A03][P05] of the      [P02] The System returns to the registration screen.
+Alternative flow, the Manager
+clicked the &quot;No&quot; Buon</pre></div></div></div></body></html>
