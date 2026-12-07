@@ -61,6 +61,18 @@
       ["F240341", "8811219", "DESC-26-12", "Alicate decapador 26–12 AWG", 1, "E"],
       ["F240355", "8811227", "MULT-87V", "Multímetro digital", 1, "F"],
       ["F240368", "8811233", "INS-EXT-20", "Ferramenta de inserção/extração", 1, "E"]
+    ] },
+    "118650": { desc: "Furação – revestimento", descEn: "Drilling – skin", items: [
+      ["F260104", "8301311", "FUR-ANG-90", "Furadeira angular 90°", 1, "E"],
+      ["F260117", "8206355", "BR-4,1", "Broca 4,1 mm (x5)", 5, "C"],
+      ["F260125", "8206412", "ESC-100-4", "Escareador 100° Ø4 mm", 1, "E"],
+      ["F260133", "8206420", "BATT-4", "Batente de profundidade Ø4 mm", 1, "E"],
+      ["F260140", "9851305", "GP-4,1", "Calibrador passa/não passa Ø4,1", 1, "F"]
+    ] },
+    "118733": { desc: "Vedação e selante", descEn: "Sealing and sealant", items: [
+      ["F270051", "8402510", "PIST-SEMCO", "Pistola de selante pneumática", 1, "E"],
+      ["F270066", "8402524", "ESP-NYL-3", "Espátula de nylon (x3)", 3, "C"],
+      ["F270072", "9811733", "CRON-DIG", "Cronômetro digital", 1, "F"]
     ] }
   };
 
@@ -70,6 +82,44 @@
     "F250190": ["F250190", "8301142", "FUR-PN-3000", "Furadeira pneumática 3.000 rpm", 1, "E"],
     "F250233": ["F250233", "8301207", "LIXA-ORB-5", "Lixadeira orbital 5\"", 1, "E"]
   };
+
+  // --- Mock SAP (CDU-L07a E02: "O Sistema verifica se o Documento é válido no SAP") ---
+  // PROTOTYPE GUESS: number formats, part numbers and operation lists below are
+  // invented. Only OP/OM, TASK and NS have sample documents; any other number is "not found".
+  // Each document returns the routing operations the operator picks from.
+  var sapDocs = {
+    "OP/OM|1000458201": { pn: "190-12345-401", descPt: "Painel de asa esquerda 12", descEn: "Left wing panel 12", ops: [
+      ["0010", "Preparação e limpeza da superfície", "Surface prep and cleaning"],
+      ["0020", "Furação de fixadores – painel 12", "Fastener drilling – panel 12"],
+      ["0030", "Inspeção de fixação – painel 12", "Fastening inspection – panel 12"],
+      ["0040", "Torque final dos fixadores", "Final fastener torque"],
+      ["0050", "Inspeção dimensional", "Dimensional inspection"],
+      ["0060", "Liberação da qualidade", "Quality release"] ] },
+    "OP/OM|1000458215": { pn: "190-22871-003", descPt: "Compartimento do trem principal", descEn: "Main landing gear bay", ops: [
+      ["0010", "Inspeção visual – compartimento do trem", "Visual inspection – gear bay"],
+      ["0020", "Instalação de suportes de chicote", "Harness bracket installation"],
+      ["0030", "Rebitagem – revestimento intradorso", "Riveting – lower skin"],
+      ["0040", "Inspeção de rebites", "Rivet inspection"] ] },
+    "OP/OM|1000461002": { pn: "170-40112-201", descPt: "Chicote elétrico – posto 3", descEn: "Electrical harness – station 3", ops: [
+      ["0010", "Montagem de chicote", "Harness assembly"],
+      ["0020", "Crimpagem de terminais", "Terminal crimping"],
+      ["0030", "Teste de continuidade", "Continuity test"] ] },
+    "TASK|TSK-22041": { pn: "190-55410-001", descPt: "Caverna 18", descEn: "Frame 18", ops: [
+      ["0010", "Reaperto de fixadores – caverna 18", "Fastener re-torque – frame 18"],
+      ["0020", "Inspeção pós-reaperto", "Post re-torque inspection"] ] },
+    "NS|NS-0550-00066": { pn: "—", descPt: "Calibração de instrumentos", descEn: "Instrument calibration", ops: [
+      ["0010", "Calibração de instrumentos", "Instrument calibration"] ] }
+  };
+  // Returns a Promise-like callback after a fake round trip.
+  // result: { ok:true, doc } | { ok:false, reason:"notFound"|"offline" }
+  function sapLookup(docType, docNo, cb) {
+    var key = docType + "|" + String(docNo).trim().toUpperCase();
+    setTimeout(function () {
+      if (state.sapOffline) { cb({ ok: false, reason: "offline" }); return; }
+      var d = sapDocs[key];
+      cb(d ? { ok: true, doc: d } : { ok: false, reason: "notFound" });
+    }, 1100);
+  }
 
   function items(kitCode) {
     return kits[kitCode].items.map(function (r) {
@@ -213,6 +263,7 @@
     });
     var due = data.dueAt ? new Date(data.dueAt).getTime() : now + 8 * HOUR;
     var r = { no: no, owner: state.user, type: data.type, docType: data.docType, docNo: data.docNo, activity: data.activity || "",
+      operation: data.operation || "", revision: data.revision || "", partPn: data.partPn || "",
       loanAt: new Date(now).toISOString(), dueAt: new Date(due).toISOString(), items: list, createdBy: state.user,
       history: [{ k: "created", at: new Date(now).toISOString(), by: state.user }] };
     state.requests.unshift(r);
@@ -224,6 +275,7 @@
     get state() { return state; },
     operators: operators, kits: kits, looseTools: looseTools,
     op: op, counts: counts, status: status, isOpen: isOpen, kitCodes: kitCodes, userBlock: userBlock,
+    sapDocs: sapDocs, sapLookup: sapLookup,
     find: find, login: login, logout: logout, returnItems: returnItems, transfer: transfer, create: create,
     save: save,
     reset: function () { var keepUser = state.user; state = seed(); state.user = keepUser; save(); },

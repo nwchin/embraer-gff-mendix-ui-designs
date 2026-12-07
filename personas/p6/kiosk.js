@@ -7,7 +7,7 @@
      detail       request.html?no=    Request data, kit composition, history
      return       return.html?nos=    RFID/manual check-in → done or FOE stop
      transfer     transfer.html?nos=  Change owner (badge scan or search)
-     new          new-request.html    New loan request (L07), read kits/tools
+     new          new-request.html    New loan request (L07a): SAP doc lookup, operation, kits
    Markup uses Atlas widget DOM + classes from widgets/_gff-kiosk.scss.
    ========================================================================== */
 (function () {
@@ -421,7 +421,10 @@
             "<dt>" + t("f.tent") + '</dt><dd><span class="gff-code">L210/1</span> · Tenda FOE – Hangar F55</dd>' +
             "<dt>" + t("f.requestType") + "</dt><dd>" + t("type." + r.type) + "</dd>" +
             "<dt>" + t("f.document") + '</dt><dd><span class="gff-code">' + esc(r.docType) + " · " + esc(r.docNo) + "</span></dd>" +
-            "<dt>" + t("f.activity") + "</dt><dd>" + esc(r.activity || "—") + "</dd>" +
+            (r.operation
+              ? "<dt>" + t("f.operation") + "</dt><dd>" + esc(r.operation) + "</dd>" +
+                "<dt>" + t("f.revision") + "</dt><dd>" + esc(r.revision || "—") + "</dd>"
+              : "<dt>" + t("f.activity") + "</dt><dd>" + esc(r.activity || "—") + "</dd>") +
             "<dt>" + t("f.loanDate") + "</dt><dd>" + fmt(r.loanAt) + "</dd>" +
             "<dt>" + t("f.dueDate") + "</dt><dd>" + fmt(r.dueAt) + (od ? ' <span class="text-danger">· ' + od + "</span>" : "") + "</dd>" +
             "<dt>" + t("f.returned") + '</dt><dd><span class="gff-code">' + c.returned + "/" + c.total + "</span></dd>" +
@@ -657,50 +660,187 @@
   }
 
   // ==========================================================================
-  // NEW REQUEST (CDU-L07, simplified for self-service)
+  // NEW REQUEST (CDU-L07a)
+  //   1 Request type  2 Document type + full number → "Pesquisar" (SAP check, E02)
+  //   3 Operation (combo box, from the SAP document)  4 Revision (free text)
+  //   5 Loan period  6 Kits/tools: typed "Código do Kit" (L04/L10) or RFID read
+  // Studio Pro mapping: requester card = Data view + layout grid; operation =
+  // Combo box widget; selected kits = List view whose kit rows hold a one-group
+  // Accordion widget (header = kit, content = kit items).
   // ==========================================================================
   if (page === "new") {
-    var form = { type: "kit", docType: "OP/OM", docNo: "", activity: "", period: "default", dueAt: "", reads: [] };
-    var errors = {};
-    function available() {
+    var form = { type: "kit", docType: "OP/OM", docNo: "", sap: null, operation: "", revision: "", period: "default", dueAt: "", reads: [] };
+    var errors = {}, kitDraft = "", kitErr = null, expanded = {}, cb = { open: false, filter: "", hi: 0 };
+    var OP_RE = /^[0-9]{10}$/; // PROTOTYPE GUESS: full SAP OP number = 10 digits
+
+    function outNow() {
       var out = {};
       P6.state.requests.forEach(function (r) { if (P6.isOpen(r)) r.items.forEach(function (i) { if (i.st === "E") { out[i.kit || i.toolNo] = 1; } }); });
-      return Object.keys(P6.kits).concat(Object.keys(P6.looseTools)).filter(function (c) { return !out[c] && form.reads.indexOf(c) < 0; });
+      return out;
     }
-    function readOne() { var a = available(); if (!a.length) return; form.reads.push(a[0]); delete errors.reads; renderNew(); }
+    function hasRead(code) { return form.reads.some(function (x) { return x.code === code; }); }
+    function available() {
+      var out = outNow();
+      return Object.keys(P6.kits).concat(Object.keys(P6.looseTools)).filter(function (c) { return !out[c] && !hasRead(c); });
+    }
+    function readOne() { var a = available(); if (!a.length) return; form.reads.push({ code: a[0], via: "rfid" }); delete errors.reads; kitErr = null; renderNew(); }
+    function addTyped() {
+      var code = kitDraft.trim().toUpperCase();
+      if (!code) return;
+      if (!P6.kits[code] && !P6.looseTools[code]) kitErr = { key: "new.kitNotFound", vars: { code: code } };
+      else if (hasRead(code)) kitErr = { key: "new.kitDup", vars: { code: code } };
+      else if (outNow()[code]) kitErr = { key: "new.kitBusy", vars: { code: code } };
+      else { kitErr = null; kitDraft = ""; form.reads.push({ code: code, via: "manual" }); delete errors.reads; }
+      renderNew("n-kit");
+    }
+
+    // Prototype bar: scan, a known-good OP, SAP outage
     S.addProtoControl(protoBtn("proto.p6.scan", readOne));
+    S.addProtoControl(protoBtn("proto.p6.sampleOp", function () {
+      form.docType = "OP/OM"; form.docNo = "1000458201"; form.sap = null; form.operation = ""; delete errors.docNo; renderNew("n-lookup");
+    }));
+    var off = document.createElement("label"); off.className = "gff-proto-check";
+    off.innerHTML = '<input type="checkbox" id="gff-proto-sap"' + (P6.state.sapOffline ? " checked" : "") + '> <span data-i18n="proto.p6.sapOffline"></span>';
+    off.querySelector("input").addEventListener("change", function (e) { P6.state.sapOffline = e.target.checked; P6.save(); });
+    S.addProtoControl(off);
 
     function segN(name, value, labelKey) {
       var id = "n-" + name + "-" + value;
       return '<div class="radio"><input type="radio" name="' + name + '" id="' + id + '" value="' + value + '"' + (form[name] === value ? " checked" : "") + '><label for="' + id + '">' + t(labelKey) + "</label></div>";
     }
-    function renderNew() {
+    function ops() {
+      if (!form.sap || form.sap.status !== "ok") return [];
+      return form.sap.doc.ops.map(function (o) { return { code: o[0], label: o[0] + " · " + (I.lang === "en" ? o[2] : o[1]) }; });
+    }
+    function opLabel(code) { var o = ops().filter(function (x) { return x.code === code; })[0]; return o ? o.label : ""; }
+    var chevron = '<svg class="widget-combobox-down-arrow-icon" width="16" height="16" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 23.41L4.29004 11.71L5.71004 10.29L16 20.59L26.29 10.29L27.71 11.71L16 23.41Z"></path></svg>';
+
+    // --- Blocks -------------------------------------------------------------
+    function requesterHtml(u, block) {
+      var open = P6.state.requests.filter(function (r) { return r.owner === u.badge && P6.isOpen(r); }).length;
+      return '<section class="gff-card gff-requester" aria-labelledby="n-who-name">' +
+        '<div class="gff-requester-hero">' +
+          '<div class="gff-requester-avatar" aria-hidden="true">' + esc(initials(u.name)) +
+            '<span class="gff-requester-check">' + ic("checkmark-circle", true) + "</span></div>" +
+        "</div>" +
+        '<div class="gff-requester-body">' +
+          '<span class="text-eyebrow">' + t("new.who.eyebrow") + "</span>" +
+          '<h2 class="gff-requester-name" id="n-who-name">' + esc(u.name) + "</h2>" +
+          '<p class="gff-requester-area">' + esc(u.area) + "</p>" +
+          '<p class="gff-requester-verified">' + ic("user-neutral-shield") + " " + t("new.who.verified") + "</p>" +
+        "</div>" +
+        '<dl class="gff-requester-facts">' +
+          "<div><dt>" + t("f.badge") + '</dt><dd class="gff-code">' + u.badge + "</dd></div>" +
+          "<div><dt>" + t("f.costCenter") + '</dt><dd class="gff-code">' + u.cr + "</dd></div>" +
+          "<div><dt>" + t("f.tent") + '</dt><dd><span class="gff-code">L210/1</span> · Tenda FOE – Hangar F55</dd></div>' +
+        "</dl>" +
+        '<div class="gff-requester-status">' +
+          (block ? '<span class="gff-status gff-status-danger">' + ic("lock", true) + " " + t("new.who.blocked") + "</span>"
+                 : '<span class="gff-status gff-status-success">' + ic("checkmark-circle", true) + " " + t("new.who.clear") + "</span>") +
+          '<span class="text-detail">' + t("new.who.openLoans", { n: open }) + "</span>" +
+        "</div>" +
+      "</section>";
+    }
+
+    function sapHtml() {
+      var s = form.sap;
+      if (!s) return "";
+      if (s.status === "busy") return '<div class="gff-sap is-busy" role="status"><span class="gff-spinner" aria-hidden="true"></span>' + t("new.lookupBusy") + "</div>";
+      if (s.status === "ok") {
+        var d = s.doc;
+        return '<div class="alert alert-success gff-sap" role="status">' + ic("checkmark-circle", true) +
+          '<div><strong>' + t("new.lookupOk") + '</strong><div class="gff-sap-meta">' +
+          t("new.lookupOkMeta", { doc: '<span class="gff-code">' + esc(form.docType + " " + form.docNo) + "</span>", pn: '<span class="gff-code">' + esc(d.pn) + "</span>", desc: esc(I.lang === "en" ? d.descEn : d.descPt), n: d.ops.length }) +
+          "</div></div></div>";
+      }
+      if (s.status === "offline") return '<div class="alert alert-warning gff-sap" role="alert">' + ic("alert-triangle", true) +
+        "<div>" + t("new.lookupOffline") + ' <button type="button" class="btn mx-button btn-link" id="n-retry">' + t("new.lookupRetry") + "</button></div></div>";
+      return "";
+    }
+
+    function opFieldHtml() {
+      var ready = form.sap && form.sap.status === "ok";
+      var val = form.operation ? opLabel(form.operation) : "";
+      return '<div class="form-group no-columns' + (ready ? " required" : "") + (errors.operation ? " has-error" : "") + '">' +
+        '<label class="control-label" for="n-op">' + t("f.operation") + "</label>" +
+        '<div class="widget-combobox gff-combobox" id="n-op-cb">' +
+          '<div class="widget-combobox-input-container form-control' + (ready ? "" : " widget-combobox-input-container-disabled") + '">' +
+            '<div class="widget-combobox-selected-items">' +
+              '<input id="n-op" class="widget-combobox-input" type="text" role="combobox" autocomplete="off" aria-autocomplete="list" aria-expanded="false" aria-controls="n-op-list" ' +
+                'placeholder="' + esc(t(ready ? "new.opPh" : "new.opLocked")) + '" value="' + esc(val) + '"' + (ready ? "" : " disabled") + ">" +
+              '<div class="widget-combobox-placeholder-text' + (val ? "" : " is-empty") + '" aria-hidden="true"><span class="widget-combobox-caption-text">' + esc(val || t(ready ? "new.opPh" : "new.opLocked")) + "</span></div>" +
+            "</div>" +
+            '<div class="widget-combobox-down-arrow"><span class="widget-combobox-icon-container">' + chevron + "</span></div>" +
+          "</div>" +
+          '<div class="widget-combobox-menu" id="n-op-menu" hidden><ul class="widget-combobox-menu-list" id="n-op-list" role="listbox" aria-label="' + esc(t("f.operation")) + '"></ul></div>' +
+        "</div>" + err("operation") + "</div>" +
+        '<div class="form-group no-columns">' +
+          '<label class="control-label" for="n-rev">' + t("f.revision") + "</label>" +
+          '<input class="form-control gff-code gff-input-short" id="n-rev" type="text" maxlength="10" autocomplete="off" placeholder="' + esc(t("new.revPh")) + '" value="' + esc(form.revision) + '"' + (ready ? "" : " disabled") + ' aria-describedby="n-rev-hint">' +
+          '<p class="help-block" id="n-rev-hint">' + t("new.revHint") + "</p>" +
+        "</div>";
+    }
+
+    function kitItemsTable(code) {
+      return '<table class="table gff-table gff-table-compact"><thead><tr><th>' + t("f.toolNo") + "</th><th>" + t("f.toolPn") + "</th><th>" + t("f.toolDesc") + '</th><th class="text-right">' + t("f.qty") + "</th></tr></thead><tbody>" +
+        P6.kits[code].items.map(function (r) {
+          return '<tr><td class="gff-code">' + r[0] + '</td><td class="gff-code">' + esc(r[2]) + "</td><td>" + esc(r[3]) + '</td><td class="text-right">' + r[4] + "</td></tr>";
+        }).join("") + "</tbody></table>";
+    }
+    function readRowHtml(x, idx) {
+      var c = x.code, isKit = !!P6.kits[c];
+      var via = '<span class="gff-via">' + t(x.via === "rfid" ? "new.viaRfid" : "new.viaManual") + "</span>";
+      var rm = '<button type="button" class="btn mx-button btn-link gff-read-rm" data-rm="' + idx + '" aria-label="' + esc(t("act.remove") + " " + c) + '">' + ic("trash-can") + "</button>";
+      if (!isKit) {
+        return '<li class="mx-listview-item gff-read-item">' +
+          '<div class="gff-read-head">' + ic("wrench") + '<span class="gff-read-title"><span class="gff-code">' + c + "</span> · " + esc(P6.looseTools[c][3]) + '</span><span class="text-detail">' + t("list.items", { n: 1 }) + "</span>" + via + "</div>" + rm + "</li>";
+      }
+      var open = !!expanded[c], gid = "n-acc-" + c;
+      return '<li class="mx-listview-item gff-read-item">' +
+        '<div class="widget-accordion gff-kit-accordion"><section class="widget-accordion-group ' + (open ? "widget-accordion-group-expanded" : "widget-accordion-group-collapsed") + '">' +
+          '<header class="widget-accordion-group-header"><button type="button" class="widget-accordion-group-header-button widget-accordion-group-header-button-clickable" data-acc="' + c + '" aria-expanded="' + open + '" aria-controls="' + gid + '" title="' + esc(t("new.showItems")) + '">' +
+            ic("shipment-box") + '<span class="gff-read-title">' + t("f.kit") + ' <span class="gff-code">' + c + "</span> · " + esc(kitName(c)) + '</span><span class="text-detail">' + t("list.items", { n: P6.kits[c].items.length }) + "</span>" + via +
+            '<svg class="widget-accordion-group-header-button-icon" width="16" height="16" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 23.41L4.29004 11.71L5.71004 10.29L16 20.59L26.29 10.29L27.71 11.71L16 23.41Z"></path></svg>' +
+          "</button></header>" +
+          '<div class="widget-accordion-group-content-wrapper" id="' + gid + '"' + (open ? "" : " hidden") + '><div class="widget-accordion-group-content">' + kitItemsTable(c) + "</div></div>" +
+        "</section></div>" + rm + "</li>";
+    }
+
+    function err(k) { return errors[k] ? '<div class="alert alert-danger mx-validation-message">' + t(errors[k]) + "</div>" : ""; }
+
+    // --- Page -----------------------------------------------------------------
+    function renderNew(focusId) {
+      cb.open = false;
       var u = P6.op(me()), block = P6.userBlock(me());
-      var readsHtml = form.reads.length ? form.reads.map(function (c, idx) {
-        var isKit = !!P6.kits[c];
-        var label = isKit ? t("f.kit") + ' <span class="gff-code">' + c + "</span> · " + esc(kitName(c)) : '<span class="gff-code">' + c + "</span> · " + esc(P6.looseTools[c][3]);
-        var n = isKit ? P6.kits[c].items.length : 1;
-        return '<li class="gff-read-row">' + ic(isKit ? "shipment-box" : "wrench") + "<span>" + label + '</span><span class="text-detail">' + t("list.items", { n: n }) + "</span>" +
-          '<button type="button" class="btn mx-button btn-link" data-rm="' + idx + '">' + ic("trash-can") + " <span>" + t("act.remove") + "</span></button></li>";
-      }).join("") : '<li class="gff-read-empty">' + t("new.noTools") + "</li>";
-      var err = function (k) { return errors[k] ? '<div class="alert alert-danger mx-validation-message">' + t(errors[k]) + "</div>" : ""; };
+      var isOp = form.docType === "OP/OM";
+      var docErr = errors.docNo ? '<div class="alert alert-danger mx-validation-message">' + t(errors.docNo) +
+        (errors.docNo === "new.lookupInvalid" ? '<div class="gff-validation-hint">' + t("new.lookupInvalidHint") + "</div>" : "") + "</div>" : "";
+      var kits = form.reads.filter(function (x) { return P6.kits[x.code]; }).length;
 
       $("#gff-page").innerHTML =
         '<button type="button" class="btn mx-button btn-link gff-back" id="back">' + ic("arrow-left") + " <span>" + t("act.back") + "</span></button>" +
-        '<div class="gff-page-header"><div><span class="text-eyebrow">CDU-L07</span><h1 class="mx-title">' + t("new.title") + '</h1><p class="gff-page-header-context">' + t("new.subtitle") + "</p></div></div>" +
+        '<div class="gff-page-header"><div><span class="text-eyebrow">CDU-L07</span><h1 class="mx-title">' + t("new.title") + '</h1><p class="gff-page-header-context">' + t("new.subtitle2") + "</p></div></div>" +
         (block ? '<div class="alert alert-' + (block === "foe" ? "danger" : "warning") + '" role="alert">' + t("block." + block) + "</div>" : "") +
+        requesterHtml(u, block) +
         '<div class="gff-new-grid">' +
           '<section class="gff-card">' +
-            '<dl class="gff-dl gff-new-who"><dt>' + t("f.owner") + "</dt><dd>" + esc(u.name) + ' · <span class="gff-code">' + u.badge + "</span></dd><dt>" + t("f.costCenter") + '</dt><dd class="gff-code">' + u.cr + "</dd><dt>" + t("f.tent") + '</dt><dd><span class="gff-code">L210/1</span></dd></dl>' +
             '<div class="form-group no-columns"><span class="control-label" id="lbl-type">' + t("f.requestType") + "</span>" +
               '<div class="mx-radiobuttons gff-segmented"><div class="mx-radiogroup" role="radiogroup" aria-labelledby="lbl-type">' +
               P6.types.map(function (x) { return segN("type", x, "type." + x); }).join("") + "</div></div></div>" +
             '<div class="gff-form-row">' +
-              '<div class="form-group no-columns"><label class="control-label" for="n-doctype">' + t("f.docType") + '</label><select class="form-control" id="n-doctype">' +
+              '<div class="form-group no-columns required"><label class="control-label" for="n-doctype">' + t("f.docType") + '</label><select class="form-control" id="n-doctype">' +
                 P6.docTypes.map(function (d) { return "<option" + (form.docType === d ? " selected" : "") + ">" + d + "</option>"; }).join("") + "</select></div>" +
-              '<div class="form-group no-columns required' + (errors.docNo ? " has-error" : "") + '"><label class="control-label" for="n-docno">' + t("f.docNo") + '</label><input class="form-control gff-code" id="n-docno" type="text" value="' + esc(form.docNo) + '">' + err("docNo") + "</div>" +
+              '<div class="form-group no-columns required' + (errors.docNo ? " has-error" : "") + '"><label class="control-label" for="n-docno">' + t("f.docNo") + "</label>" +
+                '<div class="gff-lookup">' +
+                  '<input class="form-control gff-code" id="n-docno" type="text" autocomplete="off"' + (isOp ? ' inputmode="numeric" maxlength="10"' : ' maxlength="20"') +
+                    ' placeholder="' + esc(t(isOp ? "new.lookupPh.op" : "new.lookupPh.other")) + '" value="' + esc(form.docNo) + '" aria-describedby="n-docno-hint">' +
+                  '<button type="button" class="btn mx-button btn-primary" id="n-lookup"' + (form.sap && form.sap.status === "busy" ? " disabled" : "") + ">" + ic("search") + " <span>" + t("new.lookup") + "</span></button>" +
+                "</div>" + docErr +
+                (form.sap && form.sap.status === "ok" ? "" : '<p class="help-block" id="n-docno-hint">' + t("new.lookupHint") + "</p>") +
+              "</div>" +
             "</div>" +
-            '<div class="form-group no-columns' + (form.type === "external" ? " required" : "") + (errors.activity ? " has-error" : "") + '"><label class="control-label" for="n-act">' + t("f.activity") + '</label><input class="form-control" id="n-act" type="text" maxlength="100" value="' + esc(form.activity) + '">' + err("activity") + "</div>" +
+            '<div id="n-sap" aria-live="polite">' + sapHtml() + "</div>" +
+            opFieldHtml() +
             '<div class="form-group no-columns"><span class="control-label" id="lbl-period">' + t("f.loanPeriod") + "</span>" +
               '<div class="mx-radiobuttons gff-segmented"><div class="mx-radiogroup" role="radiogroup" aria-labelledby="lbl-period">' +
               segN("period", "default", "f.loanPeriod.default") + segN("period", "fixed", "f.loanPeriod.fixed") + "</div></div>" +
@@ -709,44 +849,137 @@
           "</section>" +
           '<section class="gff-card">' +
             '<h2 class="h6">' + t("new.tools") + "</h2>" +
+            '<div class="form-group no-columns' + (kitErr ? " has-error" : "") + '"><label class="control-label" for="n-kit">' + t("f.kitCode") + "</label>" +
+              '<div class="gff-lookup"><input class="form-control gff-code" id="n-kit" type="text" maxlength="10" autocomplete="off" placeholder="' + esc(t("new.kitCodePh")) + '" value="' + esc(kitDraft) + '" aria-describedby="n-kit-hint">' +
+              '<button type="button" class="btn mx-button btn-default" id="n-kit-add">' + ic("add-circle") + " <span>" + t("new.add") + "</span></button></div>" +
+              (kitErr ? '<div class="alert alert-danger mx-validation-message">' + t(kitErr.key, kitErr.vars) + "</div>" : "") +
+              '<p class="help-block" id="n-kit-hint">' + t("new.kitCodeHint") + "</p>" +
+            "</div>" +
+            '<div class="gff-or"><span>' + t("new.or") + "</span></div>" +
             '<div class="gff-scan is-compact" id="n-scan" role="button" tabindex="0"><div class="gff-scan-icon">' + ic("data-transfer") + '</div><div><p class="gff-scan-title">' + t("new.scan") + '</p><p class="gff-scan-hint">' + t("new.scanHint") + "</p></div></div>" +
             err("reads") +
-            '<ul class="gff-read-list">' + readsHtml + "</ul>" +
+            '<div class="gff-read-head-row"><h3 class="h6">' + t("new.selected") + "</h3>" +
+              (form.reads.length ? '<span class="text-detail">' + t("new.selectedCount", { kits: kits, tools: form.reads.length - kits }) + "</span>" : "") + "</div>" +
+            (form.reads.length
+              ? '<div class="mx-listview gff-read-listview"><ul>' + form.reads.map(readRowHtml).join("") + "</ul></div>"
+              : '<p class="gff-read-empty">' + t("new.noTools") + "</p>") +
           "</section>" +
         "</div>" +
         '<div class="gff-footer-bar"><div class="gff-footer-actions"><button type="button" class="btn mx-button btn-default" id="n-cancel">' + t("act.cancel") + "</button>" +
         '<button type="button" class="btn mx-button btn-primary" id="n-create"' + (block ? " disabled" : "") + ">" + ic("checkmark-circle") + " <span>" + t("act.create") + "</span></button></div></div>";
 
+      wireNew();
+      if (focusId) { var f = document.getElementById(focusId); if (f) { f.focus(); if (f.setSelectionRange && f.type === "text") f.setSelectionRange(f.value.length, f.value.length); } }
+    }
+
+    function lookup() {
+      var no = form.docNo.trim();
+      errors = {};
+      if (!no) { errors.docNo = "new.docRequired"; renderNew("n-docno"); return; }
+      if (form.docType === "OP/OM" && !OP_RE.test(no)) { errors.docNo = "new.lookupFormat"; form.sap = null; renderNew("n-docno"); return; }
+      form.sap = { status: "busy" }; form.operation = "";
+      renderNew();
+      P6.sapLookup(form.docType, no, function (res) {
+        if (res.ok) { form.sap = { status: "ok", doc: res.doc }; renderNew("n-op"); }
+        else if (res.reason === "offline") { form.sap = { status: "offline" }; renderNew("n-retry"); }
+        else { form.sap = null; errors.docNo = "new.lookupInvalid"; renderNew("n-docno"); }
+      });
+    }
+    function resetSap() {
+      if (!form.sap && !errors.docNo) return false;
+      form.sap = null; form.operation = ""; delete errors.docNo; delete errors.operation; return true;
+    }
+
+    // --- Combo box (Mendix Combo box widget DOM) ------------------------------
+    function wireCombo() {
+      var input = $("#n-op"), menu = $("#n-op-menu"), list = $("#n-op-list"), box = $("#n-op-cb");
+      if (!input || input.disabled) return;
+      function matches() {
+        var f = cb.filter.trim().toLowerCase();
+        return ops().filter(function (o) { return !f || o.label.toLowerCase().indexOf(f) >= 0; });
+      }
+      function paint() {
+        var m = matches();
+        cb.hi = Math.min(cb.hi, Math.max(0, m.length - 1));
+        list.innerHTML = m.length ? m.map(function (o, i) {
+          var sel = o.code === form.operation;
+          return '<li class="widget-combobox-item' + (sel ? " widget-combobox-item-selected" : "") + (i === cb.hi ? " widget-combobox-item-highlighted" : "") + '" role="option" id="n-op-o' + i + '" aria-selected="' + sel + '" data-code="' + o.code + '">' + esc(o.label) + "</li>";
+        }).join("") : '<li class="widget-combobox-no-options" role="presentation">' + t("new.opNone") + "</li>";
+        input.setAttribute("aria-activedescendant", m.length ? "n-op-o" + cb.hi : "");
+      }
+      function openMenu() { if (cb.open) return; cb.open = true; cb.filter = ""; var m = ops(); cb.hi = Math.max(0, m.map(function (o) { return o.code; }).indexOf(form.operation)); menu.hidden = false; box.classList.add("widget-combobox-open"); input.setAttribute("aria-expanded", "true"); input.select(); paint(); }
+      function closeMenu() { if (!cb.open) return; cb.open = false; menu.hidden = true; box.classList.remove("widget-combobox-open"); input.setAttribute("aria-expanded", "false"); input.value = opLabel(form.operation);
+        var cap = $(".widget-combobox-placeholder-text", box); cap.classList.toggle("is-empty", !form.operation); cap.firstChild.textContent = opLabel(form.operation) || t("new.opPh"); }
+      function pick(code) {
+        form.operation = code;
+        if (errors.operation) { delete errors.operation; renderNew("n-rev"); return; }
+        closeMenu(); $("#n-rev").focus();
+      }
+      input.addEventListener("focus", openMenu);
+      input.addEventListener("click", openMenu);
+      $(".widget-combobox-down-arrow", box).addEventListener("mousedown", function (e) { e.preventDefault(); if (cb.open) closeMenu(); else { input.focus(); openMenu(); } });
+      input.addEventListener("input", function () { cb.filter = input.value; cb.hi = 0; if (!cb.open) openMenu(); paint(); });
+      input.addEventListener("keydown", function (e) {
+        var m = matches();
+        if (e.key === "ArrowDown") { e.preventDefault(); if (!cb.open) openMenu(); else { cb.hi = Math.min(m.length - 1, cb.hi + 1); paint(); } }
+        else if (e.key === "ArrowUp") { e.preventDefault(); cb.hi = Math.max(0, cb.hi - 1); paint(); }
+        else if (e.key === "Enter") { e.preventDefault(); if (cb.open && m[cb.hi]) pick(m[cb.hi].code); }
+        else if (e.key === "Escape") { e.stopPropagation(); closeMenu(); }
+        else if (e.key === "Tab") closeMenu();
+      });
+      list.addEventListener("mousedown", function (e) { var li = e.target.closest("[data-code]"); if (li) { e.preventDefault(); pick(li.dataset.code); } });
+      input.addEventListener("blur", function () { setTimeout(closeMenu, 0); });
+    }
+
+    function wireNew() {
       $("#back").addEventListener("click", function () { go("requests.html"); });
       $("#n-cancel").addEventListener("click", function () { go("requests.html"); });
-      $$('input[name="type"]').forEach(function (r) { r.addEventListener("change", function () { form.type = r.value; delete errors.activity; renderNew(); }); });
+      $$('input[name="type"]').forEach(function (r) { r.addEventListener("change", function () { form.type = r.value; renderNew(); }); });
       $$('input[name="period"]').forEach(function (r) { r.addEventListener("change", function () { form.period = r.value; renderNew(); }); });
-      $("#n-doctype").addEventListener("change", function (e) { form.docType = e.target.value; });
-      function clearErr(el, key) {
-        if (!errors[key]) return;
-        delete errors[key];
-        var g = el.closest(".form-group"); g.classList.remove("has-error");
-        var m = g.querySelector(".mx-validation-message"); if (m) m.remove();
-      }
-      $("#n-docno").addEventListener("input", function (e) { form.docNo = e.target.value; clearErr(e.target, "docNo"); });
-      $("#n-act").addEventListener("input", function (e) { form.activity = e.target.value; clearErr(e.target, "activity"); });
+      $("#n-doctype").addEventListener("change", function (e) { form.docType = e.target.value; resetSap(); renderNew("n-docno"); });
+      $("#n-docno").addEventListener("input", function (e) { form.docNo = e.target.value; if (resetSap()) renderNew("n-docno"); });
+      $("#n-docno").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); lookup(); } });
+      $("#n-lookup").addEventListener("click", lookup);
+      var rt = $("#n-retry"); if (rt) rt.addEventListener("click", lookup);
+      wireCombo();
+      var rev = $("#n-rev"); if (rev) rev.addEventListener("input", function (e) { form.revision = e.target.value; });
       var due = $("#n-due"); if (due) due.addEventListener("input", function (e) { form.dueAt = e.target.value; });
+      $("#n-kit").addEventListener("input", function (e) {
+        kitDraft = e.target.value;
+        if (kitErr) { kitErr = null; var g = e.target.closest(".form-group"); g.classList.remove("has-error"); var m = g.querySelector(".mx-validation-message"); if (m) m.remove(); }
+      });
+      $("#n-kit").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); addTyped(); } });
+      $("#n-kit-add").addEventListener("click", addTyped);
       var z = $("#n-scan");
       z.addEventListener("click", readOne);
       z.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); readOne(); } });
-      $$("[data-rm]").forEach(function (b) { b.addEventListener("click", function () { form.reads.splice(+b.dataset.rm, 1); renderNew(); }); });
+      $$("[data-acc]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var c = b.dataset.acc, open = !expanded[c]; expanded[c] = open;
+          var grp = b.closest(".widget-accordion-group");
+          grp.classList.toggle("widget-accordion-group-expanded", open); grp.classList.toggle("widget-accordion-group-collapsed", !open);
+          b.setAttribute("aria-expanded", String(open)); document.getElementById(b.getAttribute("aria-controls")).hidden = !open;
+        });
+      });
+      $$("[data-rm]").forEach(function (b) { b.addEventListener("click", function () { var x = form.reads.splice(+b.dataset.rm, 1)[0]; delete expanded[x.code]; renderNew(); }); });
       $("#n-create").addEventListener("click", function () {
         errors = {};
         if (!form.docNo.trim()) errors.docNo = "new.docRequired";
-        if (form.type === "external" && !form.activity.trim()) errors.activity = "new.activityRequired";
+        else if (!form.sap || form.sap.status !== "ok") errors.docNo = "new.lookupFirst";
+        else if (!form.operation) errors.operation = "new.opRequired";
         if (!form.reads.length) errors.reads = "new.toolsRequired";
-        if (Object.keys(errors).length) { renderNew(); var f = $(".has-error input, .has-error select") || $("#n-scan"); if (f) f.focus(); return; }
-        var r = P6.create({ type: form.type, docType: form.docType, docNo: form.docNo.trim(), activity: form.activity.trim(), reads: form.reads, dueAt: form.period === "fixed" && form.dueAt ? form.dueAt : null });
+        if (Object.keys(errors).length) {
+          var first = errors.docNo ? "n-docno" : errors.operation ? "n-op" : "n-kit";
+          cb.open = false; renderNew(first); return;
+        }
+        var opText = opLabel(form.operation);
+        var r = P6.create({ type: form.type, docType: form.docType, docNo: form.docNo.trim(), activity: opText, operation: opText, revision: form.revision.trim(),
+          partPn: form.sap.doc.pn, reads: form.reads.map(function (x) { return x.code; }), dueAt: form.period === "fixed" && form.dueAt ? form.dueAt : null });
         (P6.state.ui || (P6.state.ui = {})).status = "open"; P6.state.ui.owner = "mine"; P6.save();
         P6.flash({ key: "new.created", vars: { no: r.no, t: fmt(r.dueAt) }, tone: "success" });
         go("requests.html");
       });
     }
-    document.addEventListener("DOMContentLoaded", function () { renderNew(); I.onChange(renderNew); });
+    document.addEventListener("DOMContentLoaded", function () { renderNew(); I.onChange(function () { cb.open = false; renderNew(); }); });
   }
 })();
