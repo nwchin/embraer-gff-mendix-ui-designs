@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "env": {
+    "ENABLE_TOOL_SEARCH": "true"
+  },
+  "permissions": {
+    "allow": [
+      "Bash(npm run build:css)",
+      "Bash(npm run tokens)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)"
+    ],
+    "deny": [
+      "Read(./vendor/**)",
+      "Read(./theme/dist/**)",
+      "Read(./node_modules/**)",
+      "Read(./.claude/worktrees/**)",
+      "Read(./themesource/embraer_ui/web/design-properties.json)",
+      "Read(./themesource/embraer_ui/web/atlas-dependencies/**)",
+      "Read(../Resources Provided by Embraer/RFP use cases (HTML)/**)",
+      "Read(./reference/rfp-use-cases/img/**)",
+      "Read(../**/*.pdf)",
+      "Read(../**/*.pptx)",
+      "Edit(./vendor/**)",
+      "Edit(./theme/dist/**)"
+    ]
+  }
+}

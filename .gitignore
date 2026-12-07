@@ -9,7 +9,8 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Claude instruction files and local Claude settings (any folder, any case)
-[Cc][Ll][Aa][Uu][Dd][Ee].md
+# Local Claude files. CLAUDE.md and .claude/settings.json ARE committed, so every session
+# (including the worktrees the Claude app creates) gets the context rules.
 [Cc][Ll][Aa][Uu][Dd][Ee].local.md
-.claude/
+.claude/*
+!.claude/settings.json
