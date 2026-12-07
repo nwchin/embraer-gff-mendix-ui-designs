@@ -719,10 +719,8 @@
     function requesterHtml(u, block) {
       var open = P6.state.requests.filter(function (r) { return r.owner === u.badge && P6.isOpen(r); }).length;
       return '<section class="gff-card gff-requester" aria-labelledby="n-who-name">' +
-        '<div class="gff-requester-hero">' +
-          '<div class="gff-requester-avatar" aria-hidden="true">' + esc(initials(u.name)) +
-            '<span class="gff-requester-check">' + ic("checkmark-circle", true) + "</span></div>" +
-        "</div>" +
+        '<div class="gff-requester-avatar" aria-hidden="true">' + esc(initials(u.name)) +
+          '<span class="gff-requester-check">' + ic("checkmark-circle", true) + "</span></div>" +
         '<div class="gff-requester-body">' +
           '<span class="text-eyebrow">' + t("new.who.eyebrow") + "</span>" +
           '<h2 class="gff-requester-name" id="n-who-name">' + esc(u.name) + "</h2>" +
@@ -816,13 +814,14 @@
       var docErr = errors.docNo ? '<div class="alert alert-danger mx-validation-message">' + t(errors.docNo) +
         (errors.docNo === "new.lookupInvalid" ? '<div class="gff-validation-hint">' + t("new.lookupInvalidHint") + "</div>" : "") + "</div>" : "";
       var kits = form.reads.filter(function (x) { return P6.kits[x.code]; }).length;
+      var nItems = form.reads.reduce(function (n, x) { return n + (P6.kits[x.code] ? P6.kits[x.code].items.length : 1); }, 0);
 
       $("#gff-page").innerHTML =
         '<button type="button" class="btn mx-button btn-link gff-back" id="back">' + ic("arrow-left") + " <span>" + t("act.back") + "</span></button>" +
         '<div class="gff-page-header"><div><span class="text-eyebrow">CDU-L07</span><h1 class="mx-title">' + t("new.title") + '</h1><p class="gff-page-header-context">' + t("new.subtitle2") + "</p></div></div>" +
         (block ? '<div class="alert alert-' + (block === "foe" ? "danger" : "warning") + '" role="alert">' + t("block." + block) + "</div>" : "") +
         requesterHtml(u, block) +
-        '<div class="gff-new-grid">' +
+        '<div class="gff-new-grid gff-has-dock">' +
           '<section class="gff-card">' +
             '<div class="form-group no-columns"><span class="control-label" id="lbl-type">' + t("f.requestType") + "</span>" +
               '<div class="mx-radiobuttons gff-segmented"><div class="mx-radiogroup" role="radiogroup" aria-labelledby="lbl-type">' +
@@ -865,8 +864,9 @@
               : '<p class="gff-read-empty">' + t("new.noTools") + "</p>") +
           "</section>" +
         "</div>" +
-        '<div class="gff-footer-bar"><div class="gff-footer-actions"><button type="button" class="btn mx-button btn-default" id="n-cancel">' + t("act.cancel") + "</button>" +
-        '<button type="button" class="btn mx-button btn-primary" id="n-create"' + (block ? " disabled" : "") + ">" + ic("checkmark-circle") + " <span>" + t("act.create") + "</span></button></div></div>";
+        '<div class="gff-footer-bar gff-footer-float" role="region" aria-label="' + esc(t("new.title")) + '"><div class="gff-footer-actions"><button type="button" class="btn mx-button btn-default" id="n-cancel">' + t("act.cancel") + "</button>" +
+        '<button type="button" class="btn mx-button btn-primary" id="n-create"' + (block ? " disabled" : "") + ">" + ic("checkmark-circle") + " <span>" + t("act.create") + "</span>" +
+          (nItems ? '<span class="gff-btn-count">' + t("list.items", { n: nItems }) + "</span>" : "") + "</button></div></div>";
 
       wireNew();
       if (focusId) { var f = document.getElementById(focusId); if (f) { f.focus(); if (f.setSelectionRange && f.type === "text") f.setSelectionRange(f.value.length, f.value.length); } }
