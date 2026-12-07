@@ -5669,7 +5669,7 @@ h6,
   text-align: left;
   margin: 0;
 }
-.gff-login-step-form.gff-card .btn {
+.gff-login-step-form.gff-card .btn:not(.btn-link) {
   width: 100%;
   justify-content: center;
 }
@@ -5689,6 +5689,18 @@ h6,
 .gff-login-step-form.gff-card > p {
   margin: 0;
   color: var(--font-color-detail);
+}
+.gff-login-step-form.gff-card .gff-scan {
+  width: 100%;
+  min-height: 240px;
+}
+.gff-login-step-form.gff-card .gff-scan .gff-scan-icon {
+  width: 100px;
+  height: 100px;
+  font-size: 46px;
+}
+.gff-login-step-form.gff-card .gff-scan .gff-scan-title {
+  font-size: 24px;
 }
 
 .gff-badge-input {

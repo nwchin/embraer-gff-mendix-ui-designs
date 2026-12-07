@@ -316,17 +316,21 @@ $kiosk-target: 56px;
 }
 .gff-login-step-line { flex: 0 0 auto; width: 48px; height: 2px; background: var(--border-color-default); border-radius: 1px; }
 
-// Step 1 — badge ID form card
+// Badge ID entry and badge scan — shared card
 .gff-login-step-form {
     max-width: 480px; margin-left: auto; margin-right: auto; margin-bottom: var(--spacing-md);
     &.gff-card {
         display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px;
         padding: var(--spacing-xl);
         .form-group { width: 100%; text-align: left; margin: 0; }
-        .btn { width: 100%; justify-content: center; }
+        .btn:not(.btn-link) { width: 100%; justify-content: center; }
         .gff-empty-icon { width: 80px; height: 80px; border-radius: 50%; display: grid; place-items: center; background: var(--bg-color-secondary); color: var(--brand-primary); font-size: 36px; }
         h2 { margin: 0; }
         > p { margin: 0; color: var(--font-color-detail); }
+        .gff-scan { width: 100%; min-height: 240px;
+            .gff-scan-icon { width: 100px; height: 100px; font-size: 46px; }
+            .gff-scan-title { font-size: 24px; }
+        }
     }
 }
 .gff-badge-input {

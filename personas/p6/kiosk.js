@@ -147,20 +147,6 @@
 
     function renderLogin() { if (loginStep === 1) renderStep1(); else renderStep2(); }
 
-    function stepsHtml(active) {
-      return '<div class="gff-login-steps">' +
-        '<div class="gff-login-step ' + (active === 2 ? "is-done" : "is-active") + '">' +
-          '<span class="gff-login-step-num" aria-hidden="true">1</span>' +
-          '<span>' + t("login.steps.1") + '</span>' +
-        '</div>' +
-        '<div class="gff-login-step-line" aria-hidden="true"></div>' +
-        '<div class="gff-login-step' + (active === 2 ? " is-active" : "") + '">' +
-          '<span class="gff-login-step-num" aria-hidden="true">2</span>' +
-          '<span>' + t("login.steps.2") + '</span>' +
-        '</div>' +
-      '</div>';
-    }
-
     function renderStep1(errorKey) {
       var protoSel = $("#gff-proto-badge");
       var protoVal = protoSel && protoSel.value !== "000000" ? protoSel.value : "";
@@ -171,8 +157,7 @@
             '<h1 class="mx-title">' + t("login.title") + '</h1>' +
             '<p class="gff-page-header-context">' + t("login.subtitle") + '</p>' +
           '</div>' +
-          stepsHtml(1) +
-          (errorKey ? '<div class="alert alert-danger gff-login-step-form" role="alert">' + t(errorKey) + '</div>' : '') +
+          (errorKey ? '<div class="alert alert-danger" role="alert">' + t(errorKey) + '</div>' : '') +
           '<div class="gff-card gff-login-step-form">' +
             '<div class="gff-empty-icon" aria-hidden="true">' + ic("user-neutral-shield") + '</div>' +
             '<h2 class="h5">' + t("login.step1.title") + '</h2>' +
@@ -213,14 +198,13 @@
             '<p class="gff-login-step2-welcome">' + t("login.step2.welcome", { name: esc(firstName) }) + '</p>' +
             '<p class="gff-page-header-context">' + t("login.step2.instruction") + '</p>' +
           '</div>' +
-          stepsHtml(2) +
-          '<div class="gff-login-step2">' +
+          '<div class="gff-card gff-login-step-form">' +
             '<div class="gff-scan" id="gff-badge-zone" role="button" tabindex="0" aria-describedby="gff-badge-hint">' +
               '<div class="gff-scan-icon">' + ic("data-transfer") + '</div>' +
               '<p class="gff-scan-title">' + t("login.step2.title") + '</p>' +
               '<p class="gff-scan-hint" id="gff-badge-hint">' + t("login.step2.hint") + '</p>' +
             '</div>' +
-            '<button type="button" class="btn mx-button btn-link gff-back gff-login-step2-back" id="gff-step2-back">' + ic("arrow-left") + ' <span>' + t("login.step2.back") + '</span></button>' +
+            '<button type="button" class="btn mx-button btn-link gff-login-step2-back" id="gff-step2-back">' + ic("arrow-left") + ' <span>' + t("login.step2.back") + '</span></button>' +
           '</div>' +
           '<p class="gff-login-help">' + ic("info-circle") + ' ' + t("login.help") + '</p>' +
         '</div>';
