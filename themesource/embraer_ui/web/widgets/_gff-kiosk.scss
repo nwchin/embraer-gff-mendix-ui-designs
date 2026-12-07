@@ -285,21 +285,72 @@ $kiosk-target: 56px;
 .btn.gff-back { padding-left: 0; margin: -8px 0 8px; min-height: 48px; gap: 8px; }
 
 // Login
-.gff-login { max-width: 1100px; margin: 24px auto 0; }
-.gff-login-head { text-align: center; margin-bottom: var(--spacing-xl);
+.gff-login { max-width: 800px; margin: 24px auto 0; }
+.gff-login-head { text-align: center; margin-bottom: var(--spacing-lg);
     .mx-title { font-size: var(--air-font-size-h3); line-height: var(--air-line-height-h3); margin-top: 4px; }
 }
-.gff-login-grid { display: grid; grid-template-columns: 1.3fr auto 1fr; gap: var(--spacing-lg); align-items: stretch;
-    @media (max-width: 900px) { grid-template-columns: 1fr; }
-    .gff-scan { min-height: 340px; .gff-scan-icon { width: 140px; height: 140px; font-size: 64px; } .gff-scan-title { font-size: 28px; } }
+
+// Step progress indicator
+.gff-login-steps {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    margin: 0 0 var(--spacing-lg); padding: 0; list-style: none;
 }
-.gff-login-or { display: flex; align-items: center; justify-content: center; color: var(--font-color-detail); font-weight: 600; text-transform: uppercase; letter-spacing: .08em; }
-.gff-login-ad { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px;
-    .gff-empty-icon { width: 80px; height: 80px; border-radius: 50%; display: grid; place-items: center; background: var(--bg-color-secondary); color: var(--brand-primary); font-size: 36px; }
-    h2 { margin: 0; } p { margin: 0; color: var(--font-color-detail); }
-    .btn { width: 100%; justify-content: center; margin-top: 8px; }
+.gff-login-step {
+    display: flex; align-items: center; gap: 10px;
+    color: var(--font-color-detail); font-weight: var(--font-weight-semibold); font-size: var(--font-size-default);
+    .gff-login-step-num {
+        flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%;
+        display: grid; place-items: center; position: relative;
+        background: var(--bg-color-secondary); border: 2px solid var(--border-color-default);
+        font-size: 13px; font-weight: 700;
+    }
+    &.is-active { color: var(--font-color-header);
+        .gff-login-step-num { background: var(--brand-primary); border-color: var(--brand-primary); color: #fff; }
+    }
+    &.is-done {
+        .gff-login-step-num {
+            background: var(--brand-success); border-color: var(--brand-success); color: transparent;
+            &::after { content: "✓"; position: absolute; color: #fff; font-size: 14px; }
+        }
+    }
 }
-.gff-login-redirect { min-height: 1.5em; color: var(--brand-secondary) !important; font-weight: 600; }
+.gff-login-step-line { flex: 0 0 auto; width: 48px; height: 2px; background: var(--border-color-default); border-radius: 1px; }
+
+// Step 1 — badge ID form card
+.gff-login-step-form {
+    max-width: 480px; margin-left: auto; margin-right: auto; margin-bottom: var(--spacing-md);
+    &.gff-card {
+        display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px;
+        padding: var(--spacing-xl);
+        .form-group { width: 100%; text-align: left; margin: 0; }
+        .btn { width: 100%; justify-content: center; }
+        .gff-empty-icon { width: 80px; height: 80px; border-radius: 50%; display: grid; place-items: center; background: var(--bg-color-secondary); color: var(--brand-primary); font-size: 36px; }
+        h2 { margin: 0; }
+        > p { margin: 0; color: var(--font-color-detail); }
+    }
+}
+.gff-badge-input {
+    font-size: 26px !important; letter-spacing: 0.18em; text-align: center; font-weight: 700;
+    &::placeholder { font-size: 16px !important; letter-spacing: 0; font-weight: 400; }
+}
+.gff-login-redirect { min-height: 1.5em; color: var(--brand-secondary) !important; font-weight: 600; margin: 0; }
+
+// Step 2 — RFID scan
+.gff-login-step2 {
+    display: flex; flex-direction: column; align-items: center; gap: var(--spacing-md);
+    max-width: 640px; margin: 0 auto;
+    .gff-scan { width: 100%; min-height: 260px;
+        .gff-scan-icon { width: 120px; height: 120px; font-size: 56px; }
+        .gff-scan-title { font-size: 26px; }
+    }
+}
+.gff-login-step2-welcome {
+    font-size: var(--air-font-size-h3); line-height: var(--air-line-height-h3);
+    font-weight: var(--font-weight-semibold); color: var(--font-color-header);
+    font-stretch: 75%; margin: 4px 0 0;
+}
+.gff-login-step2-back { margin: 0 auto; }
+
 .gff-login-help { text-align: center; color: var(--font-color-detail); margin-top: var(--spacing-xl); }
 
 // List toolbar

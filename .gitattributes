@@ -1,0 +1,4 @@
+# Compiled output of themesource/embraer_ui (npm run build:css). Kept in git so pages open without a build,
+# but never shown line by line in diffs: edit the SCSS instead.
+theme/dist/** -diff linguist-generated
+vendor/** -diff linguist-vendored

@@ -4,8 +4,9 @@
   "private": true,
   "description": "Embraer GFF UI prototypes (Mendix 11.12 / Atlas) — static HTML, pt-BR primary with EN toggle.",
   "scripts": {
-    "build:css": "sass --no-source-map --silence-deprecation=import,global-builtin,color-functions,slash-div --load-path=. themesource/embraer_ui/web/main.scss theme/dist/embraer-ui.css",
+    "build:css": "sass --no-source-map --silence-deprecation=import,global-builtin,color-functions,slash-div --load-path=. themesource/embraer_ui/web/main.scss theme/dist/embraer-ui.css && node tools/gen-tokens.mjs",
     "watch:css": "sass --watch --no-source-map --silence-deprecation=import,global-builtin,color-functions,slash-div --load-path=. themesource/embraer_ui/web/main.scss theme/dist/embraer-ui.css",
+    "tokens": "node tools/gen-tokens.mjs",
     "serve": "npx --yes http-server . -p 8080 -c-1"
   },
   "devDependencies": {

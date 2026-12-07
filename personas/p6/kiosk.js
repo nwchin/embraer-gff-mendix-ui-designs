@@ -131,58 +131,108 @@
   // ==========================================================================
   if (page === "login") {
     P6.logout();
+    var loginStep = 1, pendingBadge = null, pendingOp = null;
+
     S.addProtoControl(protoBadgeSelect(true));
-    S.addProtoControl(protoBtn("proto.p6.scan", function () { scanBadge(); }));
+    S.addProtoControl(protoBtn("proto.p6.scan", function () { if (loginStep === 2) tapBadge(); }));
     S.addProtoControl(protoBtn("proto.p6.reset", function () { P6.reset(); window.location.reload(); }));
 
-    function scanBadge() {
-      var zone = $("#gff-badge-zone"); var sel = $("#gff-proto-badge");
-      var badge = sel ? sel.value : "149230";
+    function tapBadge() {
+      var zone = $("#gff-badge-zone");
+      if (!zone || !pendingBadge) return;
       zone.classList.add("is-reading");
-      $(".gff-scan-title", zone).textContent = t("login.badge.reading");
-      setTimeout(function () {
-        if (!P6.op(badge)) {
-          zone.classList.remove("is-reading"); renderLogin();
-          $("#gff-login-error").hidden = false;
-          return;
-        }
-        P6.login(badge); go("requests.html");
-      }, 700);
+      $(".gff-scan-title", zone).textContent = t("login.step2.reading");
+      setTimeout(function () { P6.login(pendingBadge); go("requests.html"); }, 700);
     }
 
-    function renderLogin() {
+    function renderLogin() { if (loginStep === 1) renderStep1(); else renderStep2(); }
+
+    function stepsHtml(active) {
+      return '<div class="gff-login-steps">' +
+        '<div class="gff-login-step ' + (active === 2 ? "is-done" : "is-active") + '">' +
+          '<span class="gff-login-step-num" aria-hidden="true">1</span>' +
+          '<span>' + t("login.steps.1") + '</span>' +
+        '</div>' +
+        '<div class="gff-login-step-line" aria-hidden="true"></div>' +
+        '<div class="gff-login-step' + (active === 2 ? " is-active" : "") + '">' +
+          '<span class="gff-login-step-num" aria-hidden="true">2</span>' +
+          '<span>' + t("login.steps.2") + '</span>' +
+        '</div>' +
+      '</div>';
+    }
+
+    function renderStep1(errorKey) {
+      var protoSel = $("#gff-proto-badge");
+      var protoVal = protoSel && protoSel.value !== "000000" ? protoSel.value : "";
       $("#gff-page").innerHTML =
         '<div class="gff-login">' +
-          '<div class="gff-login-head"><span class="text-eyebrow">' + esc(t("app.fullName")) + '</span>' +
-          '<h1 class="mx-title">' + t("login.title") + '</h1><p class="gff-page-header-context">' + t("login.subtitle") + "</p></div>" +
-          '<div class="alert alert-danger" id="gff-login-error" role="alert" hidden>' + t("login.unknownBadge") + "</div>" +
-          '<div class="gff-login-grid">' +
+          '<div class="gff-login-head">' +
+            '<span class="text-eyebrow">' + esc(t("app.fullName")) + '</span>' +
+            '<h1 class="mx-title">' + t("login.title") + '</h1>' +
+            '<p class="gff-page-header-context">' + t("login.subtitle") + '</p>' +
+          '</div>' +
+          stepsHtml(1) +
+          (errorKey ? '<div class="alert alert-danger gff-login-step-form" role="alert">' + t(errorKey) + '</div>' : '') +
+          '<div class="gff-card gff-login-step-form">' +
+            '<div class="gff-empty-icon" aria-hidden="true">' + ic("user-neutral-shield") + '</div>' +
+            '<h2 class="h5">' + t("login.step1.title") + '</h2>' +
+            '<p>' + t("login.step1.hint") + '</p>' +
+            '<div class="form-group no-columns">' +
+              '<label class="control-label" for="gff-badge-input">' + t("login.step1.label") + '</label>' +
+              '<input class="form-control gff-code gff-badge-input" id="gff-badge-input" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" placeholder="' + esc(t("login.step1.placeholder")) + '"' + (protoVal ? ' value="' + esc(protoVal) + '"' : '') + '>' +
+            '</div>' +
+            '<button type="button" class="btn mx-button btn-primary" id="gff-badge-submit">' + ic("arrow-right") + ' <span>' + t("login.step1.button") + '</span></button>' +
+            '<p id="gff-step1-status" role="status" class="gff-login-redirect" hidden></p>' +
+          '</div>' +
+          '<p class="gff-login-help">' + ic("info-circle") + ' ' + t("login.help") + '</p>' +
+        '</div>';
+      var input = $("#gff-badge-input"), submitBtn = $("#gff-badge-submit");
+      input.focus();
+      function attemptVerify() {
+        var badge = input.value.trim();
+        if (!/^[0-9]{6}$/.test(badge)) { renderStep1("login.step1.invalid"); return; }
+        var statusEl = $("#gff-step1-status");
+        statusEl.textContent = t("login.step1.validating"); statusEl.hidden = false;
+        submitBtn.disabled = true; input.disabled = true;
+        setTimeout(function () {
+          var op = P6.op(badge);
+          if (!op) { renderStep1("login.step1.notFound"); return; }
+          loginStep = 2; pendingBadge = badge; pendingOp = op; renderStep2();
+        }, 900);
+      }
+      submitBtn.addEventListener("click", attemptVerify);
+      input.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); attemptVerify(); } });
+    }
+
+    function renderStep2() {
+      var firstName = pendingOp ? pendingOp.name.split(/\s+/)[0] : "";
+      $("#gff-page").innerHTML =
+        '<div class="gff-login">' +
+          '<div class="gff-login-head">' +
+            '<span class="text-eyebrow">' + esc(t("app.fullName")) + '</span>' +
+            '<p class="gff-login-step2-welcome">' + t("login.step2.welcome", { name: esc(firstName) }) + '</p>' +
+            '<p class="gff-page-header-context">' + t("login.step2.instruction") + '</p>' +
+          '</div>' +
+          stepsHtml(2) +
+          '<div class="gff-login-step2">' +
             '<div class="gff-scan" id="gff-badge-zone" role="button" tabindex="0" aria-describedby="gff-badge-hint">' +
-              '<div class="gff-scan-icon">' + ic("user-neutral-shield") + "</div>" +
-              '<p class="gff-scan-title">' + t("login.badge.title") + "</p>" +
-              '<p class="gff-scan-hint" id="gff-badge-hint">' + t("login.badge.hint") + "</p>" +
-            "</div>" +
-            '<div class="gff-login-or"><span>' + t("login.or") + "</span></div>" +
-            '<div class="gff-card gff-login-ad">' +
-              '<div class="gff-empty-icon" aria-hidden="true">' + ic("lock-key") + "</div>" +
-              '<h2 class="h5">' + t("login.ad.title") + "</h2>" +
-              "<p>" + t("login.ad.hint") + "</p>" +
-              '<button type="button" class="btn mx-button btn-primary" id="gff-ad">' + ic("user") + " <span>" + t("login.ad.button") + "</span></button>" +
-              '<p class="gff-login-redirect" id="gff-ad-status" role="status"></p>' +
-            "</div>" +
-          "</div>" +
-          '<p class="gff-login-help">' + ic("info-circle") + " " + t("login.help") + "</p>" +
-        "</div>";
+              '<div class="gff-scan-icon">' + ic("data-transfer") + '</div>' +
+              '<p class="gff-scan-title">' + t("login.step2.title") + '</p>' +
+              '<p class="gff-scan-hint" id="gff-badge-hint">' + t("login.step2.hint") + '</p>' +
+            '</div>' +
+            '<button type="button" class="btn mx-button btn-link gff-back gff-login-step2-back" id="gff-step2-back">' + ic("arrow-left") + ' <span>' + t("login.step2.back") + '</span></button>' +
+          '</div>' +
+          '<p class="gff-login-help">' + ic("info-circle") + ' ' + t("login.help") + '</p>' +
+        '</div>';
       var zone = $("#gff-badge-zone");
-      zone.addEventListener("click", scanBadge);
-      zone.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); scanBadge(); } });
-      $("#gff-ad").addEventListener("click", function () {
-        $("#gff-ad-status").textContent = t("login.ad.redirect");
-        this.disabled = true;
-        setTimeout(function () { P6.login("149230"); go("requests.html"); }, 1100);
+      zone.addEventListener("click", tapBadge);
+      zone.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tapBadge(); } });
+      $("#gff-step2-back").addEventListener("click", function () {
+        loginStep = 1; pendingBadge = null; pendingOp = null; renderStep1();
       });
     }
-    document.addEventListener("DOMContentLoaded", function () { renderLogin(); I.onChange(renderLogin); });
+
+    document.addEventListener("DOMContentLoaded", function () { renderStep1(); I.onChange(renderLogin); });
     return;
   }
 

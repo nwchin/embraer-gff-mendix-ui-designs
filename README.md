@@ -30,7 +30,8 @@ Prototypes/
     ├── component-gallery.html      Atlas widgets with the Embraer theme, bilingual
     ├── atlas-widgets.md            Widget catalog, Mendix 11 DOM, icon names
     ├── embraer-brand-tokens.md     Where every colour/font came from; what to update from the VDI design system
-    └── rfp-use-cases/              One page per RFP use case (PT + EN text, current-GFF screenshots)
+    └── rfp-use-cases/              One .md per RFP use case (PT + EN text) + img/ screenshots;
+                                    browsable HTML pages: ../Resources Provided by Embraer/RFP use cases (HTML)/
 ```
 
 ## Personas
