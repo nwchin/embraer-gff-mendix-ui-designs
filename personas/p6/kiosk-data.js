@@ -110,15 +110,54 @@
     "NS|NS-0550-00066": { pn: "—", descPt: "Calibração de instrumentos", descEn: "Instrument calibration", ops: [
       ["0010", "Calibração de instrumentos", "Instrument calibration"] ] }
   };
-  // Returns a Promise-like callback after a fake round trip.
+  // PROTOTYPE: no hard validation. Any document number "verifies"; known samples
+  // above return their own data, anything else gets a plausible generic order.
+  // The failure states are reached only through the prototype bar ("Resposta do SAP").
   // result: { ok:true, doc } | { ok:false, reason:"notFound"|"offline" }
+  function genericDoc(docNo) {
+    var digits = String(docNo).replace(/\D/g, "") || "1000";
+    var n = parseInt(digits.slice(-4), 10) || 0;
+    var parts = [["Painel de fuselagem central", "Center fuselage panel"], ["Porta de carga traseira", "Rear cargo door"], ["Carenagem asa-fuselagem", "Wing-to-body fairing"], ["Estabilizador horizontal", "Horizontal stabilizer"]];
+    var part = parts[n % parts.length];
+    return { pn: "190-" + String(10000 + n % 90000).slice(-5) + "-" + String(100 + n % 900), descPt: part[0], descEn: part[1], generic: true, ops: [
+      ["0010", "Preparação e limpeza da superfície", "Surface prep and cleaning"],
+      ["0020", "Furação e escareamento", "Drilling and countersinking"],
+      ["0030", "Rebitagem e fixação", "Riveting and fastening"],
+      ["0040", "Torque final dos fixadores", "Final fastener torque"],
+      ["0050", "Inspeção de qualidade", "Quality inspection"] ] };
+  }
   function sapLookup(docType, docNo, cb) {
     var key = docType + "|" + String(docNo).trim().toUpperCase();
     setTimeout(function () {
-      if (state.sapOffline) { cb({ ok: false, reason: "offline" }); return; }
-      var d = sapDocs[key];
-      cb(d ? { ok: true, doc: d } : { ok: false, reason: "notFound" });
+      var mode = state.sapMode || "ok";
+      if (mode !== "ok") { cb({ ok: false, reason: mode }); return; }
+      cb({ ok: true, doc: sapDocs[key] || genericDoc(docNo) });
     }, 1100);
+  }
+
+  // Unknown badges and kit codes are accepted too (prototype): they become a
+  // plausible guest operator / generic kit, kept in session state.
+  var guestNames = ["Carlos Souza", "Fernanda Rocha", "Lucas Martins", "Beatriz Gomes", "Thiago Barbosa", "Camila Araújo"];
+  var guestAreas = ["Montagem Final · Posto 2", "Montagem Estrutural · Linha E1", "Inspeção de Qualidade · Hangar F55"];
+  function addGuest(badge) {
+    if (op(badge)) return op(badge);
+    var n = parseInt(String(badge).replace(/\D/g, "").slice(-3), 10) || 0;
+    var g = { badge: String(badge), name: guestNames[n % guestNames.length], area: guestAreas[n % guestAreas.length], cr: "51" + String(20 + n % 40) };
+    (state.guests || (state.guests = {}))[g.badge] = g; save();
+    return g;
+  }
+  var genericTools = [["Chave de boca combinada 10 mm", "E"], ["Torquímetro 5–25 N·m", "F"], ["Alicate de bico", "E"], ["Paquímetro digital 150 mm", "F"]];
+  function addKit(code) {
+    code = String(code).toUpperCase();
+    if (kits[code]) return kits[code];
+    var base = parseInt(code.replace(/\D/g, "").slice(-3), 10) || 0;
+    var k = { desc: "Kit de ferramentas", descEn: "Tool kit", generic: true, items: genericTools.map(function (g, i) {
+      var no = String(base * 10 + i).padStart(4, "0");
+      return ["FK" + no, "97" + no + "0", "GEN-" + no, g[0], 1, g[1]];
+    }) };
+    kits[code] = k;
+    (state.extraKits || (state.extraKits = {}))[code] = k; save();
+    return k;
   }
 
   function items(kitCode) {
@@ -185,9 +224,10 @@
   }
   function save() { try { window.sessionStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* in-memory only */ } }
   load();
+  Object.keys(state.extraKits || {}).forEach(function (c) { if (!kits[c]) kits[c] = state.extraKits[c]; });
 
   // --- Derived values ------------------------------------------------------
-  function op(badge) { return operators.filter(function (o) { return o.badge === badge; })[0]; }
+  function op(badge) { return operators.filter(function (o) { return o.badge === badge; })[0] || (state.guests || {})[badge]; }
   function counts(r) {
     var total = r.items.length, d = 0, f = 0;
     r.items.forEach(function (i) { if (i.st === "D") d++; if (i.st === "F") f++; });
@@ -275,10 +315,10 @@
     get state() { return state; },
     operators: operators, kits: kits, looseTools: looseTools,
     op: op, counts: counts, status: status, isOpen: isOpen, kitCodes: kitCodes, userBlock: userBlock,
-    sapDocs: sapDocs, sapLookup: sapLookup,
+    sapDocs: sapDocs, sapLookup: sapLookup, addGuest: addGuest, addKit: addKit,
     find: find, login: login, logout: logout, returnItems: returnItems, transfer: transfer, create: create,
     save: save,
-    reset: function () { var keepUser = state.user; state = seed(); state.user = keepUser; save(); },
+    reset: function () { var keepUser = state.user, guests = state.guests; state = seed(); state.user = keepUser; state.guests = guests; save(); },
     flash: function (msg) { if (msg === undefined) { var m = state.flash; state.flash = null; save(); return m; } state.flash = msg; save(); },
     statusTone: { open: "info", partial: "brand", overdue: "warning", foe: "danger", closed: "neutral" },
     docTypes: ["OP/OM", "FICSA", "CD", "NS", "TASK", "N-AV", "CIL"],

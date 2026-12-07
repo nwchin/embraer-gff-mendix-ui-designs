@@ -278,7 +278,9 @@ $kiosk-target: 56px;
     .gff-btn-count { margin-left: 8px; padding: 2px 10px; border-radius: var(--border-radius-full); background: rgba(255, 255, 255, .2); font-size: var(--font-size-small); }
     @media (max-width: 640px) { left: var(--spacing-md); right: var(--spacing-md); bottom: var(--spacing-md); .gff-footer-actions { width: 100%; .btn-primary { flex: 1; } } }
 }
-.gff-has-dock { padding-bottom: 112px; } // keeps the last rows clear of the dock
+// Prototype only: lift the dock above the prototype control bar while it is shown
+body:has(.gff-proto-bar:not(.is-hidden)) .gff-footer-bar.gff-footer-float { bottom: calc(var(--spacing-xl) + 56px); }
+.gff-has-dock { padding-bottom: 168px; } // keeps the last rows clear of the dock
 
 // --- Result panel (success / FOE stop) --------------------------------------
 .gff-result {

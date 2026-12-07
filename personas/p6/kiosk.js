@@ -164,7 +164,7 @@
             '<p>' + t("login.step1.hint") + '</p>' +
             '<div class="form-group no-columns">' +
               '<label class="control-label" for="gff-badge-input">' + t("login.step1.label") + '</label>' +
-              '<input class="form-control gff-code gff-badge-input" id="gff-badge-input" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" placeholder="' + esc(t("login.step1.placeholder")) + '"' + (protoVal ? ' value="' + esc(protoVal) + '"' : '') + '>' +
+              '<input class="form-control gff-code gff-badge-input" id="gff-badge-input" type="text" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="' + esc(t("login.step1.placeholder")) + '"' + (protoVal ? ' value="' + esc(protoVal) + '"' : '') + '>' +
             '</div>' +
             '<button type="button" class="btn mx-button btn-primary" id="gff-badge-submit">' + ic("arrow-right") + ' <span>' + t("login.step1.button") + '</span></button>' +
             '<p id="gff-step1-status" role="status" class="gff-login-redirect" hidden></p>' +
@@ -175,13 +175,14 @@
       input.focus();
       function attemptVerify() {
         var badge = input.value.trim();
-        if (!/^[0-9]{6}$/.test(badge)) { renderStep1("login.step1.invalid"); return; }
+        if (!badge) { renderStep1("login.step1.invalid"); return; }
         var statusEl = $("#gff-step1-status");
         statusEl.textContent = t("login.step1.validating"); statusEl.hidden = false;
         submitBtn.disabled = true; input.disabled = true;
         setTimeout(function () {
-          var op = P6.op(badge);
-          if (!op) { renderStep1("login.step1.notFound"); return; }
+          // Prototype: any badge gets in; 000000 (prototype bar "Crachá de … ?") shows the not-found state
+          if (badge === "000000") { renderStep1("login.step1.notFound"); return; }
+          var op = P6.addGuest(badge);
           loginStep = 2; pendingBadge = badge; pendingOp = op; renderStep2();
         }, 900);
       }
@@ -671,7 +672,6 @@
   if (page === "new") {
     var form = { type: "kit", docType: "OP/OM", docNo: "", sap: null, operation: "", revision: "", period: "default", dueAt: "", reads: [] };
     var errors = {}, kitDraft = "", kitErr = null, expanded = {}, cb = { open: false, filter: "", hi: 0 };
-    var OP_RE = /^[0-9]{10}$/; // PROTOTYPE GUESS: full SAP OP number = 10 digits
 
     function outNow() {
       var out = {};
@@ -687,10 +687,12 @@
     function addTyped() {
       var code = kitDraft.trim().toUpperCase();
       if (!code) return;
-      if (!P6.kits[code] && !P6.looseTools[code]) kitErr = { key: "new.kitNotFound", vars: { code: code } };
-      else if (hasRead(code)) kitErr = { key: "new.kitDup", vars: { code: code } };
-      else if (outNow()[code]) kitErr = { key: "new.kitBusy", vars: { code: code } };
-      else { kitErr = null; kitDraft = ""; form.reads.push({ code: code, via: "manual" }); delete errors.reads; }
+      // Prototype: any code is accepted; an unknown one becomes a generic kit
+      if (hasRead(code)) kitErr = { key: "new.kitDup", vars: { code: code } };
+      else {
+        if (!P6.kits[code] && !P6.looseTools[code]) P6.addKit(code);
+        kitErr = null; kitDraft = ""; form.reads.push({ code: code, via: "manual" }); delete errors.reads;
+      }
       renderNew("n-kit");
     }
 
@@ -699,10 +701,12 @@
     S.addProtoControl(protoBtn("proto.p6.sampleOp", function () {
       form.docType = "OP/OM"; form.docNo = "1000458201"; form.sap = null; form.operation = ""; delete errors.docNo; renderNew("n-lookup");
     }));
-    var off = document.createElement("label"); off.className = "gff-proto-check";
-    off.innerHTML = '<input type="checkbox" id="gff-proto-sap"' + (P6.state.sapOffline ? " checked" : "") + '> <span data-i18n="proto.p6.sapOffline"></span>';
-    off.querySelector("input").addEventListener("change", function (e) { P6.state.sapOffline = e.target.checked; P6.save(); });
-    S.addProtoControl(off);
+    // SAP response for the next lookup: success (default) / invalid document / offline
+    var sapWrap = document.createElement("label"); sapWrap.className = "gff-proto-check";
+    sapWrap.innerHTML = '<span data-i18n="proto.p6.sapMode"></span> <select class="gff-proto-select" id="gff-proto-sap">' +
+      ["ok", "notFound", "offline"].map(function (m) { return '<option value="' + m + '" data-i18n="proto.p6.sapMode.' + m + '"' + ((P6.state.sapMode || "ok") === m ? " selected" : "") + "></option>"; }).join("") + "</select>";
+    sapWrap.querySelector("select").addEventListener("change", function (e) { P6.state.sapMode = e.target.value; P6.save(); });
+    S.addProtoControl(sapWrap);
 
     function segN(name, value, labelKey) {
       var id = "n-" + name + "-" + value;
@@ -876,7 +880,6 @@
       var no = form.docNo.trim();
       errors = {};
       if (!no) { errors.docNo = "new.docRequired"; renderNew("n-docno"); return; }
-      if (form.docType === "OP/OM" && !OP_RE.test(no)) { errors.docNo = "new.lookupFormat"; form.sap = null; renderNew("n-docno"); return; }
       form.sap = { status: "busy" }; form.operation = "";
       renderNew();
       P6.sapLookup(form.docType, no, function (res) {
