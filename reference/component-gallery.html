@@ -81,21 +81,23 @@
 
   <!-- COLORS -->
   <section class="g-sec" id="colors">
-    <h2 class="h3" data-i18n="gallery.colors"></h2>
-    <p class="g-note">Tokens in <code>themesource/embraer_ui/web/variables.scss</code>. "embraer.com" = taken from the public site's CSS; "derived" = our choice from that palette (check AA contrast before changing).</p>
+    <h2 class="h5" data-i18n="gallery.colors"></h2>
+    <p class="g-note">Tokens in <code>themesource/embraer_ui/web/variables.scss</code>. Colors come from Embraer's Air Design System (v1.12.0) via <code>_air-tokens.scss</code>; "derived" = our choice where Air has no direct token.</p>
     <div class="g-swatches" id="swatches"></div>
   </section>
 
   <!-- TYPE -->
   <section class="g-sec" id="type">
-    <h2 class="h3" data-i18n="gallery.type"></h2>
-    <p class="g-note">Archivo (Google Fonts) stands in for GT America; headings use <code>font-stretch: 75%</code> for the compressed look. IBM Plex Mono for codes (<code>.gff-code</code>).</p>
+    <h2 class="h5" data-i18n="gallery.type"></h2>
+    <p class="g-note">Air Design System: Roboto Flex for body; headings GT America Condensed Medium (Roboto Flex at <code>font-stretch: 75%</code> until GT America is licensed). Sizes are Air's desktop scale. GFF page titles use H4, section titles H5/H6. Roboto Mono for codes (<code>.gff-code</code>) is our choice; Air has no mono face.</p>
     <div class="g-type">
-      <h1>H1 · Solicitação de ferramentas</h1>
-      <h2>H2 · Montagem Preset / Balluf</h2>
-      <h3>H3 · Lista de ferramentas da operação</h3>
-      <h4>H4 · Informações do usuário</h4>
-      <p>Corpo 14px · O sistema exibe somente as máquinas do centro de trabalho selecionado pelo operador.</p>
+      <h1>H1 · 72/80 · Solicitação</h1>
+      <h2>H2 · 56/60 · Montagem Preset</h2>
+      <h3>H3 · 44/52 · Lista de ferramentas</h3>
+      <h4>H4 · 32/40 · Título da página (.mx-title)</h4>
+      <h5>H5 · 22/36 · Título de seção</h5>
+      <h6>H6 · 20/32 · Subtítulo de seção</h6>
+      <p>Corpo sm 14/20 · O sistema exibe somente as máquinas do centro de trabalho selecionado pelo operador.</p>
       <p class="text-eyebrow">Eyebrow · CDU-U01 · .text-eyebrow</p>
       <p><span class="gff-code">F6401-094-00,5</span> · <span class="gff-code">SG170-67451-001-000</span> · <span class="gff-code">T 00012</span> · <span class="gff-code">.gff-code</span></p>
     </div>
@@ -103,7 +105,7 @@
 
   <!-- BUTTONS -->
   <section class="g-sec" id="buttons">
-    <h2 class="h3" data-i18n="gallery.buttons"></h2>
+    <h2 class="h5" data-i18n="gallery.buttons"></h2>
     <p class="g-note">Studio Pro: Action button → Button style. DOM: <code>button.btn.mx-button.btn-*</code></p>
     <div class="g-row">
       <button type="button" class="btn mx-button btn-primary"><span class="mx-icon-lined mx-icon-floppy-disk-checkmark" aria-hidden="true"></span> <span data-i18n="action.save"></span></button>
@@ -123,7 +125,7 @@
 
   <!-- INPUTS -->
   <section class="g-sec" id="inputs">
-    <h2 class="h3" data-i18n="gallery.inputs"></h2>
+    <h2 class="h5" data-i18n="gallery.inputs"></h2>
     <p class="g-note">Fields from CDU-U01 RN01. Studio Pro: Data view → Form orientation "Vertical": Mendix 11 renders each field as <code>.form-group.no-columns</code> (label above input). DOM matches Mendix 11 (<code>.mx-textbox.form-group</code>, <code>.widget-combobox</code>, <code>.mx-datepicker</code>, <code>.mx-radiobuttons</code>).</p>
     <div class="form-vertical g-cols">
       <div class="mx-textbox form-group no-columns">
@@ -178,7 +180,7 @@
 
   <!-- BADGES -->
   <section class="g-sec" id="badges">
-    <h2 class="h3" data-i18n="gallery.badges"></h2>
+    <h2 class="h5" data-i18n="gallery.badges"></h2>
     <p class="g-note">Request status letters from the RFP (U01–U03, D08–D13). Studio Pro: Text widget with class <code>gff-status gff-status-{tone}</code> and a dynamic class expression on the status enum. Keep the letter: it's what tool crib staff know today.</p>
     <div class="g-row" id="statuses"></div>
     <div class="g-row" style="margin-top:16px">
@@ -192,7 +194,7 @@
 
   <!-- DATA GRID 2 -->
   <section class="g-sec g-dg" id="grid">
-    <h2 class="h3" data-i18n="gallery.grid"></h2>
+    <h2 class="h5" data-i18n="gallery.grid"></h2>
     <p class="g-note">Columns from CDU-U03 (Consultar Solicitação). DOM mirrors Data grid 2 (<code>.widget-datagrid</code>, <code>.tr</code>/<code>.th</code>/<code>.td</code>). Classes on the widget: <code>table-hover</code>.</p>
     <div class="widget-datagrid table-hover">
       <div class="widget-datagrid-header header-filters">
@@ -209,7 +211,7 @@
 
   <!-- TABS + GROUP BOX -->
   <section class="g-sec" id="tabs">
-    <h2 class="h3"><span data-i18n="gallery.tabs"></span> · <span data-i18n="gallery.groupbox"></span></h2>
+    <h2 class="h5"><span data-i18n="gallery.tabs"></span> · <span data-i18n="gallery.groupbox"></span></h2>
     <div class="mx-tabcontainer">
       <ul class="nav nav-tabs mx-tabcontainer-tabs" role="tablist">
         <li class="active" role="presentation"><a href="#" role="tab" aria-selected="true"><span data-i18n="nav.requests"></span><span class="mx-tabcontainer-badge">18</span></a></li>
@@ -227,7 +229,7 @@
 
   <!-- ALERTS -->
   <section class="g-sec" id="alerts">
-    <h2 class="h3" data-i18n="gallery.alerts"></h2>
+    <h2 class="h5" data-i18n="gallery.alerts"></h2>
     <div class="alert alert-info" data-i18n="home.placeholder.title"></div>
     <div class="alert alert-success" data-i18n="msg.requestCreated" data-i18n-vars='{"no":"6480613"}'></div>
     <div class="alert alert-warning" data-i18n="msg.requestExists"></div>
@@ -236,7 +238,7 @@
 
   <!-- KPI -->
   <section class="g-sec" id="kpi">
-    <h2 class="h3" data-i18n="gallery.kpi"></h2>
+    <h2 class="h5" data-i18n="gallery.kpi"></h2>
     <p class="g-note">REQ_FUN_03–06 pending items. Studio Pro: Container with class <code>gff-kpi</code> (+ <code>gff-kpi-alert</code> / <code>gff-kpi-warning</code>), on-click → page.</p>
     <div class="gff-grid gff-grid-kpi">
       <a href="#kpi" class="gff-kpi"><span class="gff-kpi-value">18</span><span class="gff-kpi-label" data-i18n="home.pending.released"></span></a>
@@ -247,7 +249,7 @@
 
   <!-- ICONS -->
   <section class="g-sec" id="icons">
-    <h2 class="h3" data-i18n="gallery.icons"></h2>
+    <h2 class="h5" data-i18n="gallery.icons"></h2>
     <p class="g-note">Atlas icon font (Atlas_Core). Class: <code>mx-icon-lined mx-icon-{name}</code> or <code>mx-icon-filled …</code>. Full list in <code>reference/atlas-widgets.md</code>.</p>
     <div class="g-icons" id="iconlist"></div>
   </section>
@@ -257,20 +259,20 @@
 (function () {
   var I = window.GFF_I18N, D = window.GFF_DATA;
   var sw = [
-    ["--brand-primary", "#100590", "Embraer Blue", "embraer.com"],
-    ["--brand-secondary", "#005baf", "Light Blue", "embraer.com"],
-    ["--brand-tertiary", "#0a1a5c", "Deep Blue", "embraer.com"],
-    ["--grey-4", "#1e3137", "Grey4 · text", "embraer.com"],
-    ["--grey-3", "#5c6c74", "Grey3 · detail", "embraer.com"],
-    ["--grey-2", "#a3b5bf", "Grey2 · disabled", "embraer.com"],
-    ["--grey-1", "#dee9ef", "Grey1 · fills", "embraer.com"],
-    ["--bg-color-secondary", "#eff4f7", "Page tint", "embraer.com"],
-    ["--sky-blue", "#82a7c7", "Sky (on dark)", "embraer.com"],
-    ["--border-color-default", "#cfdde5", "Borders", "derived"],
-    ["--form-input-border-color", "#7a8b93", "Input border 3:1", "derived"],
-    ["--brand-success", "#1d7a3e", "Success", "derived"],
-    ["--brand-warning", "#a65f00", "Warning", "derived"],
-    ["--brand-danger", "#c8102e", "Danger", "derived"]
+    ["--brand-primary", "#0540a1", "Primary", "Air surface-primary"],
+    ["--brand-secondary", "#345cb8", "Secondary", "Air surface-secondary"],
+    ["--brand-tertiary", "#051b35", "Primary darker", "Air surface-primary-darker"],
+    ["--grey-4", "#15161a", "Text body", "Air text-body"],
+    ["--grey-3", "#58556d", "Detail text", "Air graphite.600"],
+    ["--grey-2", "#b3b9cc", "Disabled", "Air text-disabled"],
+    ["--grey-1", "#edf0f4", "Neutral fill", "Air surface-neutral-light"],
+    ["--bg-color-secondary", "#f8f9f8", "Page tint", "Air surface-neutral-lighter"],
+    ["--sky-blue", "#92b4f1", "Sky (on dark)", "Air blue.300"],
+    ["--border-color-default", "#b3b9cc", "Borders", "Air stroke"],
+    ["--form-input-border-color", "#6c708a", "Input border 3:1", "derived · graphite.500"],
+    ["--brand-success", "#3c743d", "Success", "Air surface-success"],
+    ["--brand-warning", "#6e5d1e", "Warning", "Air surface-warning"],
+    ["--brand-danger", "#bd4053", "Danger", "Air surface-danger"]
   ];
   document.getElementById("swatches").innerHTML = sw.map(function (s) {
     return '<div class="g-sw"><i style="background:var(' + s[0] + ')"></i><div><b>' + s[2] + '</b><code>' + s[0] + '</code><br><code>' + s[1] + '</code> <span class="src">· ' + s[3] + '</span></div></div>';

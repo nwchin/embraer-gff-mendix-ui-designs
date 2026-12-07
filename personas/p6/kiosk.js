@@ -1,5 +1,5 @@
 /* ============================================================================
-   P6 · Logistics Tent kiosk — page logic
+   P6 · Produção · FOE Tent kiosk — page logic
    ----------------------------------------------------------------------------
    One controller per page (<body data-page="…">):
      login        index.html          Badge scan or Embraer account (Azure AD)
@@ -165,7 +165,7 @@
             '<div class="gff-login-or"><span>' + t("login.or") + "</span></div>" +
             '<div class="gff-card gff-login-ad">' +
               '<div class="gff-empty-icon" aria-hidden="true">' + ic("lock-key") + "</div>" +
-              '<h2 class="h3">' + t("login.ad.title") + "</h2>" +
+              '<h2 class="h5">' + t("login.ad.title") + "</h2>" +
               "<p>" + t("login.ad.hint") + "</p>" +
               '<button type="button" class="btn mx-button btn-primary" id="gff-ad">' + ic("user") + " <span>" + t("login.ad.button") + "</span></button>" +
               '<p class="gff-login-redirect" id="gff-ad-status" role="status"></p>' +
@@ -283,7 +283,7 @@
       if (emptyMine) {
         html += '<div class="gff-empty">' +
           '<div class="gff-empty-icon">' + ic("shipment-box") + "</div>" +
-          '<h2 class="h2">' + t("empty.title") + "</h2><p>" + t("empty.body") + "</p>" +
+          '<h2 class="h4">' + t("empty.title") + "</h2><p>" + t("empty.body") + "</p>" +
           '<button type="button" class="btn mx-button btn-primary gff-btn-hero" id="empty-new"' + (block ? ' aria-disabled="true"' : "") + ">" + ic("add-circle") + " <span>" + t("empty.cta") + "</span></button>" +
           '<button type="button" class="btn mx-button btn-link" id="empty-all">' + t("empty.seeAll") + "</button>" +
         "</div>";
@@ -381,10 +381,10 @@
         (!mine ? '<div class="alert alert-info" role="note">' + ic("lock", true) + " " + t("list.notYours", { name: esc(o.name) }) + "</div>" : "") +
         (r.foe && c.missing ? '<div class="alert alert-danger" role="alert">' + ic("alert-triangle", true) + " " + t("detail.foe", { no: r.foe, n: c.missing }) + "</div>" : "") +
         '<div class="gff-detail-grid">' +
-          '<section class="gff-card"><h2 class="h4">' + t("detail.info") + '</h2><dl class="gff-dl">' +
+          '<section class="gff-card"><h2 class="h6">' + t("detail.info") + '</h2><dl class="gff-dl">' +
             "<dt>" + t("f.owner") + "</dt><dd>" + esc(o.name) + (mine ? '<span class="gff-you">' + t("list.you") + "</span>" : "") + ' · <span class="gff-code">' + r.owner + "</span></dd>" +
             "<dt>" + t("f.ownerArea") + "</dt><dd>" + esc(o.area) + "</dd>" +
-            "<dt>" + t("f.tent") + '</dt><dd><span class="gff-code">L210/1</span> · Tenda de Logística – Hangar F55</dd>' +
+            "<dt>" + t("f.tent") + '</dt><dd><span class="gff-code">L210/1</span> · Tenda FOE – Hangar F55</dd>' +
             "<dt>" + t("f.requestType") + "</dt><dd>" + t("type." + r.type) + "</dd>" +
             "<dt>" + t("f.document") + '</dt><dd><span class="gff-code">' + esc(r.docType) + " · " + esc(r.docNo) + "</span></dd>" +
             "<dt>" + t("f.activity") + "</dt><dd>" + esc(r.activity || "—") + "</dd>" +
@@ -392,9 +392,9 @@
             "<dt>" + t("f.dueDate") + "</dt><dd>" + fmt(r.dueAt) + (od ? ' <span class="text-danger">· ' + od + "</span>" : "") + "</dd>" +
             "<dt>" + t("f.returned") + '</dt><dd><span class="gff-code">' + c.returned + "/" + c.total + "</span></dd>" +
           "</dl></section>" +
-          '<section class="gff-card"><h2 class="h4">' + t("detail.history") + "</h2>" + historyHtml(r) + "</section>" +
+          '<section class="gff-card"><h2 class="h6">' + t("detail.history") + "</h2>" + historyHtml(r) + "</section>" +
         "</div>" +
-        '<h2 class="h3 gff-section-title">' + t("detail.composition") + '</h2><p class="gff-page-header-context" style="margin-top:-8px">' + t("detail.compositionHint") + "</p>" +
+        '<h2 class="h5 gff-section-title">' + t("detail.composition") + '</h2><p class="gff-page-header-context" style="margin-top:-8px">' + t("detail.compositionHint") + "</p>" +
         compositionHtml(r);
       $("#back").addEventListener("click", function () { go("requests.html"); });
       if (canAct) {
@@ -456,7 +456,7 @@
         var groups = {}, order = [];
         r.items.forEach(function (i) { if (i.st !== "E") return; var k = i.kit || "_loose"; if (!groups[k]) { groups[k] = []; order.push(k); } groups[k].push(i); });
         var already = r.items.length - r.items.filter(function (i) { return i.st === "E"; }).length;
-        html += '<h2 class="h4 gff-section-title">' + t("detail.title", { no: '<span class="gff-code">' + r.no + "</span>" }) +
+        html += '<h2 class="h6 gff-section-title">' + t("detail.title", { no: '<span class="gff-code">' + r.no + "</span>" }) +
           ' <span class="text-detail" style="font-weight:400">· <span class="gff-code">' + esc(r.docType + " " + r.docNo) + "</span>" + (already ? " · " + t("hist.partial", { n: already }) : "") + "</span></h2>";
         order.forEach(function (k) {
           var head = k === "_loose" ? ic("wrench") + '<span class="gff-kit-title">' + t("detail.looseTools") + "</span>"
@@ -571,7 +571,7 @@
       if (!target) {
         var q = query.trim().toLowerCase();
         var people = P6.operators.filter(function (o) { return o.badge !== me() && (!q || o.name.toLowerCase().indexOf(q) >= 0 || o.badge.indexOf(q) >= 0); });
-        html += '<h2 class="h3 gff-section-title">' + t("tr.who") + "</h2>" +
+        html += '<h2 class="h5 gff-section-title">' + t("tr.who") + "</h2>" +
           '<div class="gff-scan is-compact" id="tr-scan" role="button" tabindex="0"><div class="gff-scan-icon">' + ic("user-neutral-shield") + '</div><div><p class="gff-scan-title">' + t("tr.scan") + '</p><p class="gff-scan-hint">' + t("tr.scanHint") + "</p></div></div>" +
           '<div class="form-group no-columns gff-tr-search"><label class="control-label" for="tr-q">' + t("tr.search") + "</label>" +
           '<input class="form-control" id="tr-q" type="search" autocomplete="off" value="' + esc(query) + '" placeholder="' + esc(t("tr.searchPh")) + '"></div>' +
@@ -585,7 +585,7 @@
           }).join("") + "</ul>";
       } else {
         var o = P6.op(target);
-        html += '<h2 class="h3 gff-section-title">' + t("tr.summary", { n: treqs.length, items: items }) + "</h2>" +
+        html += '<h2 class="h5 gff-section-title">' + t("tr.summary", { n: treqs.length, items: items }) + "</h2>" +
           '<div class="gff-handover">' +
             '<div class="gff-person"><span class="gff-avatar-lg" aria-hidden="true">' + initials(u.name) + '</span><p class="text-eyebrow">' + t("tr.me") + '</p><span class="gff-person-name">' + esc(u.name) + '</span><span class="gff-person-meta gff-code">' + u.badge + "</span></div>" +
             '<span class="gff-handover-arrow" aria-hidden="true">' + ic("arrow-right") + "</span>" +
@@ -674,7 +674,7 @@
             "</div>" +
           "</section>" +
           '<section class="gff-card">' +
-            '<h2 class="h4">' + t("new.tools") + "</h2>" +
+            '<h2 class="h6">' + t("new.tools") + "</h2>" +
             '<div class="gff-scan is-compact" id="n-scan" role="button" tabindex="0"><div class="gff-scan-icon">' + ic("data-transfer") + '</div><div><p class="gff-scan-title">' + t("new.scan") + '</p><p class="gff-scan-hint">' + t("new.scanHint") + "</p></div></div>" +
             err("reads") +
             '<ul class="gff-read-list">' + readsHtml + "</ul>" +

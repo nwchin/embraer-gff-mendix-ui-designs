@@ -10,7 +10,8 @@ p {
 .mx-title {
     margin: var(--font-header-margin);
     color: var(--font-color-header);
-    font-size: var(--font-size-h1);
+    font-size: var(--font-size-page-title);
+    line-height: var(--line-height-page-title);
     font-weight: var(--font-weight-h1);
 }
 
@@ -19,8 +20,8 @@ h1,
 .h1>* {
     font-size: var(--font-size-h1);
     font-weight: var(--font-weight-h1);
-    line-height: 1.1;
-    letter-spacing: -0.25px;
+    line-height: var(--air-line-height-h1);
+    letter-spacing: 0;
 }
 
 h2,
@@ -28,8 +29,8 @@ h2,
 .h2>* {
     font-size: var(--font-size-h2);
     font-weight: var(--font-weight-h2);
-    line-height: 1.15;
-    letter-spacing: -0.25px;
+    line-height: var(--air-line-height-h2);
+    letter-spacing: 0;
 }
 
 h3,
@@ -37,7 +38,7 @@ h3,
 .h3>* {
     font-size: var(--font-size-h3);
     font-weight: var(--font-weight-h3);
-    line-height: 1.2;
+    line-height: var(--air-line-height-h3);
     letter-spacing: 0;
 }
 
@@ -46,6 +47,7 @@ h4,
 .h4>* {
     font-size: var(--font-size-h4);
     font-weight: var(--font-weight-h4);
+    line-height: var(--air-line-height-h4);
 }
 
 h5,
@@ -53,6 +55,7 @@ h5,
 .h5>* {
     font-size: var(--font-size-h5);
     font-weight: var(--font-weight-h5);
+    line-height: var(--air-line-height-h5);
 }
 
 h6,
@@ -60,6 +63,7 @@ h6,
 .h6>* {
     font-size: var(--font-size-h6);
     font-weight: var(--font-weight-h6);
+    line-height: var(--air-line-height-h6);
 }
 
 h1,
@@ -75,8 +79,8 @@ h6,
 .h5,
 .h6 {
     font-family: var(--font-family-heading);
-    font-stretch: var(--font-stretch-heading); // Embraer: compressed headings (GT America Compressed feel)
+    font-stretch: var(--font-stretch-heading); // Air: GT America Condensed (Roboto Flex 75% fallback)
     margin: var(--font-header-margin);
     color: var(--font-color-header);
-    line-height: 1.3;
+    // line-height comes from each level's Air token (above)
 }

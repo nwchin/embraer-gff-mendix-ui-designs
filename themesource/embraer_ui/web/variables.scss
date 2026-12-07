@@ -4,141 +4,140 @@
 //  Target: Mendix 11.12 / Atlas Core (Atlas 4, CSS-custom-property based)
 //
 //  SOURCE OF VALUES
-//  Values come from Embraer's public website (embraer.com, :root custom properties + computed styles, Dec 2026).
-//  Embraer's internal design system sits behind a VDI; when we get screenshots from it, update the tokens
-//  marked  [PUBLIC-SITE]  first. Tokens marked  [DERIVED]  are our own choices built from the public palette
-//  (status colors, input borders, hover/active steps) and must keep WCAG AA contrast if changed.
-//
-//  embraer.com :root (verbatim names)          → token here
-//    --Embraer_Blue  #100590                   → --brand-primary            (logo uses #100690)
-//    --Light_Blue    #005baf                   → --brand-secondary          (links, interactive)
-//    --Deep_Blue     #0a1a5c                   → --brand-tertiary           (sidebar, headings)
-//    --Grey1         #dee9ef                   → --grey-1                   (dividers, subtle fills)
-//    --Grey2         #a3b5bf                   → --grey-2                   (disabled, decorative only)
-//    --Grey3         #5c6c74                   → --grey-3                   (detail text)
-//    --Grey4         #1e3137                   → --grey-4                   (body text, footer)
-//    page tint       #eff4f7                   → --bg-color-secondary
+//  COLORS: Embraer's Air Design System (air.embraer.com, docs v1.12.0, read 7 Dec 2026). The Air values live in
+//  _air-tokens.scss as --air-colors-* (Air's own CSS names) plus --air-{family}-{step} primitives; the tokens below
+//  only point at them. To re-theme, change _air-tokens.scss (or replace it with Embraer's @air/web/themes/embraer.css).
+//    --brand-primary    → --air-colors-surface-primary         (blue.700  #0540a1)
+//    --brand-secondary  → --air-colors-surface-secondary       (light-blue.600 #345cb8)
+//    --brand-tertiary   → --air-colors-surface-primary-darker  (blue.900  #051b35, sidebar)
+//    headings / body    → --air-colors-text-headings / -body   (#051b35 / #15161a)
+//    success / warning / danger → Air green.600 / yellow.600 / red.600
+//  [DERIVED] = our own choice where Air has no direct token (input border uses graphite.500 for ≥3:1 on white;
+//  tinted notification/alert backgrounds use the 100 steps). Dark mode below still uses the old provisional palette.
 //
 //  TYPE
-//  embraer.com uses GT America (commercial; Light, Compressed, Extended, Mono cuts). We can't ship it in Mendix
-//  without a license, so we use Google Fonts:
-//    GT America (Light/Regular/Extended)  → Archivo  (grotesque; variable wdth 62–125 covers compressed + extended)
-//    GT America Compressed (headings)     → Archivo at font-stretch 75%
-//    GT America Mono                      → IBM Plex Mono (tool codes, PNs, T-codes, badge numbers)
+//  Air Design System typography (see _air-tokens.scss): Roboto Flex for body, GT America Condensed Medium for headings
+//  (falls back to Roboto Flex at font-stretch 75% because GT America is commercial and not loaded). Air defines no
+//  monospace face; [DERIVED] Roboto Mono for codes (T-codes, PNs, badge numbers).
+//  GFF usage of the heading scale (decided 7 Dec 2026): h1–h6 keep Air's exact sizes, but page titles (.mx-title)
+//  use Air H4 (32/40) and in-page section titles use H5/H6 (22/36, 20/32), since H1 = 72px is too large for
+//  dense operations screens.
 // =====================================================================================================================
 
 // Font Family Import (Mendix: Atlas reads $font-family-import to emit the @import)
-$font-family-import: "https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=IBM+Plex+Mono:wght@400;500;600&display=swap";
-$font-family-heading-import: false; // same family as body (Archivo), so no second import
+$font-family-import: "https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&family=Roboto+Mono:wght@400;500;600&display=swap";
+$font-family-heading-import: false; // headings fall back to Roboto Flex (already imported); GT America is not loaded
 
 :root {
     //*-- COLORS -----------------------------------------------------------------------------------------------------*\\
 
     // Brand Colors [PUBLIC-SITE]
-    --brand-primary: #100590;   // Embraer Blue
-    --brand-secondary: #005baf; // Light Blue
-    --brand-tertiary: #0a1a5c;  // Deep Blue
+    --brand-primary: var(--air-colors-surface-primary);   // Air surface-primary
+    --brand-secondary: var(--air-colors-surface-secondary); // Air surface-secondary
+    --brand-tertiary: var(--air-colors-surface-primary-darker);  // Air surface-primary-darker
 
-    --brand-gradient: linear-gradient(90deg, #0a1a5c 0%, #100590 55%, #005baf 100%);
+    --brand-gradient: linear-gradient(90deg, var(--air-colors-surface-primary-darker) 0%, var(--air-colors-surface-primary) 55%, var(--air-colors-surface-secondary) 100%);
 
     // Embraer neutrals [PUBLIC-SITE]
-    --grey-1: #dee9ef;
-    --grey-2: #a3b5bf;
-    --grey-3: #5c6c74;
-    --grey-4: #1e3137;
-    --sky-blue: #82a7c7;        // light accent text used on dark hero images
+    --grey-1: var(--air-colors-surface-neutral-light);
+    --grey-2: var(--air-colors-text-disabled);
+    --grey-3: var(--air-graphite-600);
+    --grey-4: var(--air-colors-text-body);
+    --sky-blue: var(--air-blue-300);        // light accent text used on dark hero images
 
     // Embraer blue ramp [DERIVED] — replaces the starter's "Siemens Variants" (deep-blue-*)
-    --deep-blue-850: #070f3d;
-    --deep-blue-800: #0a1a5c;
-    --deep-blue-700: #100590;
-    --deep-blue-600: #2a2f9e;
-    --deep-blue-550: #3b45ad;
-    --deep-blue-500: #005baf;
-    --deep-blue-400: #4a86c4;
-    --deep-blue-300: #82a7c7;
-    --deep-blue-200: #b9cee0;
-    --deep-blue-100: #dee9ef;
-    --deep-blue-080: #eff4f7;
+    --deep-blue-850: var(--air-blue-950);
+    --deep-blue-800: var(--air-blue-900);
+    --deep-blue-700: var(--air-blue-800);
+    --deep-blue-600: var(--air-blue-700);
+    --deep-blue-550: var(--air-blue-600);
+    --deep-blue-500: var(--air-blue-500);
+    --deep-blue-400: var(--air-blue-400);
+    --deep-blue-300: var(--air-blue-300);
+    --deep-blue-200: var(--air-blue-200);
+    --deep-blue-100: var(--air-blue-100);
+    --deep-blue-080: var(--air-blue-50);
 
     // Kept from the starter for compatibility; remapped to Embraer greys [DERIVED]
-    --sand-200: #eff4f7;
-    --sand-500: #dee9ef;
-    --sand-800: #a3b5bf;
+    --sand-200: var(--air-colors-surface-neutral-lighter);
+    --sand-500: var(--air-colors-surface-neutral-light);
+    --sand-800: var(--air-colors-text-disabled);
 
-    --blue-200: #82a7c7;
-    --blue-500: #005baf;
-    --blue-800: #0a1a5c;
+    --blue-200: var(--air-blue-200);
+    --blue-500: var(--air-blue-500);
+    --blue-800: var(--air-blue-800);
 
-    --green-200: #9fd8b3;
-    --green-500: #1d8a4a;
-    --green-800: #0f5a2e;
+    --green-200: var(--air-green-200);
+    --green-500: var(--air-green-500);
+    --green-800: var(--air-green-800);
 
     --purple-200: #b9b4f0;
     --purple-500: #3b2fc4;
-    --purple-800: #100590;
+    --purple-800: var(--air-colors-surface-primary);
 
     // Interactive fills [DERIVED]
-    --blue-autofill: #e3eef8;
-    --interactive-green: #d7f0e0;
-    --interactive-yellow: #fff4d1;
-    --interactice-red: #fbe0e3;   // (sic) starter spelling, kept so existing references resolve
-    --interactive-red: #fbe0e3;
+    --blue-autofill: var(--air-blue-100);
+    --interactive-green: var(--air-green-100);
+    --interactive-yellow: var(--air-yellow-100);
+    --interactice-red: var(--air-red-100);   // (sic) starter spelling, kept so existing references resolve
+    --interactive-red: var(--air-red-100);
 
     // Status Colors [DERIVED] — all ≥ 4.5:1 on white for text use
-    --brand-success: #1d7a3e;
-    --brand-warning: #a65f00;     // amber, darkened for AA text contrast
-    --brand-danger: #c8102e;
-    --brand-info: #005baf;
-    --badge-default: #005baf;
+    --brand-success: var(--air-colors-surface-success);
+    --brand-warning: var(--air-colors-surface-warning);     // Air yellow.600
+    --brand-danger: var(--air-colors-surface-danger);
+    --brand-info: var(--air-colors-surface-secondary);
+    --badge-default: var(--air-colors-surface-secondary);
 
     // Neutrals
     --color-white: #ffffff;
     --color-black: #000000;
-    --gray-primary: #5c6c74;
+    --gray-primary: var(--air-graphite-600);
     --gray: var(--gray-primary);
-    --gray-tertiary: #a3b5bf;
+    --gray-tertiary: var(--air-colors-text-disabled);
 
     // Type Colors
-    --font-color-default: #1e3137;   // Grey4
-    --font-color-detail: #5c6c74;    // Grey3
-    --font-color-header: #0a1a5c;    // Deep Blue
-    --link-color: #005baf;
-    --link-hover-color: #100590;
+    --font-color-default: var(--air-colors-text-body);   // Air text-body
+    --font-color-detail: var(--air-graphite-600);    // Air graphite.600
+    --font-color-header: var(--air-colors-text-headings);    // Air surface-primary-darker
+    --link-color: var(--air-colors-text-link);
+    --link-hover-color: var(--air-colors-text-link-hover);
 
     // Element Colors
-    --border-color-default: #cfdde5; // between Grey1 and Grey2, visible on white and on #eff4f7
-    --focus-color-default: #005baf;
+    --border-color-default: var(--air-colors-stroke); // Air stroke (graphite.300)
+    --focus-color-default: var(--air-colors-text-link);
     --bg-color: #ffffff;
-    --bg-color-secondary: #eff4f7;
+    --bg-color-secondary: var(--air-colors-surface-neutral-lighter);
     --bg-card: #ffffff;
 
     --box-shadow-default: none;
-    --shadow-card: 0 1px 2px rgba(10, 26, 92, 0.06), 0 2px 8px rgba(10, 26, 92, 0.06);
+    --shadow-card: 0 1px 2px rgba(5, 27, 53, 0.06), 0 2px 8px rgba(5, 27, 53, 0.06);
 
     //*-- FONTS -----------------------------------------------------------------------------------------------------*\\
 
-    --font-family-base: "Archivo", "Helvetica Neue", Arial, sans-serif;
-    --font-family-heading: "Archivo", "Helvetica Neue", Arial, sans-serif;
-    --font-family-mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
-    --font-stretch-heading: 75%;   // GT America Compressed feel
+    --font-family-base: var(--air-font-family-body);
+    --font-family-heading: var(--air-font-family-heading);
+    --font-family-mono: "Roboto Mono", "SFMono-Regular", Consolas, monospace; // [DERIVED] Air has no mono face
+    --font-stretch-heading: var(--air-font-stretch-heading); // GT America Condensed feel
     --font-stretch-label: 100%;
-    --font-stretch-eyebrow: 112%;  // GT America Extended feel (small caps-like labels)
+    --font-stretch-eyebrow: 112%;  // [DERIVED] wide small labels (Roboto Flex wdth axis)
 
     // Font Sizes
-    --font-size-default: 14px;
-    --font-size-small: 12px;
-    --font-size-large: 16px;
-    --font-size-xl: 18px;
-    --font-size-xxl: 2rem;
+    --font-size-default: var(--air-font-size-body-sm);   // Air body sm 14/20
+    --font-size-small: var(--air-font-size-body-xs);     // Air body xs 12/16
+    --font-size-large: var(--air-font-size-body-md);     // Air body md 16/24
+    --font-size-xl: var(--air-font-size-body-lg);        // Air body lg 18/28
+    --font-size-xxl: var(--air-font-size-h4);           // Air H4 32/40
 
     // Font Size Headers
-    --font-size-h1: 36px;
-    --font-size-h2: 28px;
-    --font-size-h3: 22px;
-    --font-size-h4: 18px;
-    --font-size-h5: var(--font-size-default);
-    --font-size-h6: 12px;
+    --font-size-page-title: var(--air-font-size-h4);   // GFF: page titles use Air H4
+    --line-height-page-title: var(--air-line-height-h4);
+    --font-size-h1: var(--air-font-size-h1);
+    --font-size-h2: var(--air-font-size-h2);
+    --font-size-h3: var(--air-font-size-h3);
+    --font-size-h4: var(--air-font-size-h4);
+    --font-size-h5: var(--air-font-size-h5);
+    --font-size-h6: var(--air-font-size-h6);
 
     --font-header-margin: 0 0 8px 0;
 
@@ -150,19 +149,19 @@ $font-family-heading-import: false; // same family as body (Archivo), so no seco
     --font-weight-bold: 700;
 
     // Font Weight Headers
-    --font-weight-h1: 600;
-    --font-weight-h2: 600;
-    --font-weight-h3: 600;
-    --font-weight-h4: 600;
-    --font-weight-h5: 600;
-    --font-weight-h6: 600;
+    --font-weight-h1: var(--air-font-weight-heading);
+    --font-weight-h2: var(--air-font-weight-heading);
+    --font-weight-h3: var(--air-font-weight-heading);
+    --font-weight-h4: var(--air-font-weight-heading);
+    --font-weight-h5: var(--air-font-weight-heading);
+    --font-weight-h6: var(--air-font-weight-heading);
 
     // Line Height
-    --line-height-base: 1.45;
-    --line-height-large: 1.45;
-    --line-height-small: 1.5;
-    --line-height-xl: 1.3;
-    --line-height-xxl: 1.1;
+    --line-height-base: 1.4286;   // Air body sm 20/14
+    --line-height-large: 1.5;     // Air body md 24/16
+    --line-height-small: 1.3333;  // Air body xs 16/12
+    --line-height-xl: 1.5556;      // Air body lg 28/18
+    --line-height-xxl: 1.25;       // Air H4 40/32
 
     // Icon Size
     --icon-size: 16px;
@@ -201,13 +200,13 @@ $font-family-heading-import: false; // same family as body (Archivo), so no seco
     --sidebar-icon-width: 56px;
     --sidebar-icon-height: 48px;
 
-    --navigation-sidebar-bg: #0a1a5c;
+    --navigation-sidebar-bg: var(--air-colors-surface-primary-darker);
     --navigation-sidebar-color: #ffffff;
-    --navigation-sidebar-bg-hover: #13277a;
+    --navigation-sidebar-bg-hover: var(--air-colors-surface-primary-dark);
     --navigation-sidebar-color-hover: #ffffff;
-    --navigation-sidebar-bg-active: #100590;
+    --navigation-sidebar-bg-active: var(--air-colors-surface-primary);
     --navigation-sidebar-color-active: #ffffff;
-    --navigation-sidebar-bg-active-hover: #100590;
+    --navigation-sidebar-bg-active-hover: var(--air-colors-surface-primary);
     --navigation-sidebar-color-active-hover: #ffffff;
 
     --navsidebar-sub-bg: var(--navigation-sidebar-bg);
@@ -232,25 +231,25 @@ $font-family-heading-import: false; // same family as body (Archivo), so no seco
     --navigation-sub-color-hover: var(--navigation-topbar-color-hover);
     --navigation-sub-bg-hover: var(--navigation-topbar-bg-hover);
 
-    --topbar-border-active-color: #005baf;
+    --topbar-border-active-color: var(--air-colors-text-link);
     --navigation-topbar-bg: #ffffff;
-    --navigation-topbar-color: #0a1a5c;
-    --navigation-topbar-bg-hover: #eff4f7;
-    --navigation-topbar-color-hover: #100590;
+    --navigation-topbar-color: var(--air-colors-surface-primary-darker);
+    --navigation-topbar-bg-hover: var(--air-colors-surface-neutral-lighter);
+    --navigation-topbar-color-hover: var(--air-colors-surface-primary);
     --navigation-topbar-bg-active: #ffffff;
-    --navigation-topbar-color-active: #100590;
-    --navigation-topbar-bg-active-hover: #eff4f7;
-    --navigation-topbar-color-active-hover: #100590;
+    --navigation-topbar-color-active: var(--air-colors-surface-primary);
+    --navigation-topbar-bg-active-hover: var(--air-colors-surface-neutral-lighter);
+    --navigation-topbar-color-active-hover: var(--air-colors-surface-primary);
 
     //*-- TOPBAR SUBNAV ---------------------------------------------------------------------------------------------*\\
     --navigation-subnav-bg: #ffffff;
-    --navigation-subnav-color: #0a1a5c;
-    --navigation-subnav-bg-hover: #eff4f7;
-    --navigation-subnav-color-hover: #100590;
-    --navigation-subnav-bg-active: #dee9ef;
-    --navigation-subnav-color-active: #100590;
-    --navigation-subnav-bg-active-hover: #dee9ef;
-    --navigation-subnav-color-active-hover: #100590;
+    --navigation-subnav-color: var(--air-colors-surface-primary-darker);
+    --navigation-subnav-bg-hover: var(--air-colors-surface-neutral-lighter);
+    --navigation-subnav-color-hover: var(--air-colors-surface-primary);
+    --navigation-subnav-bg-active: var(--air-colors-surface-neutral-light);
+    --navigation-subnav-color-active: var(--air-colors-surface-primary);
+    --navigation-subnav-bg-active-hover: var(--air-colors-surface-neutral-light);
+    --navigation-subnav-color-active-hover: var(--air-colors-surface-primary);
 
     //*-- WIDGET/OTHER VARIABLES ------------------------------------------------------------------------------------*\\
 
@@ -260,12 +259,12 @@ $font-family-heading-import: false; // same family as body (Archivo), so no seco
     --accordion-default-border-color: var(--border-color-default);
     --accordion-header-default-color: var(--font-color-header);
     --accordion-header-default-color-hover: var(--brand-primary);
-    --accordion-header-default-bg-hover: #eff4f7;
+    --accordion-header-default-bg-hover: var(--air-colors-surface-neutral-lighter);
     --accordion-bordered-header-default-bg: var(--bg-color);
-    --accordion-bordered-header-default-bg-hover: #eff4f7;
+    --accordion-bordered-header-default-bg-hover: var(--air-colors-surface-neutral-lighter);
     --accordion-bordered-header-default-color-hover: var(--brand-primary);
-    --accordion-icon-color-collapsed: #005baf;
-    --accordion-icon-color-expanded: #100590;
+    --accordion-icon-color-collapsed: var(--air-colors-text-link);
+    --accordion-icon-color-expanded: var(--air-colors-surface-primary);
     --accordion-padding-content-default: 1rem;
 
     // BUTTONS //
@@ -275,44 +274,44 @@ $font-family-heading-import: false; // same family as body (Archivo), so no seco
     --btn-icon-size: 16px;
     --btn-border-width: 1px;
 
-    --btn-secondary-color: #100590;
+    --btn-secondary-color: var(--air-colors-surface-primary);
     --btn-secondary-bg: var(--color-white);
-    --btn-secondary-border-color: #100590;
-    --btn-secondary-color-hover: #0a1a5c;
-    --btn-secondary-bg-hover: #eff4f7;
-    --btn-secondary-border-color-hover: #0a1a5c;
-    --btn-secondary-color-disabled: #a3b5bf;
+    --btn-secondary-border-color: var(--air-colors-surface-primary);
+    --btn-secondary-color-hover: var(--air-colors-surface-primary-dark);
+    --btn-secondary-bg-hover: var(--air-colors-surface-neutral-lighter);
+    --btn-secondary-border-color-hover: var(--air-colors-surface-primary-dark);
+    --btn-secondary-color-disabled: var(--air-colors-text-disabled);
     --btn-secondary-bg-disabled: #ffffff;
-    --btn-secondary-border-color-disabled: #a3b5bf;
+    --btn-secondary-border-color-disabled: var(--air-colors-text-disabled);
 
     --btn-primary-color: #ffffff;
-    --btn-primary-bg: #100590;
-    --btn-primary-border-color: #100590;
+    --btn-primary-bg: var(--air-colors-surface-primary);
+    --btn-primary-border-color: var(--air-colors-surface-primary);
     --btn-primary-color-hover: #ffffff;
-    --btn-primary-bg-hover: #0a1a5c;
-    --btn-primary-border-color-hover: #0a1a5c;
+    --btn-primary-bg-hover: var(--air-colors-surface-primary-dark);
+    --btn-primary-border-color-hover: var(--air-colors-surface-primary-dark);
     --btn-primary-color-disabled: #ffffff;
-    --btn-primary-bg-disabled: #a3b5bf;
-    --btn-primary-border-color-disabled: #a3b5bf;
+    --btn-primary-bg-disabled: var(--air-colors-text-disabled);
+    --btn-primary-border-color-disabled: var(--air-colors-text-disabled);
 
-    --btn-text-only-color: #005baf;
+    --btn-text-only-color: var(--air-colors-text-link);
     --btn-text-only-bg-color: transparent;
     --btn-text-only-border-color: transparent;
-    --btn-text-only-color-hover: #100590;
+    --btn-text-only-color-hover: var(--air-colors-surface-primary);
     --btn-text-only-bg-hover: transparent;
     --btn-text-only-border-color-hover: transparent;
 
     --btn-icon-only-padding: 0.5rem;
     --btn-icon-only-font-size: 20px;
-    --btn-icon-only-border-color-hover: #005baf;
-    --btn-default-icon-color: #005baf;
-    --btn-default-icon-color-hover: #100590;
+    --btn-icon-only-border-color-hover: var(--air-colors-text-link);
+    --btn-default-icon-color: var(--air-colors-text-link);
+    --btn-default-icon-color-hover: var(--air-colors-surface-primary);
 
     // Danger button (destructive: write-off, deactivate) [DERIVED]
-    --btn-danger-bg: #c8102e;
-    --btn-danger-border-color: #c8102e;
+    --btn-danger-bg: var(--air-colors-surface-danger);
+    --btn-danger-border-color: var(--air-colors-surface-danger);
     --btn-danger-color: #ffffff;
-    --btn-danger-bg-hover: #9e0c24;
+    --btn-danger-bg-hover: var(--air-colors-surface-danger-dark);
 
     // INPUTS //
     --form-input-height: 40px;
@@ -320,24 +319,24 @@ $font-family-heading-import: false; // same family as body (Archivo), so no seco
     --form-input-padding-x: var(--spacing-mds);
     --form-input-static-padding-y: 8px;
     --form-input-static-padding-x: 0;
-    --form-input-color: #1e3137;
-    --form-input-placeholder-color: #5c6c74;
-    --form-input-placeholder-hover-color: #1e3137;
+    --form-input-color: var(--air-colors-text-body);
+    --form-input-placeholder-color: var(--air-graphite-600);
+    --form-input-placeholder-hover-color: var(--air-colors-text-body);
     --form-input-line-height: var(--line-height-base);
     --form-input-font-size: var(--font-size-default);
-    --form-input-border-color: #7a8b93;      // ≥3:1 on white (WCAG 1.4.11)
+    --form-input-border-color: var(--air-graphite-500);      // [DERIVED] graphite.500, ≥3:1 on white (WCAG 1.4.11)
     --form-input-border-radius: var(--border-radius-default);
     --form-input-bg: #ffffff;
-    --form-input-bg-disabled: #eff4f7;
+    --form-input-bg-disabled: var(--air-colors-surface-neutral-lighter);
     --form-input-bg-hover: #ffffff;
-    --form-input-hover-color: #100590;
-    --form-input-border-focus-color: #005baf;
-    --form-input-bg-error: #fbe0e3;
+    --form-input-hover-color: var(--air-colors-surface-primary);
+    --form-input-border-focus-color: var(--air-colors-text-link);
+    --form-input-bg-error: var(--air-red-100);
     --form-input-border-error-color: var(--brand-danger);
 
     --form-group-margin-bottom: 16px;
     --form-group-gutter: 16px;
-    --validation-warning-color: #c8102e;
+    --validation-warning-color: var(--air-colors-surface-danger);
     --validation-warning-border-color: transparent;
     --validation-warning-bg: transparent;
 
@@ -345,7 +344,7 @@ $font-family-heading-import: false; // same family as body (Archivo), so no seco
     --form-label-gutter: 6px;
     --form-label-size: var(--font-size-default);
     --form-label-weight: var(--font-weight-medium);
-    --form-label-color: #1e3137;
+    --form-label-color: var(--air-colors-text-body);
 
     // DATA VIEWS //
     --dataview-emptymessage-color: var(--font-color-default);
@@ -365,33 +364,33 @@ $font-family-heading-import: false; // same family as body (Archivo), so no seco
 
     --grid-bg: var(--bg-color);
     --grid-border-color: var(--border-color-default);
-    --grid-bg-header: #eff4f7;
-    --grid-bg-hover: #f5f9fb;
-    --grid-border-hover: #005baf;
-    --grid-bg-selected: #e3eef8;
-    --grid-bg-selected-hover: #d3e4f4;
+    --grid-bg-header: var(--air-colors-surface-neutral-lighter);
+    --grid-bg-hover: var(--air-blue-50);
+    --grid-border-hover: var(--air-colors-text-link);
+    --grid-bg-selected: var(--air-blue-100);
+    --grid-bg-selected-hover: var(--air-blue-200);
     --grid-footer-bg: var(--bg-color);
 
     --grid-paging-bg: transparent;
     --grid-paging-bg-hover: transparent;
     --grid-paging-border-color: transparent;
     --grid-paging-border-color-hover: transparent;
-    --grid-paging-color: #5c6c74;
+    --grid-paging-color: var(--air-graphite-600);
     --grid-paging-color-hover: var(--brand-primary);
 
     /* Tab Containers */
     --tabs-color: var(--font-color-detail);
     --tabs-border-color: var(--border-color-default);
-    --tabs-hover-bg: #eff4f7;
+    --tabs-hover-bg: var(--air-colors-surface-neutral-lighter);
     --tabs-active-color: var(--brand-primary);
     --tabs-active-bg: var(--brand-primary);
     --tabs-active-border-width: 3px;
-    --tabs-active-border-color: #100590;
+    --tabs-active-border-color: var(--air-colors-surface-primary);
     --tabs-border-width: 3px;
 
     --tabs-pills-color-active: var(--color-white);
     --tabs-pills-bg-active: var(--brand-primary);
-    --tabs-pills-bg-hover: #eff4f7;
+    --tabs-pills-bg-hover: var(--air-colors-surface-neutral-lighter);
     --tabs-pills-bg: transparent;
     --tabs-pills-color-hover: var(--brand-primary);
 
@@ -399,16 +398,16 @@ $font-family-heading-import: false; // same family as body (Archivo), so no seco
     --tabs-lined-border-color: var(--brand-primary);
 
     --tabs-bg: transparent;
-    --tabs-bg-pills: #dee9ef;
+    --tabs-bg-pills: var(--air-colors-surface-neutral-light);
     --tabs-bg-hover: transparent;
     --tabs-bg-active: var(--brand-primary);
 
     /* Badges */
-    --tabs-badge-background: #dee9ef;
-    --tabs-badge-color: #0a1a5c;
+    --tabs-badge-background: var(--air-colors-surface-neutral-light);
+    --tabs-badge-color: var(--air-colors-surface-primary-darker);
 
     /* Message Bar */
-    --message-bar-shadow: 0 0 2px 0 rgba(10, 26, 92, 0.10), 0 4px 8px 0 rgba(10, 26, 92, 0.10), 0 12px 18px 0 rgba(10, 26, 92, 0.10);
+    --message-bar-shadow: 0 0 2px 0 rgba(5, 27, 53, 0.10), 0 4px 8px 0 rgba(5, 27, 53, 0.10), 0 12px 18px 0 rgba(5, 27, 53, 0.10);
     --message-bar-bg: #ffffff;
     --message-icon-success: url("/images/message-success.svg");
     --message-icon-warning: url("/images/message-warning.svg");
@@ -420,18 +419,18 @@ $font-family-heading-import: false; // same family as body (Archivo), so no seco
     --notification-icon-success: url("/images/notification-success.svg");
     --notification-icon-warning: url("/images/notification-warning.svg");
     --notification-icon-error: url("/images/notification-error.svg");
-    --notification-color-info: #00457f;
-    --notification-color-success: #145a2d;
-    --notification-color-warning: #6b3d00;
-    --notification-color-error: #8f0b21;
-    --notification-bg-info: #e3eef8;
-    --notification-bg-success: #dff2e6;
-    --notification-bg-warning: #fff1d6;
-    --notification-bg-error: #fbe0e3;
+    --notification-color-info: var(--air-blue-800);
+    --notification-color-success: var(--air-green-800);
+    --notification-color-warning: var(--air-yellow-800);
+    --notification-color-error: var(--air-red-800);
+    --notification-bg-info: var(--air-blue-100);
+    --notification-bg-success: var(--air-green-100);
+    --notification-bg-warning: var(--air-yellow-100);
+    --notification-bg-error: var(--air-red-100);
 
     /* Breadcrumb */
     --breadcrumb-separator: url("/images/breadcrumb-separator.svg");
-    --breadcrumb-current-color: #5c6c74;
+    --breadcrumb-current-color: var(--air-graphite-600);
 
     // LAYOUT SPACING //
 
@@ -498,48 +497,48 @@ $font-family-heading-import: false; // same family as body (Archivo), so no seco
     // Atlas_Core in Mendix 11 is driven by CSS custom properties. These map Atlas' own token names onto the
     // Embraer values above so un-customized Atlas widgets (Data grid 2 internals, combo box, pop-up menu,
     // progress, etc.) pick up the brand without per-widget SCSS.
-    --brand-default: #dee9ef;
-    --brand-default-hover: #eff4f7;
-    --brand-primary-hover: #0a1a5c;
+    --brand-default: var(--air-colors-surface-neutral-light);
+    --brand-default-hover: var(--air-colors-surface-neutral-lighter);
+    --brand-primary-hover: var(--air-colors-surface-primary-dark);
     --color-base: #ffffff;
     --color-contrast: #000000;
     --font-color-contrast: #ffffff;
     --border-radius-s: 4px;
     --border-radius-m: 6px;
     --border-radius-l: 12px;
-    --focus-outline: 2px solid #005baf;
+    --focus-outline: 2px solid var(--air-colors-text-link);
     --topbar-bg: #ffffff;
     --topbar-border-color: var(--border-color-default);
-    --sidebar-bg: #0a1a5c;
+    --sidebar-bg: var(--air-colors-surface-primary-darker);
     --navigation-color: #ffffff;
     --navigation-bg-hover: rgba(255, 255, 255, 0.10);
-    --navigation-bg-active: #100590;
-    --navsidebar-bg: #0a1a5c;
+    --navigation-bg-active: var(--air-colors-surface-primary);
+    --navsidebar-bg: var(--air-colors-surface-primary-darker);
     --navsidebar-width-open: 248px;
     --navsidebar-shadow: none;
     --navtopbar-bg: #ffffff;
-    --navtopbar-color: #0a1a5c;
-    --navtopbar-color-hover: #100590;
-    --navtopbar-color-active: #100590;
-    --navtopbar-bg-hover: #eff4f7;
-    --navtopbar-bg-active: #eff4f7;
+    --navtopbar-color: var(--air-colors-surface-primary-darker);
+    --navtopbar-color-hover: var(--air-colors-surface-primary);
+    --navtopbar-color-active: var(--air-colors-surface-primary);
+    --navtopbar-bg-hover: var(--air-colors-surface-neutral-lighter);
+    --navtopbar-bg-active: var(--air-colors-surface-neutral-lighter);
     --btn-default-bg: #ffffff;
-    --btn-default-color: #100590;
-    --btn-default-border-color: #100590;
-    --btn-default-bg-hover: #eff4f7;
-    --btn-primary-bg-active: #0a1a5c;
+    --btn-default-color: var(--air-colors-surface-primary);
+    --btn-default-border-color: var(--air-colors-surface-primary);
+    --btn-default-bg-hover: var(--air-colors-surface-neutral-lighter);
+    --btn-primary-bg-active: var(--air-colors-surface-primary-darker);
     --btn-border-radius: var(--border-radius-default);
-    --grid-bg-striped: #f7fafc;
+    --grid-bg-striped: var(--air-graphite-50);
     --card-border: 1px solid var(--border-color-default);
     --card-border-radius: var(--border-radius-md);
     --card-shadow: var(--shadow-card);
     --card-bg: var(--bg-card);
     --card-padding: var(--spacing-lg);
     --header-bg-color: var(--brand-tertiary);
-    --alert-primary-bg: #e3eef8;   --alert-primary-color: #00457f;   --alert-primary-border-color: #005baf;
-    --alert-success-bg: #dff2e6;   --alert-success-color: #145a2d;   --alert-success-border-color: #1d7a3e;
-    --alert-warning-bg: #fff1d6;   --alert-warning-color: #6b3d00;   --alert-warning-border-color: #a65f00;
-    --alert-danger-bg: #fbe0e3;    --alert-danger-color: #8f0b21;    --alert-danger-border-color: #c8102e;
+    --alert-primary-bg: var(--air-blue-100);   --alert-primary-color: var(--air-blue-800);   --alert-primary-border-color: var(--air-colors-text-link);
+    --alert-success-bg: var(--air-green-100);   --alert-success-color: var(--air-green-800);   --alert-success-border-color: var(--air-colors-surface-success);
+    --alert-warning-bg: var(--air-yellow-100);   --alert-warning-color: var(--air-yellow-800);   --alert-warning-border-color: var(--air-colors-surface-warning);
+    --alert-danger-bg: var(--air-red-100);    --alert-danger-color: var(--air-red-800);    --alert-danger-border-color: var(--air-colors-surface-danger);
 }
 
 // Dark mode — not in scope for GFF yet; kept so the starter's .theme-darkmode references still resolve.

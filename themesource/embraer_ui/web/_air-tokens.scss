@@ -1,0 +1,158 @@
+// =====================================================================================================================
+//  AIR DESIGN SYSTEM (Embraer) — COLOR TOKENS, LIGHT THEME
+//  Source: air.embraer.com › Foundation › Color (docs v1.12.0), values read 7 Dec 2026.
+//  Semantic names follow Air's CSS convention  --air-colors-{category}-{variant}  (as in @air/web/themes/embraer.css).
+//  Primitive steps are exposed here as --air-{family}-{step}; the official theme file may name them differently.
+//  When Embraer supplies embraer.css, this file can be replaced by it (keep the semantic names the theme references).
+// =====================================================================================================================
+
+:root {
+    // Primitives (blue.50 … blue.950 etc.)
+    --air-blue-50: #f3f8fe;  --air-blue-100: #deebfd;  --air-blue-200: #b9d2f7;  --air-blue-300: #92b4f1;
+    --air-blue-400: #6f96e9; --air-blue-500: #5279de;  --air-blue-600: #1253d9;  --air-blue-700: #0540a1;
+    --air-blue-800: #052d67; --air-blue-900: #051b35;  --air-blue-950: #04101b;
+
+    --air-light-blue-50: #f6fcff;  --air-light-blue-100: #ddf1fb; --air-light-blue-200: #b6dff8; --air-light-blue-300: #85bfec;
+    --air-light-blue-400: #539adc; --air-light-blue-500: #3e77cd; --air-light-blue-600: #345cb8; --air-light-blue-700: #2a4594;
+    --air-light-blue-800: #1e2e6a; --air-light-blue-900: #111c44; --air-light-blue-950: #00070f;
+
+    --air-graphite-50: #f8f9f8;  --air-graphite-100: #edf0f4; --air-graphite-200: #d9dce8; --air-graphite-300: #b3b9cc;
+    --air-graphite-400: #8892aa; --air-graphite-500: #6c708a; --air-graphite-600: #58556d; --air-graphite-700: #444053;
+    --air-graphite-800: #2f2c3a; --air-graphite-900: #1c1b24; --air-graphite-950: #15161a;
+
+    --air-green-50: #f4f7f4;  --air-green-100: #e3f0eb; --air-green-200: #c0e4d1; --air-green-300: #90c8a5;
+    --air-green-400: #5ba676; --air-green-500: #488b50; --air-green-600: #3c743d; --air-green-700: #305930;
+    --air-green-800: #213c25; --air-green-900: #14241b; --air-green-950: #0c1912;
+
+    --air-yellow-50: #faf9f3;  --air-yellow-100: #f7efb4; --air-yellow-200: #eddf7c; --air-yellow-300: #d2bc56;
+    --air-yellow-400: #ab9339; --air-yellow-500: #8a7629; --air-yellow-600: #6e5d1e; --air-yellow-700: #554617;
+    --air-yellow-800: #3a3010; --air-yellow-900: #281e0b; --air-yellow-950: #1a1504;
+
+    --air-red-50: #fdfcfb;  --air-red-100: #faf1ef; --air-red-200: #f1cfdc; --air-red-300: #e5a3b8;
+    --air-red-400: #df7791; --air-red-500: #d35771; --air-red-600: #bd4053; --air-red-700: #9a313d;
+    --air-red-800: #702328; --air-red-900: #451516; --air-red-950: #24050d;
+
+    // Base
+    --air-colors-white: #ffffff;
+    --air-colors-white-static: #ffffff;
+    --air-colors-black: #121212;
+    --air-colors-black-static: #121212;
+
+    // Surface
+    --air-colors-surface-primary-lighter: var(--air-blue-50);
+    --air-colors-surface-primary-light: var(--air-blue-200);
+    --air-colors-surface-primary: var(--air-blue-700);
+    --air-colors-surface-primary-dark: var(--air-blue-800);
+    --air-colors-surface-primary-darker: var(--air-blue-900);
+    --air-colors-surface-secondary-lighter: var(--air-light-blue-100);
+    --air-colors-surface-secondary-light: var(--air-light-blue-200);
+    --air-colors-surface-secondary: var(--air-light-blue-600);
+    --air-colors-surface-secondary-dark: var(--air-light-blue-700);
+    --air-colors-surface-secondary-darker: var(--air-light-blue-900);
+    --air-colors-surface-neutral-lighter: var(--air-graphite-50);
+    --air-colors-surface-neutral-light: var(--air-graphite-100);
+    --air-colors-surface-neutral: var(--air-graphite-300);
+    --air-colors-surface-neutral-dark: var(--air-graphite-800);
+    --air-colors-surface-neutral-darker: var(--air-graphite-950);
+    --air-colors-surface-success-light: var(--air-green-200);
+    --air-colors-surface-success: var(--air-green-600);
+    --air-colors-surface-success-dark: var(--air-green-800);
+    --air-colors-surface-warning-light: var(--air-yellow-200);
+    --air-colors-surface-warning: var(--air-yellow-600);
+    --air-colors-surface-warning-dark: var(--air-yellow-950);
+    --air-colors-surface-danger-light: var(--air-red-200);
+    --air-colors-surface-danger: var(--air-red-600);
+    --air-colors-surface-danger-dark: var(--air-red-800);
+    --air-colors-surface-disabled-light: var(--air-graphite-100);
+    --air-colors-surface-disabled: var(--air-graphite-300);
+    --air-colors-surface-disabled-dark: var(--air-graphite-600);
+
+    // Text
+    --air-colors-text-body: var(--air-graphite-950);
+    --air-colors-text-headings: var(--air-blue-900);
+    --air-colors-text-highlight: var(--air-graphite-800);
+    --air-colors-text-secondary: var(--air-light-blue-700);
+    --air-colors-text-subtitle: var(--air-light-blue-700);
+    --air-colors-text-link: var(--air-blue-700);
+    --air-colors-text-link-hover: var(--air-blue-800);
+    --air-colors-text-link-negative: var(--air-blue-200);
+    --air-colors-text-action: var(--air-blue-800);
+    --air-colors-text-disabled: var(--air-graphite-300);
+    --air-colors-text-label-default: var(--air-graphite-300);
+    --air-colors-text-success: var(--air-green-600);
+    --air-colors-text-warning: var(--air-yellow-600);
+    --air-colors-text-danger: var(--air-red-600);
+    --air-colors-text-negative: #ffffff;
+
+    // Stroke
+    --air-colors-stroke-light: var(--air-graphite-100);
+    --air-colors-stroke: var(--air-graphite-300);
+    --air-colors-stroke-dark: var(--air-graphite-600);
+    --air-colors-stroke-primary-light: var(--air-blue-200);
+    --air-colors-stroke-primary: var(--air-blue-700);
+    --air-colors-stroke-primary-dark: var(--air-blue-800);
+    --air-colors-stroke-success: var(--air-green-600);
+    --air-colors-stroke-warning: var(--air-yellow-600);
+    --air-colors-stroke-danger: var(--air-red-600);
+
+    // Icon
+    --air-colors-icon-primary: var(--air-blue-700);
+    --air-colors-icon-primary-dark: var(--air-blue-800);
+    --air-colors-icon-primary-light: var(--air-blue-200);
+    --air-colors-icon-secondary: var(--air-light-blue-600);
+    --air-colors-icon-neutral: var(--air-graphite-600);
+    --air-colors-icon-neutral-dark: var(--air-graphite-800);
+    --air-colors-icon-success: var(--air-green-600);
+    --air-colors-icon-success-light: var(--air-green-400);
+    --air-colors-icon-warning: var(--air-yellow-600);
+    --air-colors-icon-warning-light: var(--air-yellow-400);
+    --air-colors-icon-danger: var(--air-red-600);
+    --air-colors-icon-danger-light: var(--air-red-400);
+    --air-colors-icon-disabled: var(--air-graphite-300);
+    --air-colors-icon-negative: #ffffff;
+}
+
+// =====================================================================================================================
+//  AIR DESIGN SYSTEM — TYPOGRAPHY
+//  Source: air.embraer.com › Foundation › Typography (docs v1.12.0), "Typography Desktop" / "Typography Mobile" tables.
+//  Families (Air): body 'Roboto Flex, Roboto, sans-serif'; headings 'GT America, Roboto Flex, Roboto, sans-serif'.
+//  Headings are GT America Condensed Medium/500. GT America is commercial and not loaded here, so headings fall back
+//  to Roboto Flex; font-stretch 75% (its wdth axis) gives the condensed look.
+//  All tracking is 0. Mobile differs only in body xs (10/14) and H1 (64/72); breakpoint assumed at 767px.
+// =====================================================================================================================
+
+:root {
+    --air-font-family-body: "Roboto Flex", "Roboto", sans-serif;
+    --air-font-family-heading: "GT America", "Roboto Flex", "Roboto", sans-serif;
+    --air-font-stretch-heading: 75%; // Condensed
+
+    --air-font-weight-light: 300;
+    --air-font-weight-regular: 400;
+    --air-font-weight-medium: 500;
+    --air-font-weight-bold: 700;
+    --air-font-weight-extrabold: 800;
+    --air-font-weight-heading: 500;
+
+    // body/{light|regular|medium|bold|extrabold}/{size}  — size / leading in px
+    --air-font-size-body-xs: 12px;  --air-line-height-body-xs: 16px;
+    --air-font-size-body-sm: 14px;  --air-line-height-body-sm: 20px;
+    --air-font-size-body-md: 16px;  --air-line-height-body-md: 24px;
+    --air-font-size-body-lg: 18px;  --air-line-height-body-lg: 28px;
+    --air-font-size-body-xl: 20px;  --air-line-height-body-xl: 32px;
+    --air-font-size-body-2xl: 22px; --air-line-height-body-2xl: 36px;
+
+    // heading/H1…H6
+    --air-font-size-h1: 72px; --air-line-height-h1: 80px;
+    --air-font-size-h2: 56px; --air-line-height-h2: 60px;
+    --air-font-size-h3: 44px; --air-line-height-h3: 52px;
+    --air-font-size-h4: 32px; --air-line-height-h4: 40px;
+    --air-font-size-h5: 22px; --air-line-height-h5: 36px;
+    --air-font-size-h6: 20px; --air-line-height-h6: 32px;
+}
+
+@media (max-width: 767px) {
+    :root {
+        --air-font-size-body-xs: 10px; --air-line-height-body-xs: 14px;
+        --air-font-size-h1: 64px;      --air-line-height-h1: 72px;
+    }
+}

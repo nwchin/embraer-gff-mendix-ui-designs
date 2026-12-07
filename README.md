@@ -35,22 +35,28 @@ Prototypes/
 
 ## Personas
 
-| ID | Persona (pt-BR) | EN | Status | Layout |
-|---|---|---|---|---|
-| P1 | Coordenador de Tenda | Tent Coordinator | Confirmed onsite | Atlas Default (sidebar) |
-| P2 | Operador de Tenda | Tent Operator | Confirmed onsite | Atlas Default (sidebar) |
-| P3 | — | — | To be defined | Atlas Default (sidebar) |
-| P4 | Operador de Usinagem (Produção) | Machining Operator (Production) | Confirmed onsite (whiteboard Batch 2–3) | Atlas Topbar, touch density |
-| P5 | — | — | To be defined | Atlas Default (sidebar) |
-| P6 | Usuário da Tenda de Logística (provisional name) | Logistics Tent user | Confirmed onsite (whiteboard Batch 1, "User: P6") | Kiosk (shared touch screen) |
+Defined by Embraer in **Personas_e_Locais_GFF 2.pptx** (Dec 2026; EN copy and notes in `../Resources Provided by Embraer/Personas Defined by Team/`). Each persona's menu lists the RFP use cases (CDU) the deck gives it; the `cdu` field on each menu item in `shared/data/personas.js` records which.
 
-To fill in a persona, edit `persona.pX.name` / `persona.pX.summary` in `shared/i18n/strings.js` (both languages) and its entry in `shared/data/personas.js` (status, menu, sample user, pending tiles). The hub, the persona switcher and the menus update from those two files.
+| ID | Persona (pt-BR) | EN | Where | Use cases (deck) | Layout |
+|---|---|---|---|---|---|
+| P1 | Monitor | Monitor | Both tents | Everything in P2 + L05b, L06b, L07b, L21 (loan groups/limits), L12 (users), L19 (routes), U04 (change reasons) | Atlas Default (sidebar) |
+| P2 | Operador de Tenda | Tent Operator | FOE Tent and Machining Tent | Common: L01–L04, L05a, L06a, L07a, L08a/b, L09–L11, L13–L18, L20, D01–D03, D06, D07, D15, D16, D18, D21 · Machining Tent only: D04, D05, D08–D12, D14, D17, D19, D20 | Atlas Default (sidebar) |
+| P3 | Montagem | Assembly | Presetters in the Machining Tent | D13 | Atlas Topbar |
+| P4 | Produção – Usinagem | Production – Machining | At the machine | U01, U02, U03 | Atlas Topbar, touch density |
+| P5 | Engenharia de Manufatura | Manufacturing Engineering | Between assembly and the machine | T01–T07 | Atlas Default (sidebar) |
+| P6 | Produção | Production | Point of use at the aircraft; kiosk in the FOE Tent | L08a, L10 (deck) · kiosk check-out/return/change owner from whiteboard Batch 1 (to confirm) | Kiosk (shared touch screen) |
+
+The deck calls the Logistics-context tent the **Tenda FOE** (FOE Tent); the P6 kiosk now uses that name.
+
+**Open with Embraer** (full list in the personas notes): P6 self-service at the kiosk vs. the deck giving P6 view-only and L07 to P2 · who works the U01 machining request queue (menu item "Solicitações de usinagem" under P2's Machining Tent group is our assumption) · reports/home (REQ_FUN_07–23) not in the deck, kept on P1 for now · CDU-M01 not assigned to anyone.
+
+To change a persona, edit `persona.pX.name` / `persona.pX.summary` in `shared/i18n/strings.js` (both languages) and its entry in `shared/data/personas.js` (status, menu, sample user, pending tiles). The hub, the persona switcher and the menus update from those two files.
 
 ## Flows
 
-### P6 · Logistics Tent kiosk (`personas/p6/`)
+### P6 · FOE Tent kiosk (`personas/p6/`)
 
-Shared touch kiosk in the Logistics Tent where P6 checks work kits and tools out and back in. Sources: RFP CDU-L07 (loan request), L08 (loan list fields), L10 (kit items), L13 (transfer); whiteboard Batch 1.
+Shared touch kiosk in the FOE Tent (Logistics context) where P6 (Produção) checks work kits and tools out and back in. Sources: RFP CDU-L07 (loan request), L08 (loan list fields), L10 (kit items), L13 (transfer); whiteboard Batch 1.
 
 | Screen | File | What it shows |
 |---|---|---|
@@ -107,4 +113,4 @@ Token sources and the changes made to the starter are in `reference/embraer-bran
 - **Fonts:** Archivo and IBM Plex Mono load from Google Fonts. Offline, pages fall back to Helvetica/Arial.
 - **Sample data is fictional** (names, badge numbers, codes). Formats follow the RFP and the current GFF screens.
 - `vendor/atlas/` is Mendix's Atlas CSS (from the Atlas Design System site, Poppins font-face removed) so widgets render like a Mendix 11 app. It's there for prototyping only.
-- Sources: RFP GFF Rev B.1 (PT and EN), onsite whiteboards Batches 1–3 (3 Dec 2026), GFF Personas.html.
+- Sources: RFP GFF Rev B.1 (PT and EN), onsite whiteboards Batches 1–3 (3 Dec 2026), Embraer deck Personas_e_Locais_GFF 2 (Dec 2026), GFF Personas.html.

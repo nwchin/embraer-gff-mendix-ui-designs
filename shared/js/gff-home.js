@@ -33,10 +33,10 @@
         : '') +
 
       (tiles
-        ? '<h2 class="h4 gff-section-title" data-i18n="home.pending"></h2><div class="gff-grid gff-grid-kpi">' + tiles + '</div>'
+        ? '<h2 class="h6 gff-section-title" data-i18n="home.pending"></h2><div class="gff-grid gff-grid-kpi">' + tiles + '</div>'
         : '') +
 
-      '<h2 class="h4 gff-section-title" data-i18n="home.userInfo"></h2>' +
+      '<h2 class="h6 gff-section-title" data-i18n="home.userInfo"></h2>' +
       '<div class="gff-card"><dl class="gff-dl">' +
         '<dt data-i18n="field.userName"></dt><dd>' + esc(u.name) + '</dd>' +
         '<dt data-i18n="app.badge"></dt><dd class="gff-code">' + esc(u.badge) + '</dd>' +

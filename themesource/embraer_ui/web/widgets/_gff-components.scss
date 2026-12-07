@@ -58,12 +58,12 @@
         background: currentColor;
     }
 
-    &.gff-status-neutral { background: #eff4f7; color: #1e3137; border-color: #cfdde5; }
+    &.gff-status-neutral { background: var(--air-colors-surface-neutral-lighter); color: var(--air-colors-text-body); border-color: var(--air-colors-stroke); }
     &.gff-status-info    { background: var(--notification-bg-info);    color: var(--notification-color-info); }
     &.gff-status-success { background: var(--notification-bg-success); color: var(--notification-color-success); }
     &.gff-status-warning { background: var(--notification-bg-warning); color: var(--notification-color-warning); }
     &.gff-status-danger  { background: var(--notification-bg-error);   color: var(--notification-color-error); }
-    &.gff-status-brand   { background: #e7e6f6; color: var(--brand-primary); }
+    &.gff-status-brand   { background: var(--air-colors-surface-primary-lighter); color: var(--brand-primary); }
 }
 
 // --- Priority (NORMAL / URGENTE) ------------------------------------------
@@ -89,8 +89,8 @@
     .gff-kpi-value {
         font-family: var(--font-family-heading);
         font-stretch: var(--font-stretch-heading);
-        font-size: 36px;
-        font-weight: var(--font-weight-semibold);
+        font-size: var(--air-font-size-h4);
+        font-weight: var(--air-font-weight-heading);
         line-height: 1;
         color: var(--font-color-header);
         font-variant-numeric: tabular-nums;

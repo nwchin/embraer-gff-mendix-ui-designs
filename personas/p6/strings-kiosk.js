@@ -1,14 +1,14 @@
-/* P6 · Logistics Tent kiosk — flow strings (pt-BR primary, en)
+/* P6 · Produção · FOE Tent kiosk (Tenda FOE, Logistics context) — flow strings (pt-BR primary, en)
    Field labels follow RFP CDU-L07 (Solicitar Empréstimo), L08 (Consultar Empréstimo),
    L10 (Consultar Kits) and L13 (Transferir Ferramentas). */
 GFF_I18N.extend({
   "pt-BR": {
-    "kiosk.label": "Quiosque · Tenda de Logística",
+    "kiosk.label": "Quiosque · Tenda FOE",
     "kiosk.session": "Sessão",
     "kiosk.sessionEnding": "Sua sessão vai encerrar em {s} s. Toque na tela para continuar.",
 
     /* Login */
-    "login.title": "Tenda de Logística",
+    "login.title": "Tenda FOE",
     "login.subtitle": "Retire e devolva kits de trabalho e ferramentas.",
     "login.badge.title": "Aproxime seu crachá do leitor",
     "login.badge.hint": "O leitor fica abaixo da tela.",
@@ -19,7 +19,7 @@ GFF_I18N.extend({
     "login.ad.button": "Entrar com a conta Embraer",
     "login.ad.redirect": "Abrindo o login corporativo…",
     "login.unknownBadge": "Crachá não reconhecido. Tente de novo ou entre com a conta Embraer.",
-    "login.help": "Problemas para entrar? Procure o coordenador de logística da tenda.",
+    "login.help": "Problemas para entrar? Procure o Monitor da tenda.",
 
     /* List */
     "list.title": "Solicitações",
@@ -149,11 +149,11 @@ GFF_I18N.extend({
     "ret.manual": "Conferido manualmente · {t}",
     "ret.pending": "Aguardando leitura",
     "ret.missingTitle": "{n} item(ns) não conferido(s)",
-    "ret.missingBody": "Itens faltantes abrem uma Ordem de Parada (FOE): o trabalho na aeronave para até os itens serem encontrados. A coordenação de logística será avisada.",
+    "ret.missingBody": "Itens faltantes abrem uma Ordem de Parada (FOE): o trabalho na aeronave para até os itens serem encontrados. O Monitor da tenda será avisado.",
     "ret.successTitle": "Devolução concluída",
     "ret.successBody": "{n} item(ns) devolvido(s). Obrigado!",
     "ret.foeTitle": "Ordem de parada {no} aberta",
-    "ret.foeBody": "{returned} item(ns) devolvido(s) e {missing} faltante(s). A coordenação de logística foi avisada. Não continue o trabalho na aeronave até os itens serem encontrados.",
+    "ret.foeBody": "{returned} item(ns) devolvido(s) e {missing} faltante(s). O Monitor da tenda foi avisado. Não continue o trabalho na aeronave até os itens serem encontrados.",
     "ret.signOutHint": "Terminou? Saia para liberar o quiosque.",
     "ret.nothing": "Selecione solicitações abertas suas para devolver.",
 
@@ -195,11 +195,11 @@ GFF_I18N.extend({
   },
 
   "en": {
-    "kiosk.label": "Kiosk · Logistics Tent",
+    "kiosk.label": "Kiosk · FOE Tent",
     "kiosk.session": "Session",
     "kiosk.sessionEnding": "Your session ends in {s} s. Tap the screen to continue.",
 
-    "login.title": "Logistics Tent",
+    "login.title": "FOE Tent",
     "login.subtitle": "Check work kits and tools out and back in.",
     "login.badge.title": "Hold your badge to the reader",
     "login.badge.hint": "The reader is below the screen.",
@@ -210,7 +210,7 @@ GFF_I18N.extend({
     "login.ad.button": "Sign in with Embraer account",
     "login.ad.redirect": "Opening corporate sign-in…",
     "login.unknownBadge": "Badge not recognized. Try again or sign in with your Embraer account.",
-    "login.help": "Trouble signing in? Ask the tent's logistics coordinator.",
+    "login.help": "Trouble signing in? Ask the tent Monitor.",
 
     "list.title": "Requests",
     "list.greeting": "Hello, {name}",
@@ -334,11 +334,11 @@ GFF_I18N.extend({
     "ret.manual": "Checked by hand · {t}",
     "ret.pending": "Waiting for read",
     "ret.missingTitle": "{n} item(s) not checked",
-    "ret.missingBody": "Missing items open a stop-work order (FOE): work on the aircraft stops until they're found. The logistics coordinator will be alerted.",
+    "ret.missingBody": "Missing items open a stop-work order (FOE): work on the aircraft stops until they're found. The tent Monitor will be alerted.",
     "ret.successTitle": "Return complete",
     "ret.successBody": "{n} item(s) returned. Thank you!",
     "ret.foeTitle": "Stop-work order {no} opened",
-    "ret.foeBody": "{returned} item(s) returned and {missing} missing. The logistics coordinator has been alerted. Don't continue work on the aircraft until the items are found.",
+    "ret.foeBody": "{returned} item(s) returned and {missing} missing. The tent Monitor has been alerted. Don't continue work on the aircraft until the items are found.",
     "ret.signOutHint": "All done? Sign out to free up the kiosk.",
     "ret.nothing": "Select open requests of yours to return.",
 

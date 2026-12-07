@@ -1,5 +1,13 @@
 # Embraer brand tokens for GFF (Mendix / Atlas)
 
+> **Update 7 Dec 2026 — colors now come from Embraer's Air Design System** (air.embraer.com, Foundation › Color, docs v1.12.0).
+> Values are in `themesource/embraer_ui/web/_air-tokens.scss` using Air's own CSS names (`--air-colors-{category}-{variant}`) plus `--air-{family}-{step}` primitives; `variables.scss` now points at those.
+> Key mapping: primary `#0540a1` (blue.700), secondary `#345cb8` (light-blue.600), sidebar/headings `#051b35` (blue.900), body text `#15161a`, neutrals = graphite scale, success `#3c743d`, warning `#6e5d1e`, danger `#bd4053`.
+> **Typography (7 Dec 2026) also follows Air:** Roboto Flex body; headings GT America Condensed Medium 500 (falls back to Roboto Flex at `font-stretch: 75%`, since GT America isn't loaded). Air scale: body xs 12/16, sm 14/20 (default), md 16/24, lg 18/28, xl 20/32, 2xl 22/36; H1 72/80, H2 56/60, H3 44/52, H4 32/40, H5 22/36, H6 20/32 (mobile: xs 10/14, H1 64/72). GFF uses H4 for page titles (`.mx-title`) and H5/H6 for section titles. Roboto Mono for codes is our choice (Air has no mono). The "Typography" section below is superseded.
+> Still derived: input border (graphite.500, for 3:1 contrast) and tinted alert backgrounds (100 steps). Dark mode is unchanged. 
+> The tables below describe the earlier embraer.com palette and are kept for history.
+
+
 **Status:** provisional. These values come from Embraer's **public website** (embraer.com, captured 4 Dec 2026). Embraer's internal design system sits behind a VDI, so when we get screenshots from it, update the values tagged `[PUBLIC-SITE]` first and recheck the `[DERIVED]` ones.
 
 The tokens live in `themesource/embraer_ui/web/variables.scss` (the copy of our Mendix UI SCSS starter module). Run `npm run build:css` after changing them.

@@ -4,145 +4,203 @@
    Single source of truth for the persona hub, the in-prototype persona
    switcher, each persona's navigation and its home page.
 
+   SOURCE
+     Embraer deck "Personas_e_Locais_GFF 2.pptx" (Dec 2026) — names, locations
+     and the use cases (CDU) each persona owns. Reference notes:
+     ../Resources Provided by Embraer/Personas Defined by Team/
+       GFF personas P1-P6 (Embraer deck).md
+     Where the RFP has two use cases with the same number (L05–L08), the RFP
+     suffix is used here: L05a/L05b, L06a/L06b, L07a/L07b, L08a/L08b.
+
    STATUS
-     confirmed   → named during the Dec 2026 onsite
-     placeholder → numbering kept; name/description to be supplied by Nick
-   To fill in P3/P5/P6: edit the i18n keys persona.pX.name / persona.pX.summary
-   in shared/i18n/strings.js, set status:"confirmed", and add nav + pending.
+     confirmed   → defined by Embraer (label: persona.status.confirmed)
+     placeholder → numbering kept; name/description still open
 
    nav[].href is relative to the persona folder (personas/pX/). Items with
    built:false render in the menu but show a "flow in progress" note.
+   nav[].cdu is documentation only: the RFP use cases behind the menu item.
    Icons are Atlas icon names (mx-icon-lined / mx-icon-filled + mx-icon-<name>);
    see reference/atlas-widgets.md for the full list.
 
    Mendix mapping: each persona = one user role (+ module roles). The nav lists
-   become the role-filtered Navigation profile ("Responsive").
+   become the role-filtered Navigation profile ("Responsive"). P1 = P2's module
+   roles + an admin module role, so P1's menu is P2's menu plus "Administração".
    ========================================================================== */
-window.GFF_PERSONAS = [
-  {
-    id: "p1",
-    code: "P1",
-    status: "confirmed",
-    layout: "sidebar",                 // Atlas_Default (sidebar + topbar)
-    accent: "#100590",
-    rfpProfile: "Gestor de Tenda / Tool Crib Manager (closest RFP profile)",
-    user: { name: "Mariana Costa", badge: "148203", tent: "F107/1", tentName: "Usinagem – Prédio F107", site: "Eugênio de Melo" },
-    nav: [
-      { key: "nav.home", icon: "home", href: "index.html", built: true },
-      { key: "nav.requests", icon: "notes-checklist", href: "#requests" },
-      { key: "nav.assembly", icon: "wrench", href: "#assembly" },
-      { key: "nav.stock", icon: "shipment-box", href: "#stock", children: [
-        { key: "nav.stockBalance", href: "#stock-balance" },
-        { key: "nav.replenishment", href: "#replenishment" },
-        { key: "nav.movements", href: "#movements" }
-      ] },
-      { key: "nav.locations", icon: "location-pin", href: "#locations" },
-      { key: "nav.toolHolders", icon: "barcode", href: "#holders" },
-      { key: "nav.resharpening", icon: "refresh", href: "#resharpening" },
-      { key: "nav.reports", icon: "dashboard", href: "#reports" },
-      { key: "nav.users", icon: "user-neutral-group", href: "#users" }
-    ],
-    pending: [
-      { key: "home.pending.released", value: 18, tone: "info" },
-      { key: "home.pending.urgent", value: 3, tone: "alert" },
-      { key: "home.pending.toAssemble", value: 7, tone: "info" },
-      { key: "home.pending.belowMin", value: 12, tone: "warning" },
-      { key: "home.pending.resharpening", value: 5, tone: "info" }
-    ],
-    flows: []
-  },
-  {
-    id: "p2",
-    code: "P2",
-    status: "confirmed",
-    layout: "sidebar",
-    accent: "#005baf",
-    rfpProfile: "Tendista / Tool Crib Attendant (closest RFP profile)",
-    user: { name: "Rafael Oliveira", badge: "152877", tent: "F107/1", tentName: "Usinagem – Prédio F107", site: "Eugênio de Melo" },
-    nav: [
-      { key: "nav.home", icon: "home", href: "index.html", built: true },
-      { key: "nav.requests", icon: "notes-checklist", href: "#requests" },
-      { key: "nav.checkout", icon: "upload-bottom", href: "#checkout" },
-      { key: "nav.return", icon: "download-bottom", href: "#return" },
-      { key: "nav.assembly", icon: "wrench", href: "#assembly" },
-      { key: "nav.stock", icon: "shipment-box", href: "#stock" },
-      { key: "nav.labels", icon: "print", href: "#labels" }
-    ],
-    pending: [
-      { key: "home.pending.released", value: 18, tone: "info" },
-      { key: "home.pending.urgent", value: 3, tone: "alert" },
-      { key: "home.pending.toAssemble", value: 7, tone: "info" },
-      { key: "home.pending.toDeliver", value: 4, tone: "info" }
-    ],
-    flows: []
-  },
-  {
-    id: "p3",
-    code: "P3",
-    status: "placeholder",
-    layout: "sidebar",
-    accent: "#5c6c74",
-    rfpProfile: "",
-    user: { name: "Usuário P3", badge: "000003", tent: "—", tentName: "—", site: "—" },
-    nav: [ { key: "nav.home", icon: "home", href: "index.html", built: true } ],
-    pending: [],
-    flows: []
-  },
-  {
-    id: "p4",
-    code: "P4",
-    status: "confirmed",
-    layout: "topbar",                  // shop-floor terminal at the machine: topbar + touch density
-    touch: true,
-    accent: "#0a1a5c",
-    rfpProfile: "Produção – Operador da Usinagem / Production – Machining Operator (U01–U04)",
-    user: { name: "Carlos Souza", badge: "267623", tent: "F107/1", tentName: "Usinagem – Prédio F107", site: "Eugênio de Melo",
-            workCenter: "0025", machine: "CÉLULA CCT 0025" },
-    nav: [
-      { key: "nav.home", icon: "home", href: "index.html", built: true },
-      { key: "nav.newRequest", icon: "add-circle", href: "#new-request" },
-      { key: "nav.myRequests", icon: "notes-checklist", href: "#my-requests" },
-      { key: "nav.toolChange", icon: "swap", href: "#tool-change" },
-      { key: "nav.loans", icon: "user-neutral-sync", href: "#loans" }
-    ],
-    pending: [
-      { key: "home.pending.myOpen", value: 2, tone: "info" },
-      { key: "home.pending.toDeliver", value: 1, tone: "info" },
-      { key: "home.pending.myLoans", value: 3, tone: "info" },
-      { key: "home.pending.toReturn", value: 1, tone: "warning" }
-    ],
-    flows: []
-  },
-  {
-    id: "p5",
-    code: "P5",
-    status: "placeholder",
-    layout: "sidebar",
-    accent: "#5c6c74",
-    rfpProfile: "",
-    user: { name: "Usuário P5", badge: "000005", tent: "—", tentName: "—", site: "—" },
-    nav: [ { key: "nav.home", icon: "home", href: "index.html", built: true } ],
-    pending: [],
-    flows: []
-  },
-  {
-    id: "p6",
-    code: "P6",
-    status: "confirmed",
-    layout: "kiosk",                   // shared touch kiosk in the Logistics Tent: no menu, big targets, auto sign-out
-    touch: true,
-    accent: "#005baf",
-    rfpProfile: "Logística – empréstimo de ferramentas e kits / Logistics – tool & kit loans (L07, L08, L10, L13)",
-    kiosk: { tent: "L210/1", tentName: "Tenda de Logística – Hangar F55", labelKey: "kiosk.label", loginHref: "index.html", homeHref: "requests.html", idleSeconds: 90 },
-    // Default user shown when no one is signed in through the kiosk flow (store overrides it)
-    user: { name: "Juliana Pereira", badge: "149230", tent: "L210/1", tentName: "Tenda de Logística – Hangar F55", site: "Gavião Peixoto" },
-    nav: [ { key: "nav.home", icon: "home", href: "index.html", built: true } ],
-    pending: [],
-    flows: [
-      { key: "flow.p6.kiosk", href: "index.html" }
-    ]
-  }
-];
+(function () {
+  /* P2's operation, shared with P1 (deck: "Acesso P2 + administração e parametrização") */
+  var TENT_OPERATION = [
+    { key: "nav.kitsLoans", icon: "user-neutral-sync", href: "#loans", children: [
+      { key: "nav.loans", href: "#loans", cdu: "L07a, L08a" },
+      { key: "nav.kits", href: "#kits", cdu: "L04, L10" }
+    ] },
+    { key: "nav.stock", icon: "shipment-box", href: "#stock", children: [
+      { key: "nav.stockEntry", href: "#stock-entry", cdu: "D06 / L06a" },
+      { key: "nav.stockIssue", href: "#stock-issue", cdu: "D07" },
+      { key: "nav.stockBalance", href: "#stock-balance", cdu: "D15, D16" },
+      { key: "nav.movements", href: "#movements", cdu: "D18 / L09" },
+      { key: "nav.transfers", href: "#transfers", cdu: "L13" }
+    ] },
+    { key: "nav.identification", icon: "map-location-pin", href: "#identification", children: [
+      { key: "nav.toolId", href: "#tool-id", cdu: "L01" },
+      { key: "nav.toolNumbering", href: "#numbering", cdu: "L02, L08b" },
+      { key: "nav.locations", href: "#locations", cdu: "D01 / L03, D02 / L05a, D03 / L18" }
+    ] },
+    { key: "nav.masterData", icon: "list-bullets", href: "#master-data", children: [
+      { key: "nav.inventory", href: "#inventory", cdu: "L11" },
+      { key: "nav.suppliers", href: "#suppliers", cdu: "D21" },
+      { key: "nav.toolStatus", href: "#tool-status", cdu: "L20" }
+    ] },
+    { key: "nav.labels", icon: "print", href: "#labels", cdu: "L14–L17" },
+    /* Machining Tent only (deck: "Adicional na Tenda de Usinagem") */
+    { key: "nav.machiningTent", icon: "wrench", href: "#machining", children: [
+      { key: "nav.machiningRequests", href: "#requests", cdu: "U01 queue (to confirm)" },
+      { key: "nav.checkout", href: "#checkout", cdu: "D08, D10" },
+      { key: "nav.return", href: "#return", cdu: "D09, D11" },
+      { key: "nav.toolHolders", href: "#holders", cdu: "D04, D05" },
+      { key: "nav.usedTools", href: "#used-tools", cdu: "D12" },
+      { key: "nav.toolsByPn", href: "#tools-by-pn", cdu: "D14" },
+      { key: "nav.replenishment", href: "#replenishment", cdu: "D17" },
+      { key: "nav.resharpening", href: "#resharpening", cdu: "D19, D20" }
+    ] }
+  ];
+  var HOME = { key: "nav.home", icon: "home", href: "index.html", built: true };
+
+  window.GFF_PERSONAS = [
+    {
+      id: "p1",
+      code: "P1",
+      status: "confirmed",
+      layout: "sidebar",                 // Atlas_Default (sidebar + topbar)
+      accent: "#0540a1",
+      rfpProfile: "P2 + L05b, L06b, L07b, L21, L12, L19, U04",
+      user: { name: "Mariana Costa", badge: "148203", tent: "F107/1", tentName: "Usinagem – Prédio F107", site: "Eugênio de Melo" },
+      nav: [HOME].concat(TENT_OPERATION, [
+        { key: "nav.admin", icon: "settings-slider", href: "#admin", children: [
+          { key: "nav.loanGroups", href: "#loan-groups", cdu: "L05b, L06b" },
+          { key: "nav.toolAssignment", href: "#tool-assignment", cdu: "L07b" },
+          { key: "nav.loanLimits", href: "#loan-limits", cdu: "L21" },
+          { key: "nav.users", href: "#users", cdu: "L12" },
+          { key: "nav.routes", href: "#routes", cdu: "L19" },
+          { key: "nav.changeReasons", href: "#change-reasons", cdu: "U04 (Machining Tent)" }
+        ] },
+        { key: "nav.reports", icon: "dashboard", href: "#reports", cdu: "REQ_FUN_07–23 (not in the Embraer deck, to confirm)" }
+      ]),
+      pending: [
+        { key: "home.pending.released", value: 18, tone: "info" },
+        { key: "home.pending.urgent", value: 3, tone: "alert" },
+        { key: "home.pending.overdueLoans", value: 4, tone: "warning" },
+        { key: "home.pending.belowMin", value: 12, tone: "warning" },
+        { key: "home.pending.resharpening", value: 5, tone: "info" }
+      ],
+      flows: []
+    },
+    {
+      id: "p2",
+      code: "P2",
+      status: "confirmed",
+      layout: "sidebar",
+      accent: "#345cb8",
+      rfpProfile: "L01–L04, L05a–L08a/b, L09–L11, L13–L18, L20 · D01–D03, D06, D07, D15, D16, D18, D21 · Usinagem: D04, D05, D08–D12, D14, D17, D19, D20",
+      user: { name: "Rafael Oliveira", badge: "152877", tent: "F107/1", tentName: "Usinagem – Prédio F107", site: "Eugênio de Melo" },
+      nav: [HOME].concat(TENT_OPERATION),
+      pending: [
+        { key: "home.pending.released", value: 18, tone: "info" },
+        { key: "home.pending.urgent", value: 3, tone: "alert" },
+        { key: "home.pending.toDeliver", value: 4, tone: "info" },
+        { key: "home.pending.overdueLoans", value: 4, tone: "warning" }
+      ],
+      flows: []
+    },
+    {
+      id: "p3",
+      code: "P3",
+      status: "confirmed",
+      layout: "topbar",                  // presetter workstation in the Machining Tent: one job, no sidebar
+      accent: "#3c743d",
+      rfpProfile: "D13 (Preset / Balluff)",
+      user: { name: "Thiago Martins", badge: "153410", tent: "F107/1", tentName: "Usinagem – Prédio F107 · Presetter 2", site: "Eugênio de Melo" },
+      nav: [
+        HOME,
+        { key: "nav.assembly", icon: "wrench", href: "#assembly", cdu: "D13" }
+      ],
+      pending: [
+        { key: "home.pending.toAssemble", value: 7, tone: "info" },
+        { key: "home.pending.urgent", value: 2, tone: "alert" }
+      ],
+      flows: []
+    },
+    {
+      id: "p4",
+      code: "P4",
+      status: "confirmed",
+      layout: "topbar",                  // shop-floor terminal at the machine: topbar + touch density
+      touch: true,
+      accent: "#051b35",
+      rfpProfile: "U01, U02, U03",
+      user: { name: "Carlos Souza", badge: "267623", tent: "F107/1", tentName: "Usinagem – Prédio F107", site: "Eugênio de Melo",
+              workCenter: "0025", machine: "CÉLULA CCT 0025" },
+      nav: [
+        HOME,
+        { key: "nav.newRequest", icon: "add-circle", href: "#new-request", cdu: "U01" },
+        { key: "nav.myRequests", icon: "notes-checklist", href: "#my-requests", cdu: "U03" },
+        { key: "nav.toolChange", icon: "swap", href: "#tool-change", cdu: "U02" }
+      ],
+      pending: [
+        { key: "home.pending.myOpen", value: 2, tone: "info" },
+        { key: "home.pending.toDeliver", value: 1, tone: "info" },
+        { key: "home.pending.changes", value: 1, tone: "info" }
+      ],
+      flows: []
+    },
+    {
+      id: "p5",
+      code: "P5",
+      status: "confirmed",
+      layout: "sidebar",
+      accent: "#6b3fa0",
+      rfpProfile: "T01–T07",
+      user: { name: "Fernanda Alves", badge: "141987", tent: "—", tentName: "Sem tenda · Engenharia de Manufatura", site: "Eugênio de Melo" },
+      nav: [
+        HOME,
+        { key: "nav.technical", icon: "cog", href: "#technical", children: [
+          { key: "nav.workCenters", href: "#work-centers", cdu: "T01" },
+          { key: "nav.series", href: "#series", cdu: "T02" },
+          { key: "nav.machines", href: "#machines", cdu: "T03" },
+          { key: "nav.fcn", href: "#fcn", cdu: "T04" }
+        ] },
+        { key: "nav.cncGroup", icon: "cube", href: "#cnc", children: [
+          { key: "nav.cncTools", href: "#cnc-tools", cdu: "T05" },
+          { key: "nav.cncTestTools", href: "#cnc-test-tools", cdu: "T06" },
+          { key: "nav.drawings", href: "#drawings", cdu: "T07" }
+        ] }
+      ],
+      pending: [
+        { key: "home.pending.cncNoDrawing", value: 6, tone: "warning" },
+        { key: "home.pending.testTools", value: 3, tone: "info" }
+      ],
+      flows: []
+    },
+    {
+      id: "p6",
+      code: "P6",
+      status: "confirmed",
+      layout: "kiosk",                   // shared touch kiosk in the FOE Tent: no menu, big targets, auto sign-out
+      touch: true,
+      accent: "#345cb8",
+      // Embraer deck gives P6 L08a + L10 (view). The kiosk's self-service check-out / return /
+      // change owner (L07a, L13) comes from the onsite whiteboard (Batch 1) — to confirm.
+      rfpProfile: "L08a, L10 (deck) · kiosk: L07a, L13 (whiteboard, to confirm)",
+      kiosk: { tent: "L210/1", tentName: "Tenda FOE – Hangar F55", labelKey: "kiosk.label", loginHref: "index.html", homeHref: "requests.html", idleSeconds: 90 },
+      // Default user shown when no one is signed in through the kiosk flow (store overrides it)
+      user: { name: "Juliana Pereira", badge: "149230", tent: "L210/1", tentName: "Tenda FOE – Hangar F55", site: "Gavião Peixoto" },
+      nav: [ HOME ],
+      pending: [],
+      flows: [
+        { key: "flow.p6.kiosk", href: "index.html" }
+      ]
+    }
+  ];
+})();
 
 window.GFF_PERSONA = function (id) {
   return (window.GFF_PERSONAS || []).filter(function (p) { return p.id === id; })[0];

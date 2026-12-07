@@ -1,5 +1,5 @@
 /* ============================================================================
-   P6 · Logistics Tent kiosk — mock data + prototype state store
+   P6 · Produção · FOE Tent kiosk — mock data + prototype state store
    ----------------------------------------------------------------------------
    FICTIONAL data. Shapes follow the RFP:
      • Loan request  → CDU-L07 RN01 / L08 RN02 (Nº solicitação, chapa/responsável,
@@ -236,6 +236,6 @@
   // Signed-in operator drives the shell's user block
   if (state.user) {
     var u = op(state.user);
-    if (u) window.GFF_CURRENT_USER = { name: u.name, badge: u.badge, tent: "L210/1", tentName: "Tenda de Logística – Hangar F55" };
+    if (u) window.GFF_CURRENT_USER = { name: u.name, badge: u.badge, tent: "L210/1", tentName: "Tenda FOE – Hangar F55" };
   }
 })();
