@@ -19,7 +19,7 @@ GFF_I18N.extend({
     "login.step1.button": "Continuar",
     "login.step1.validating": "Verificando no Azure AD…",
     "login.step1.notFound": "Chapa não encontrada no Azure AD. Verifique o número e tente novamente.",
-    "login.step1.invalid": "Informe exatamente 6 dígitos numéricos.",
+    "login.step1.invalid": "Informe o número da sua chapa.",
     "login.step2.welcome": "Olá, {name}!",
     "login.step2.instruction": "Chapa verificada. Agora aproxime seu crachá físico do leitor RFID para concluir o acesso.",
     "login.step2.title": "Aproxime seu crachá do leitor",
@@ -213,7 +213,6 @@ GFF_I18N.extend({
     "new.lookupOkMeta": "{doc} · PN da peça {pn} · {desc} · {n} operação(ões)",
     "new.lookupInvalid": "Documento é Inválido",
     "new.lookupInvalidHint": "O SAP não encontrou este documento. Confira o tipo e o número completo.",
-    "new.lookupFormat": "A OP deve ter os 10 dígitos completos.",
     "new.lookupOffline": "SAP indisponível no momento. Tente novamente em instantes ou procure o Monitor da tenda.",
     "new.lookupRetry": "Tentar novamente",
     "new.lookupChange": "Alterar",
@@ -231,8 +230,6 @@ GFF_I18N.extend({
     "new.kitCodePh": "Ex.: 118650",
     "new.add": "Incluir",
     "new.or": "ou",
-    "new.kitNotFound": "Código {code} não encontrado nesta tenda.",
-    "new.kitBusy": "{code} já está emprestado em outra solicitação.",
     "new.kitDup": "{code} já está na lista.",
     "new.kitAdded": "{code} incluído.",
     "new.selected": "Itens da solicitação",
@@ -247,7 +244,10 @@ GFF_I18N.extend({
     "proto.p6.reset": "Reiniciar dados",
     "proto.p6.autoLogout": "Saída automática",
     "proto.p6.sampleOp": "Preencher OP válida",
-    "proto.p6.sapOffline": "SAP fora do ar"
+    "proto.p6.sapMode": "Resposta do SAP",
+    "proto.p6.sapMode.ok": "Sucesso",
+    "proto.p6.sapMode.notFound": "Documento inválido",
+    "proto.p6.sapMode.offline": "Fora do ar"
   },
 
   "en": {
@@ -266,7 +266,7 @@ GFF_I18N.extend({
     "login.step1.button": "Continue",
     "login.step1.validating": "Verifying with Azure AD…",
     "login.step1.notFound": "Badge ID not found in Azure AD. Check the number and try again.",
-    "login.step1.invalid": "Enter exactly 6 numeric digits.",
+    "login.step1.invalid": "Enter your badge number.",
     "login.step2.welcome": "Hello, {name}!",
     "login.step2.instruction": "Badge verified. Now hold your physical badge to the RFID reader to complete sign-in.",
     "login.step2.title": "Hold your badge to the reader",
@@ -450,7 +450,6 @@ GFF_I18N.extend({
     "new.lookupOkMeta": "{doc} · Part PN {pn} · {desc} · {n} operation(s)",
     "new.lookupInvalid": "Document is Invalid",
     "new.lookupInvalidHint": "SAP couldn't find this document. Check the type and the full number.",
-    "new.lookupFormat": "The OP needs all 10 digits.",
     "new.lookupOffline": "SAP is unavailable right now. Try again shortly or ask the tent Monitor.",
     "new.lookupRetry": "Try again",
     "new.lookupChange": "Change",
@@ -467,8 +466,6 @@ GFF_I18N.extend({
     "new.kitCodePh": "e.g. 118650",
     "new.add": "Add",
     "new.or": "or",
-    "new.kitNotFound": "Code {code} not found at this tent.",
-    "new.kitBusy": "{code} is already checked out on another request.",
     "new.kitDup": "{code} is already on the list.",
     "new.kitAdded": "{code} added.",
     "new.selected": "Items on this request",
@@ -482,6 +479,9 @@ GFF_I18N.extend({
     "proto.p6.reset": "Reset data",
     "proto.p6.autoLogout": "Auto sign-out",
     "proto.p6.sampleOp": "Fill a valid OP",
-    "proto.p6.sapOffline": "SAP offline"
+    "proto.p6.sapMode": "SAP response",
+    "proto.p6.sapMode.ok": "Success",
+    "proto.p6.sapMode.notFound": "Invalid document",
+    "proto.p6.sapMode.offline": "Offline"
   }
 });

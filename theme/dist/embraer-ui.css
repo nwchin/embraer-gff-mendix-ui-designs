@@ -5582,8 +5582,12 @@ h6,
   }
 }
 
+body:has(.gff-proto-bar:not(.is-hidden)) .gff-footer-bar.gff-footer-float {
+  bottom: calc(var(--spacing-xl) + 56px);
+}
+
 .gff-has-dock {
-  padding-bottom: 112px;
+  padding-bottom: 168px;
 }
 
 .gff-result {
