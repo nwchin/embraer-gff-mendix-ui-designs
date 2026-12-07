@@ -62,13 +62,13 @@ Shared touch kiosk in the FOE Tent (Logistics context) where P6 (Produção) che
 | Screen | File | What it shows |
 |---|---|---|
 | Login | `index.html` | Badge scan (primary) or Embraer account (Azure AD) |
-| Requests | `requests.html` | Open / Closed and Mine / Whole tent filters; multi-select own open requests → **Change owner** or **Return**; others' requests are visible but locked; empty state with a big **New request** |
+| Requests | `requests.html` | Open / Closed and Mine / Whole tent filters; search by OP / request no.; multi-select own open requests → **Return**, or colleagues' open requests → **Take over** (pull model: the incoming P6 claims, the outgoing P6 never pushes); empty state with a big **New request** |
 | Request detail | `request.html?no=` | Request data, kit composition item by item (Nº ferramenta, Cód. Embraer, PN, descrição, qtd, classe, status), history |
 | Return | `return.html?nos=` | RFID read or tap per item; unchecked items → confirmation → **FOE stop-work order**; ends with a prompt to sign out |
-| Change owner | `transfer.html?nos=` | New owner by badge scan or search; "me → you" confirmation with optional note |
+| Take over | `transfer.html?nos=` | Confirmation "colleague(s) → me" with optional note; no recipient picker |
 | New request | `new-request.html` | Simplified L07: type, document, activity, loan period, RFID reads |
 
-**Demo script:** open P6 → tap the badge area (signs in as Juliana) → select both requests → Return → tap the reader a few times → Finish → Log missing items (FOE). Reset data, sign in again → select one → Change owner → pick Marcos → confirm. For the empty state, pick **Patrícia Lima** in "Crachá de" on the login screen.
+**Demo script:** open P6 → tap the badge area (signs in as Juliana) → select both requests → Return → tap the reader a few times → Finish → Log missing items (FOE). Reset data, sign in again → switch to Whole tent → select Marcos's request → Take over → confirm. For the empty state, pick **Patrícia Lima** in "Crachá de" on the login screen.
 
 **Prototype controls (P6):** "Crachá de" + "Simular leitura" simulate the badge and RFID readers, "Reiniciar dados" restores the sample data, "Saída automática" turns on the 90-second idle sign-out. State is kept per browser tab (sessionStorage).
 

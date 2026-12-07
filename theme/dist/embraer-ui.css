@@ -5842,6 +5842,25 @@ body:has(.gff-proto-bar:not(.is-hidden)) .gff-footer-bar.gff-footer-float {
   margin-bottom: var(--spacing-md);
 }
 
+.gff-list-search {
+  position: relative;
+  margin: 0;
+  flex: 1 1 280px;
+  max-width: 420px;
+}
+.gff-list-search .form-control {
+  padding-left: 44px;
+}
+.gff-list-search .gff-list-search-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  color: var(--font-color-detail);
+  pointer-events: none;
+}
+
 .gff-list-select {
   display: flex;
   align-items: center;
