@@ -84,10 +84,10 @@
       columns: [
         { id: "cemb", title: t("p2.col.cemb"), width: "minmax(150px, .9fr)", custom: true, sort: function (it) { return it.cemb; },
           cell: function (it) { return '<a class="p2-link" href="tool.html?cemb=' + it.cemb + '"><b class="gff-code">' + it.cemb + '</b></a><div class="p2-sub gff-code">' + esc(it.pn) + "</div>"; } },
-        { id: "desc", title: t("p2.col.desc"), width: "minmax(120px, 1.6fr)", sort: function (it) { return it.desc; }, cell: function (it) { return esc(it.desc); } },
+        { id: "desc", title: t("p2.col.desc"), width: "minmax(110px, 1.6fr)", wrap: true, sort: function (it) { return it.desc; }, cell: function (it) { return esc(it.desc); } },
         { id: "bal", title: t("p2.col.balance"), align: "right", width: "minmax(100px, .8fr)", custom: true, sort: function (it) { return it.ok; },
-          cell: function (it) { return "<b>" + it.ok + '</b><span class="p2-sub"> / ' + it.min + "–" + it.max + "</span>"; } },
-        { id: "st", title: t("p2.col.status"), width: "minmax(130px, .7fr)", custom: true, cell: function (it) { return U.flag(it.flag); } },
+          cell: function (it) { return '<span class="p2-nowrap"><b>' + it.ok + '</b> <span class="text-muted">/ ' + it.min + "–" + it.max + "</span></span>"; } },
+        { id: "st", title: t("p2.col.status"), width: "minmax(150px, .8fr)", custom: true, cell: function (it) { return U.flag(it.flag); } },
         { id: "act", title: "", width: "minmax(120px, .9fr)", custom: true, resizable: false, cell: function (it) {
           return it.flag === "low"
             ? (it.requested ? '<span class="gff-status gff-status-info">' + t("p2.requested") + "</span>" : U.btn(t("p2.act.request"), "btn-default p2-sm", "shipment-box", 'data-act="req" data-k="' + it.cemb + '"'))
@@ -136,19 +136,19 @@
         { type: "dropdown", label: t("p2.kind.all"), options: [{ value: "tool", label: t("p2.kind.tool") }, { value: "kit", label: t("p2.kind.kit") }], match: function (it, v) { return it.kind === v; } }
       ],
       columns: [
-        { id: "cemb", title: t("p2.col.cembPn"), width: "minmax(112px, .9fr)", custom: true, sort: function (it) { return it.cemb; },
+        { id: "cemb", title: t("p2.col.cembPn"), width: "120px", custom: true, sort: function (it) { return it.cemb; },
           cell: function (it) { return '<span class="p2-cemb gff-code">' + esc(it.cemb) + '</span><span class="p2-sub gff-code">' + esc(it.pn || "") + (it.under ? " · " + esc(it.under) : "") + "</span>"; } },
-        { id: "desc", title: t("p2.col.desc"), width: "minmax(100px, 1.4fr)", sort: function (it) { return it.desc; },
+        { id: "desc", title: t("p2.col.desc"), width: "minmax(140px, 1fr)", sort: function (it) { return it.desc; },
           cell: function (it) { return (it.kind === "kit" ? '<span class="p2-tag">' + t("p2.kind.kitTag") + "</span> " : "") + esc(it.desc); } },
-        { id: "locs", title: t("p2.col.locs"), width: "minmax(90px, 1fr)", custom: true, cell: function (it) { return '<span class="p2-addrs">' + U.locs(it, 2) + "</span>"; } },
-        { id: "bal", title: t("p2.col.balance"), width: "minmax(120px, 1.1fr)", custom: true, sort: function (it) { return it.ok; },
+        { id: "locs", title: t("p2.col.locs"), width: "96px", custom: true, cell: function (it) { return '<span class="p2-addrs">' + U.locs(it, 2) + "</span>"; } },
+        { id: "bal", title: t("p2.col.balance"), width: "130px", custom: true, sort: function (it) { return it.ok; },
           cell: function (it) { return '<span class="p2-bal"><b class="p2-bal-n">' + it.ok + "</b>" + U.meter(it) + "</span>"; } },
-        { id: "min", title: t("p2.col.min"), align: "right", width: "minmax(80px, .4fr)", sort: function (it) { return it.min; }, cell: function (it) { return it.min; } },
-        { id: "max", title: t("p2.col.max"), align: "right", width: "minmax(80px, .4fr)", sort: function (it) { return it.max; }, cell: function (it) { return it.max; } },
-        { id: "loan", title: t("p2.col.loaned"), align: "right", width: "minmax(84px, .5fr)", sort: function (it) { return it.loaned; }, cell: function (it) { return zero(it.loaned); } },
-        { id: "maint", title: t("p2.col.maint"), align: "right", width: "minmax(84px, .5fr)", sort: function (it) { return it.maint; }, cell: function (it) { return zero(it.maint); } },
-        { id: "last", title: t("p2.col.lastLoan"), width: "minmax(136px, .7fr)", sort: function (it) { return it.last || ""; }, cell: function (it) { return U.d(it.last); } },
-        { id: "st", title: t("p2.col.status"), width: "minmax(150px, .8fr)", custom: true, sort: function (it) { return it.flag; }, cell: function (it) { return U.flag(it.flag); } }
+        { id: "min", title: t("p2.col.min"), align: "right", width: "68px", sort: function (it) { return it.min; }, cell: function (it) { return it.min; } },
+        { id: "max", title: t("p2.col.max"), align: "right", width: "72px", sort: function (it) { return it.max; }, cell: function (it) { return it.max; } },
+        { id: "loan", title: t("p2.col.loaned"), align: "right", width: "76px", sort: function (it) { return it.loaned; }, cell: function (it) { return zero(it.loaned); } },
+        { id: "maint", title: t("p2.col.maint"), align: "right", width: "88px", sort: function (it) { return it.maint; }, cell: function (it) { return zero(it.maint); } },
+        { id: "last", title: t("p2.col.lastLoan"), width: "132px", sort: function (it) { return it.last || ""; }, cell: function (it) { return U.d(it.last); } },
+        { id: "st", title: t("p2.col.status"), width: "150px", custom: true, sort: function (it) { return it.flag; }, cell: function (it) { return U.flag(it.flag); } }
       ] });
     U.bindTent(function () { tent = U.tent(); pages.stock(page); I.apply(page); });
     $("#st-exp", page).addEventListener("click", function () { SH.toast("p2.toast.exported", null, "success"); });
@@ -525,7 +525,7 @@
           { id: "cemb", title: t("p2.col.cemb"), width: "minmax(140px, .8fr)", custom: true, sort: function (p) { return p.item.cemb; },
             cell: function (p) { return '<a class="p2-link gff-code" href="tool.html?cemb=' + p.item.cemb + "&tent=" + tent + '">' + p.item.cemb + "</a>"; } },
           { id: "desc", title: t("p2.col.desc"), width: "minmax(160px, 1.6fr)", sort: function (p) { return p.item.desc; }, cell: function (p) { return esc(p.item.desc); } },
-          { id: "slot", title: t("p2.slot"), width: "minmax(70px, .5fr)", sort: function (p) { return p.slot; }, cell: function (p) { return p.slot; } },
+          { id: "slot", title: t("p2.slot"), width: "minmax(90px, .5fr)", sort: function (p) { return p.slot; }, cell: function (p) { return p.slot; } },
           { id: "qty", title: t("p2.qty"), align: "right", width: "minmax(100px, .5fr)", sort: function (p) { return p.qty; }, cell: function (p) { return "<b>" + p.qty + "</b>"; } },
           { id: "st", title: t("p2.col.status"), width: "minmax(150px, .8fr)", custom: true, cell: function (p) { return U.flag(p.item.flag); } }
         ] });

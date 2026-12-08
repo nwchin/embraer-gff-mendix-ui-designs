@@ -85,7 +85,6 @@ span.p2-sub { display: inline; }
 .widget-datagrid {
     .td .p2-sub { display: block; }
     .td .p2-cemb { display: block; }
-    .th, .td { padding-left: var(--spacing-sm); padding-right: var(--spacing-sm); }
     .th .column-header span { white-space: nowrap; }
     .td .p2-sub, .td .p2-cemb { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .widget-datagrid-top-bar:empty, .widget-datagrid-tb-start:empty + .widget-datagrid-tb-end:empty { display: none; }
@@ -258,3 +257,4 @@ body > .modal-dialog.mx-dialog.p2-modal { width: min(520px, 92vw);
     .p2-modal-lead { margin: 0 0 var(--spacing-md); }
     .p2-seg { margin-bottom: var(--spacing-md); }
     .p2-row2 { margin-bottom: 0; } }
+.p2-nowrap { white-space: nowrap; }
