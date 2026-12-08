@@ -52,7 +52,7 @@
         t("p2.tent") + ' <b class="gff-code">' + tent + "</b> · " + t("p2.asOf", { d: U.d(P2.today, true) })) +
       '<div class="p2-toolbar-top">' + U.tentSelect() + "</div>" +
       '<section class="p2-kpis" aria-label="KPI">' +
-        '<a class="p2-stat p2-stat-primary" href="#" data-nb><div class="p2-stat-head"><span>' + t("p2.kpi.month") + "</span>" + ic("analytics-bars") + '</div><div class="p2-stat-value">' + N(month) +
+        '<a class="p2-stat p2-stat-primary" href="movements.html"><div class="p2-stat-head"><span>' + t("p2.kpi.month") + "</span>" + ic("analytics-bars") + '</div><div class="p2-stat-value">' + N(month) +
         '</div><div class="p2-stat-sub"><span class="p2-trend-up">▲ 12%</span> ' + t("p2.kpi.vsLast") + '</div><div class="p2-spark" aria-hidden="true">' + spark + "</div></a>" +
         '<div class="p2-stat"><div class="p2-stat-head"><span>' + t("p2.kpi.floor") + "</span>" + ic("user-neutral-sync") + '</div><div class="p2-stat-split">' +
         '<div><div class="p2-stat-value">' + shop + '</div><div class="p2-stat-sub"><span class="p2-trend-up">▲ 8</span> ' + t("p2.kpi.shopfloor") + '</div></div>' +
@@ -68,7 +68,7 @@
       "</section>" +
       '<section class="p2-cols p2-cols-1-1">' +
         '<div class="gff-card p2-card"><div class="p2-card-head"><h2 class="p2-h2">' + t("p2.daily.title") + '</h2><span class="p2-sub">' + t("p2.daily.sub") + '</span></div><div class="p2-bars" role="img" aria-label="' + t("p2.daily.title") + '">' + bars + "</div></div>" +
-        '<div class="gff-card p2-card"><div class="p2-card-head"><h2 class="p2-h2">' + t("p2.recent.title") + '</h2><span class="p2-sub gff-code">CDU-D18 / L09</span></div><ul class="p2-mv">' + mv + "</ul></div>" +
+        '<div class="gff-card p2-card"><div class="p2-card-head"><h2 class="p2-h2">' + t("p2.recent.title") + '</h2><a class="p2-link" href="movements.html">' + t("p2.smv.seeAll") + '</a></div><ul class="p2-mv">' + mv + "</ul></div>" +
       "</section>";
 
     var rebindAlerts = function (root) {
@@ -175,7 +175,7 @@
       '<div class="gff-page-header"><div><span class="text-eyebrow">' + (it.kind === "kit" ? t("p2.kind.kitTag") : t("p2.tool")) + " · " + it.tent + '</span><h1 class="mx-title"><span class="gff-code">' + esc(it.cemb) + "</span> · " + esc(it.desc) + "</h1>" +
         '<div class="gff-page-header-context">PN <span class="gff-code">' + esc(it.pn) + "</span>" + (it.under ? " · UnderSize <b>" + esc(it.under) + "</b>" : "") + (it.sap ? " · SAP <span class=\"gff-code\">" + it.sap + "</span>" : "") + " &nbsp;" + U.flag(it.flag) + "</div></div>" +
         '<div class="gff-page-header-actions">' + U.btn(t("p2.act.printLabel"), "btn-default", "print", 'id="tl-label"') +
-        U.btn(t("p2.act.transfer"), "btn-default", "arrows-retweet", 'id="tl-tr"') +
+        U.btn(t("p2.act.transfer"), "btn-default", "arrows-retweet", 'id="tl-tr"') + U.btn(t("p2.smv.toolLink"), "btn-default", "analytics-bars", 'data-go="movements.html?cemb=' + encodeURIComponent(it.cemb) + '"') +
         (shortage ? (it.requested ? '<span class="gff-status gff-status-info">' + t("p2.requested") + "</span>" : U.btn(t("p2.act.request"), "btn-primary", "shipment-box", 'id="tl-rq"')) : "") + "</div></div>" +
       (shortage ? '<div class="p2-banner p2-banner-low">' + ic("alert-triangle", true) + "<span>" + t("p2.banner.low", { ok: it.ok, min: it.min }) + "</span></div>" : "") +
       '<section class="p2-sumstrip">' +
@@ -204,6 +204,7 @@
           "</div></div></section>";
 
     $("#tl-label", page).addEventListener("click", function () { U.printModal(U.toolLabel(it, null, null) + (it.places[0] ? U.locLabel(it.tent, it.places[0].loc) : ""), it.numbered ? 1 : Math.max(1, it.ok)); });
+    $$("[data-go]", page).forEach(function (b) { b.addEventListener("click", function () { location.href = b.dataset.go; }); });
     $("#tl-tr", page).addEventListener("click", function () { location.href = "transfers.html?cemb=" + encodeURIComponent(it.cemb) + "&tent=" + encodeURIComponent(it.tent); });
     if ($("#tl-rq", page)) $("#tl-rq", page).addEventListener("click", function () { U.requestModal(it, again); });
     $$("[data-st]", page).forEach(function (b) {
@@ -298,6 +299,46 @@
     if (qs.get("req") && toolTab === "history") hgrid.setText(0, qs.get("req"));
     $$("[data-mvloc]", page).forEach(function (b) { b.addEventListener("click", function () { U.moveModal(it, b.dataset.mvloc, again); }); });
     $$("[data-nb]:not(#dg-assets *)", page).forEach(function (a) { a.addEventListener("click", function (e) { e.preventDefault(); SH.toast("home.placeholder.title"); }); });
+  };
+
+  /* ------------------------------------------------------------------ Stock movements (CDU-D18 / L09): one Data Grid 2 page */
+  pages.movements = function (page) {
+    var tent = U.tent(), z = function (n) { return (n < 10 ? "0" : "") + n; };
+    var since = new Date(P2.today.getTime() - 30 * 86400000);
+    page.innerHTML = U.header(t("nav.stock") + " · CDU-D18 / L09", t("nav.movements"),
+        U.btn(t("action.export"), "btn-default", "download-bottom", 'id="mv-exp"') + U.btn(t("p2.act.print"), "btn-default", "print", 'id="mv-print"'), t("p2.smv.sub")) +
+      '<div class="p2-toolbar-top">' + U.tentSelect() + "</div>" +
+      '<div class="gff-card p2-card p2-card-flush"><div id="dg-movements"></div></div>';
+    var locCell = function (l) {
+      if (!l) return "—";
+      if (l === P2.NO_LOC) return '<span class="p2-addr is-none">' + t("p2.noLoc") + "</span>";
+      if (/^[A-Z]\d+-P\d+$/.test(l)) { var c = P2.cabinet(l.split("-")[0], tent); return '<span class="p2-addr">' + l + "</span>" + (c ? '<span class="p2-sub">' + P2.locTypes[c.type] + "</span>" : ""); }
+      return '<span class="gff-code">' + esc(l) + "</span>";
+    };
+    var dirPill = function (d) { return '<span class="gff-status gff-status-' + { in: "success", out: "info", move: "neutral" }[d] + '">' + t("p2.smv." + d) + "</span>"; };
+    GFF_GRID.mount($("#dg-movements", page), { id: "movements", rows: P2.stockMovements(tent).sort(function (a, b) { return a.at < b.at ? 1 : a.at > b.at ? -1 : 0; }), rowKey: function (r, i) { return r.at + r.cemb + r.type + r.loc; }, emptyKey: "p2.smv.empty",
+      filters: [
+        { type: "text", placeholder: t("p2.smv.search"), value: qs.get("cemb") || "", text: function (r) { return [r.cemb, r.item.pn, r.item.desc].join(" "); } },
+        { type: "dropdown", label: t("p2.smv.trans"), options: ["in", "out", "move"].map(function (k) { return { value: k, label: t("p2.smv." + k) }; }), match: function (r, v) { return P2.MV_DIR[r.type] === v; } },
+        { type: "dropdown", label: t("p2.smv.origin"), options: ["entry", "issue", "loan", "return", "transfer", "move"].map(function (k) { return { value: k, label: t("p2.mv." + k) }; }), match: function (r, v) { return r.type === v; } },
+        { type: "date", label: t("p2.smv.period"), from: since.getFullYear() + "-" + z(since.getMonth() + 1) + "-" + z(since.getDate()), date: function (r) { return r.at; } }
+      ],
+      columns: [
+        { id: "at", title: t("p2.smv.at"), width: "minmax(116px, .7fr)", sort: function (r) { return r.at; }, cell: function (r) { return U.d(r.at) + '<span class="p2-sub">' + r.at.slice(11, 16) + "</span>"; } },
+        { id: "dir", title: t("p2.smv.trans"), width: "minmax(112px, .6fr)", custom: true, sort: function (r) { return P2.MV_DIR[r.type]; }, cell: function (r) { return dirPill(P2.MV_DIR[r.type]); } },
+        { id: "type", title: t("p2.smv.origin"), width: "minmax(118px, .6fr)", sort: function (r) { return r.type; }, cell: function (r) { return t("p2.mv." + r.type); } },
+        { id: "cemb", title: t("p2.col.cemb"), width: "minmax(160px, 1.6fr)", sort: function (r) { return r.cemb; },
+          cell: function (r) { return '<a class="p2-cemb gff-code p2-link" href="tool.html?cemb=' + encodeURIComponent(r.cemb) + '">' + r.cemb + '</a><span class="p2-sub">' + esc(r.item.desc) + "</span>"; } },
+        { id: "pn", title: "PN", width: "minmax(136px, .8fr)", sort: function (r) { return r.item.pn; }, cell: function (r) { return '<span class="gff-code">' + esc(r.item.pn) + "</span>"; } },
+        { id: "under", title: t("p2.col.under"), width: "minmax(96px, .4fr)", hidden: true, sort: function (r) { return r.item.under; }, cell: function (r) { return esc(r.item.under || "—"); } },
+        { id: "loc", title: t("p2.smv.loc"), width: "minmax(100px, .6fr)", custom: true, sort: function (r) { return r.loc; }, cell: function (r) { return locCell(r.loc); } },
+        { id: "dest", title: t("p2.smv.dest"), width: "minmax(104px, .6fr)", custom: true, sort: function (r) { return r.dest; }, cell: function (r) { return locCell(r.dest); } },
+        { id: "qty", title: t("p2.col.qty"), align: "right", width: "minmax(62px, .3fr)", sort: function (r) { return r.qty; }, cell: function (r) { return r.qty; } },
+        { id: "user", title: t("p2.smv.user"), width: "minmax(134px, .9fr)", sort: function (r) { return r.user; }, cell: function (r) { return '<span class="gff-code">' + r.user + "</span> · " + esc(P2.userName(r.user)); } }
+      ] });
+    U.bindTent(function () { pages.movements(page); I.apply(page); });
+    $("#mv-exp", page).addEventListener("click", function () { SH.toast("p2.toast.exported", null, "success"); });
+    $("#mv-print", page).addEventListener("click", function () { SH.toast("p2.toast.printed", { n: 1 }, "success"); });
   };
 
   /* ------------------------------------------------------------------ Location map: Tent → Cabinet → Shelf */

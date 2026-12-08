@@ -294,6 +294,40 @@
     ].map(function (r) { return { at: r[0], type: r[1], cemb: r[2], qty: r[3], loc: r[4], user: r[5] }; });
     return state.log.concat(base);
   };
+  /* D18 Consultar Movimentação de Estoque: full log for one tent (~75 days, deterministic) + this session's actions.
+     Transação per D18 RN03 is ENTRADA / SAIDA; "move" (reorganização between locations) is shown as its own value. */
+  P2.MV_DIR = { entry: "in", return: "in", loan: "out", issue: "out", transfer: "out", move: "move" };
+  P2.stockMovements = function (tent) {
+    var items = P2.items(tent), cabs = P2.cabinets(tent), seed = tent === "F107/1" ? 11 : 29, rows = [];
+    var rnd = function () { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+    var users = ["152877"].concat((P2.operators || []).map(function (o) { return o[0]; }));
+    var pickLoc = function () { var c = cabs[Math.floor(rnd() * cabs.length)]; return c ? c.id + "-P0" + (1 + Math.floor(rnd() * c.shelves)) : P2.NO_LOC; };
+    var z = function (n) { return (n < 10 ? "0" : "") + n; };
+    var types = ["loan", "loan", "loan", "return", "return", "return", "entry", "entry", "move", "move", "issue", "transfer"];
+    for (var day = 1; day <= 75; day++) {
+      var d = new Date(P2.today.getTime() - day * 86400000), wk = d.getDay();
+      var n = wk === 0 || wk === 6 ? 1 : 3 + Math.floor(rnd() * 3);
+      for (var k = 0; k < n; k++) {
+        var it = items[Math.floor(rnd() * items.length)], ty = types[Math.floor(rnd() * types.length)];
+        if (!it) continue;
+        var loc = it.places[0] ? it.places[0].loc : pickLoc(), h = 6 + Math.floor(rnd() * 11), m = Math.floor(rnd() * 60);
+        rows.push({ at: d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()) + "T" + z(h) + ":" + z(m), type: ty, cemb: it.cemb, item: it,
+          qty: it.numbered || it.kind === "kit" ? 1 : 1 + Math.floor(rnd() * (ty === "entry" ? 8 : 3)), loc: loc,
+          dest: ty === "move" ? pickLoc() : ty === "transfer" ? P2.otherTents[Math.floor(rnd() * P2.otherTents.length)].code : "",
+          user: ty === "loan" || ty === "return" ? users[Math.floor(rnd() * users.length)] : "152877" });
+      }
+    }
+    var recent = P2.movements().filter(function () { return tent === P2.tents[0].code; }).map(function (r) {
+      var it = P2.item(r.cemb, tent) || P2.item(r.cemb);
+      return { at: String(r.at).slice(0, 16), type: r.type, cemb: r.cemb, item: it, qty: r.qty, loc: r.loc, dest: r.dest || (r.type === "transfer" ? P2.otherTents[0].code : ""), user: r.user };
+    });
+    return recent.concat(rows).filter(function (r) { return r.item; });
+  };
+  P2.userName = function (chapa) {
+    if (chapa === "152877") return "Rafael Oliveira";
+    var o = (P2.operators || []).filter(function (x) { return x[0] === chapa; })[0];
+    return o ? o[1] : "";
+  };
   P2.log = function (type, cemb, qty, loc) {
     state.log.unshift({ at: new Date().toISOString().slice(0, 19), type: type, cemb: cemb, qty: qty, loc: loc, user: "152877" }); save();
   };
