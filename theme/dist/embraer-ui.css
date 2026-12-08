@@ -7028,6 +7028,15 @@ span.p2-sub {
   font-size: var(--font-size-small);
 }
 
+.p2-grid .td.p2-bal {
+  flex-wrap: nowrap;
+}
+
+.p2-grid.widget-datagrid .th {
+  font-size: 11px;
+  letter-spacing: 0.02em;
+}
+
 .p2-bal {
   display: flex;
   align-items: center;

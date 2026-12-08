@@ -106,6 +106,8 @@ span.p2-sub { display: inline; }
     &.is-none { background: var(--interactive-yellow); color: var(--brand-warning); font-family: var(--font-family-base); }
     &:hover { text-decoration: none; background: var(--deep-blue-200); } }
 .p2-addr-more { color: var(--font-color-detail); font-size: var(--font-size-small); }
+.p2-grid .td.p2-bal { flex-wrap: nowrap; }
+.p2-grid.widget-datagrid .th { font-size: 11px; letter-spacing: .02em; }
 .p2-bal { display: flex; align-items: center; gap: var(--spacing-sm); .p2-bal-n { min-width: 28px; text-align: right; font-size: var(--font-size-large); font-variant-numeric: tabular-nums; } }
 .p2-grid-foot { display: flex; align-items: center; justify-content: space-between; padding: var(--spacing-sm) var(--spacing-lg); color: var(--font-color-detail); font-size: var(--font-size-small); border-top: 1px solid var(--border-color-default); background: var(--bg-card); }
 
