@@ -8042,6 +8042,38 @@ body > .modal-dialog.mx-dialog.p2-modal .p2-row2 {
   white-space: nowrap;
 }
 
+.p2-tr-form {
+  margin-bottom: var(--spacing-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.p2-tr-row {
+  display: flex;
+  gap: var(--spacing-lg);
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+.p2-tr-row .form-group {
+  margin-bottom: 0;
+}
+.p2-tr-row .p2-tent-select {
+  display: block;
+}
+.p2-tr-row .p2-grow {
+  flex: 1 1 360px;
+}
+
+.p2-tr-foot {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--spacing-md);
+  padding-top: var(--spacing-md);
+  border-top: 1px solid var(--grey-1);
+}
+
 /* Screen Reader */
 .sr-only,
 .label-sr-only label {

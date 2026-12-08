@@ -77,7 +77,7 @@
   }
   var P2_LIVE = {
     "nav.stock": "stock.html", "nav.stockBalance": "stock.html", "nav.locationMap": "map.html", "nav.stockEntry": "stock-entry.html",
-    "nav.identification": "locations.html", "nav.locations": "locations.html", "nav.labels": "labels.html"
+    "nav.identification": "locations.html", "nav.locations": "locations.html", "nav.labels": "labels.html", "nav.transfers": "transfers.html"
   };
 
   window.GFF_PERSONAS = [

@@ -29,8 +29,8 @@
        id: "stock", selectable: "click"|"multi"|false, clickable: bool,
        columns: [{ id, title, align:"left|right|center", width:"minmax(120px, 1fr)",
                    sort: function (row) {…}, cell: function (row) → html, custom: bool, wrap: bool }],
-       rows: [...], rowKey: function (row), onRowClick: function (row, ev),
-       filters: [{ type:"text", placeholder, text: function (row) → string },
+       rows: [...], rowKey: function (row), selectedKeys: [key…], onRowClick: function (row, ev),
+       filters: [{ type:"text", placeholder, value, text: function (row) → string },
                  { type:"dropdown", label, options:[{value,label}], match: function (row, value) }],
        topStart: html, topEnd: html, emptyKey: "app.empty"
      });
@@ -54,6 +54,8 @@
     var uid = "gffdg" + (++seq);
     var st = { rows: cfg.rows || [], sort: null, text: {}, op: {}, drop: {}, hidden: {}, widths: {}, selected: {} };
     (cfg.columns || []).forEach(function (c) { if (c.hidden) st.hidden[c.id] = true; });
+    (cfg.filters || []).forEach(function (f, i) { if (f.value) st.text[i] = f.value; });
+    st.rows.forEach(function (r, ri) { var k = String(cfg.rowKey ? cfg.rowKey(r) : ri); if ((cfg.selectedKeys || []).indexOf(k) >= 0) st.selected[k] = r; });
     var cls = "widget-datagrid table-hover table-striped" + (cfg.selectable ? " widget-datagrid-selectable-rows widget-datagrid-selection-method-click" : "") + (cfg.clickable ? " gff-dg-clickable" : "");
 
     function visCols() { return cfg.columns.filter(function (c) { return !st.hidden[c.id]; }); }
