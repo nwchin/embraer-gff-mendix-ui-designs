@@ -23,7 +23,7 @@
 
     "p2.col.cemb": ["Código Embraer", "Embraer code"], "p2.col.cembPn": ["CEMB / PN", "CEMB / PN"], "p2.col.desc": ["Descrição", "Description"],
     "p2.col.locs": ["Local(is)", "Location(s)"], "p2.col.balance": ["Saldo", "Balance"], "p2.col.min": ["Mín.", "Min."], "p2.col.max": ["Máx.", "Max."],
-    "p2.col.loaned": ["Empr.", "Loaned"], "p2.col.maint": ["Manut.", "Maint."], "p2.col.lastLoan": ["Último empréstimo", "Last loan"], "p2.col.status": ["Situação", "Status"],
+    "p2.label.min": ["Mín.", "Min."], "p2.label.max": ["Máx.", "Max."], "p2.col.loaned": ["Empr.", "Loaned"], "p2.col.maint": ["Manut.", "Maint."], "p2.col.lastLoan": ["Último empréstimo", "Last loan"], "p2.col.status": ["Situação", "Status"],
     "p2.col.qty": ["Qtd", "Qty"], "p2.col.request": ["Solicitação", "Request"], "p2.col.lastMove": ["Últ. mov.", "Last mov."], "p2.col.loc": ["Local", "Location"],
 
     "p2.act.entry": ["Entrada no estoque", "Stock entry"], "p2.act.print": ["Imprimir", "Print"], "p2.act.printLabel": ["Imprimir etiqueta", "Print label"],
