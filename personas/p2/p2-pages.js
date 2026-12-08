@@ -93,7 +93,7 @@
   /* ------------------------------------------------------------------ Stock (D15 / D16) */
   pages.stock = function (page) {
     var filter = qs.get("flag") || "all", q = "", kind = "all";
-    var cols = "minmax(120px,.8fr) minmax(150px,1.5fr) minmax(90px,.7fr) minmax(150px,1.1fr) 60px 60px 74px 78px 120px 165px";
+    var cols = "minmax(104px,.8fr) minmax(120px,1.2fr) minmax(100px,.8fr) minmax(130px,1fr) 62px 62px 72px 76px 108px 150px";
     var tent = U.tent();
     page.innerHTML = U.header(t("nav.stock") + " · CDU-D15 / D16", t("nav.stockBalance"),
         U.btn(t("action.export"), "btn-default", "download-bottom", 'id="st-exp"') + U.btn(t("p2.act.print"), "btn-default", "print", 'id="st-print"') + U.btn(t("p2.act.entry"), "btn-primary", "add-circle", 'data-go="stock-entry.html"'),
