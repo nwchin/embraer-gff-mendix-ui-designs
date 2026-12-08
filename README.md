@@ -102,11 +102,15 @@ Shared touch kiosk in the FOE Tent (Logistics context) where P6 (Produção) che
 
 The language toggle is designed as a real feature, since GFF must run in Brazil and in Melbourne (REQ_FUN_91). In Mendix: app languages **Portuguese (Brazil)** (default) and **English (United States)**, with the user's `System.Language` switched from the top-bar selector. The string keys in `strings.js` are meant to become the app's translatable texts.
 
+### Standing rule: every data table is a Mendix Data Grid 2
+
+Any tabular list (stock, assets, alerts, shelf contents...) is built with `GFF_GRID.mount(host, cfg)` from `shared/js/gff-datagrid.js`, which renders the Data Grid 2 DOM exactly as in the Atlas page https://atlasdesignsystem.mendixcloud.com/p/datagrid-2 (`.widget-datagrid` > top bar, `header-filters`, `.widget-datagrid-grid` with head/body, footer with the "n of total" status). Do not hand-build `<table>` or custom grids. Columns map to Data Grid 2 columns (sortable, resizable, hideable via the column selector), search and drop-down filters map to Text/Drop-down filter widgets, `selectable: "multi"` stands in for row selection and `clickable` for the on-click action. Style tweaks go in `_gff-p2.scss` / `_data-grid-2.scss` using tokens. Not in the pasted reference HTML, so approximated: sort-direction icons, filter-type menu, column-selector menu.
+
 ## Building a new screen
 
 1. Copy `personas/_template/screen.html` to `personas/pX/<flow>-<step>.html`.
 2. Set `data-persona`, and `data-nav` to the menu item to highlight.
-3. Build the content with Atlas widget markup from `reference/component-gallery.html` / `atlas-widgets.md`, so each element maps to a Studio Pro widget.
+3. Build the content with Atlas widget markup (tables must be Data Grid 2, see the standing rule above) from `reference/component-gallery.html` / `atlas-widgets.md`, so each element maps to a Studio Pro widget.
 4. Put every visible string in `strings.js` (or a flow file using `GFF_I18N.extend`) and reference it with `data-i18n="key"`.
 5. Take field names, list columns, statuses and messages from the matching page in `reference/rfp-use-cases/` (e.g. U01 for the P4 request flow).
 6. In `personas.js`, set `built: true` and the real `href` on the menu item, and add the flow to `flows` so it appears on the hub.
