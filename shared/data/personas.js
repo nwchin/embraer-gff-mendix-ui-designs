@@ -37,6 +37,7 @@
       { key: "nav.stockEntry", href: "#stock-entry", cdu: "D06 / L06a" },
       { key: "nav.stockIssue", href: "#stock-issue", cdu: "D07" },
       { key: "nav.stockBalance", href: "#stock-balance", cdu: "D15, D16" },
+      { key: "nav.locationMap", href: "#location-map", cdu: "D15 by location (inferred, not in the deck)" },
       { key: "nav.movements", href: "#movements", cdu: "D18 / L09" },
       { key: "nav.transfers", href: "#transfers", cdu: "L13" }
     ] },
@@ -64,6 +65,20 @@
     ] }
   ];
   var HOME = { key: "nav.home", icon: "home", href: "index.html", built: true };
+
+  /* Mark the menu items a persona already has screens for. map: nav key → href (relative to personas/pX/). */
+  function live(nav, map) {
+    return nav.map(function (i) {
+      var c = {}; Object.keys(i).forEach(function (k) { c[k] = i[k]; });
+      if (map[c.key]) { c.href = map[c.key]; c.built = true; }
+      if (c.children) c.children = live(c.children, map);
+      return c;
+    });
+  }
+  var P2_LIVE = {
+    "nav.stock": "stock.html", "nav.stockBalance": "stock.html", "nav.locationMap": "map.html", "nav.stockEntry": "stock-entry.html",
+    "nav.identification": "locations.html", "nav.locations": "locations.html", "nav.labels": "labels.html"
+  };
 
   window.GFF_PERSONAS = [
     {
@@ -102,7 +117,7 @@
       accent: "#345cb8",
       rfpProfile: "L01–L04, L05a–L08a/b, L09–L11, L13–L18, L20 · D01–D03, D06, D07, D15, D16, D18, D21 · Usinagem: D04, D05, D08–D12, D14, D17, D19, D20",
       user: { name: "Rafael Oliveira", badge: "152877", tent: "F107/1", tentName: "Usinagem – Prédio F107", site: "Eugênio de Melo" },
-      nav: [HOME].concat(TENT_OPERATION),
+      nav: live([HOME].concat(TENT_OPERATION), P2_LIVE),
       pending: [
         { key: "home.pending.released", value: 18, tone: "info" },
         { key: "home.pending.urgent", value: 3, tone: "alert" },

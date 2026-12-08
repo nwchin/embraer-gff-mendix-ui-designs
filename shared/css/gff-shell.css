@@ -108,6 +108,34 @@ body:not(.gff-ready) #gff-page { visibility: hidden; }
 .gff-shell .region-sidebar .mx-navigationtree ul.gff-subnav li a:hover { color: #fff; }
 .gff-not-built { }
 
+/* Dark-blue rail + collapsible sidebar (desktop) */
+.gff-shell .region-sidebar {
+  background: linear-gradient(180deg, var(--air-colors-surface-primary-darker) 0%, var(--deep-blue-850) 100%);
+  transition: flex-basis .18s ease, width .18s ease;
+}
+.gff-sidebar-collapse {
+  margin-left: auto; flex: 0 0 auto;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px; padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.18); border-radius: var(--border-radius-default);
+  background: transparent; color: #fff; cursor: pointer;
+}
+.gff-sidebar-collapse:hover { background: var(--navigation-sidebar-bg-hover); }
+.gff-sidebar-collapse:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.gff-sidebar-collapse [class*="mx-icon-"] { font-size: 18px; transition: transform .18s; }
+@media (min-width: 992px) {
+  .gff-shell.gff-sidebar-collapsed .region-sidebar { flex-basis: var(--navsidebar-width-closed, 56px); width: var(--navsidebar-width-closed, 56px); overflow-x: hidden; }
+  .gff-shell.gff-sidebar-collapsed .gff-sidebar-brand { padding: 0; justify-content: center; }
+  .gff-shell.gff-sidebar-collapsed .gff-sidebar-brand .gff-logo,
+  .gff-shell.gff-sidebar-collapsed .gff-sidebar-brand .gff-appname { display: none; }
+  .gff-shell.gff-sidebar-collapsed .gff-sidebar-collapse { margin: 0; }
+  .gff-shell.gff-sidebar-collapsed .gff-sidebar-collapse [class*="mx-icon-"] { transform: rotate(180deg); }
+  .gff-shell.gff-sidebar-collapsed .region-sidebar .mx-navigationtree li a { justify-content: center; padding: 10px 0; gap: 0; }
+  .gff-shell.gff-sidebar-collapsed .region-sidebar .mx-navigationtree li a > span[data-i18n] { display: none; }
+  .gff-shell.gff-sidebar-collapsed .region-sidebar .mx-navigationtree ul.gff-subnav { display: none; }
+}
+@media (max-width: 991px) { .gff-sidebar-collapse { display: none; } }
+
 /* Topbar */
 .gff-shell .region-topbar {
   position: sticky; top: 0; z-index: 10;

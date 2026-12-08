@@ -87,7 +87,7 @@
   }
 
   function navLink(item, active, root, persona) {
-    var a = el("a", { href: item.built ? item.href : "#", role: "menuitem", "class": active ? "active" : "" },
+    var a = el("a", { href: item.built ? item.href : "#", role: "menuitem", "class": active ? "active" : "", "data-i18n-attr": "title:" + item.key },
       [item.icon ? icon(item.icon) : null, i18n(item.key)]);
     if (active) a.setAttribute("aria-current", "page");
     if (!item.built) {
@@ -120,7 +120,9 @@
       ul.appendChild(li);
     });
     return el("aside", { "class": "region-sidebar", id: "gff-sidebar", "data-i18n-attr": "aria-label:app.menu" }, [
-      el("div", { "class": "gff-sidebar-brand" }, [logo(root, true), el("span", { "class": "gff-appname" }, [i18n("app.name")])]),
+      el("div", { "class": "gff-sidebar-brand" }, [logo(root, true), el("span", { "class": "gff-appname" }, [i18n("app.name")]),
+        el("button", { type: "button", "class": "gff-sidebar-collapse", "aria-expanded": "true",
+          "data-i18n-attr": "aria-label:app.collapseMenu,title:app.collapseMenu" }, [icon("chevron-left")])]),
       el("nav", { "class": "mx-navigationtree" }, [el("div", { "class": "navbar-inner" }, [ul])])
     ]);
   }
@@ -226,6 +228,18 @@
     body.insertBefore(shell, body.firstChild);
     body.appendChild(buildProtoBar(p, root));
     body.classList.add("gff-ready", "profile-desktop");
+
+    // Collapsible sidebar (desktop): icon rail, remembered across pages
+    var collapse = shell.querySelector(".gff-sidebar-collapse");
+    if (collapse) {
+      var setCollapsed = function (on) {
+        shell.classList.toggle("gff-sidebar-collapsed", on);
+        collapse.setAttribute("aria-expanded", String(!on));
+        try { localStorage.setItem("gff.sidebar", on ? "collapsed" : "open"); } catch (e) { /* private mode */ }
+      };
+      try { if (localStorage.getItem("gff.sidebar") === "collapsed") { shell.classList.add("gff-sidebar-collapsed"); collapse.setAttribute("aria-expanded", "false"); } } catch (e) { /* ignore */ }
+      collapse.addEventListener("click", function () { setCollapsed(!shell.classList.contains("gff-sidebar-collapsed")); });
+    }
 
     menuBtn.addEventListener("click", function () {
       var open = shell.classList.toggle("gff-nav-open");
