@@ -45,13 +45,25 @@
     return '<span class="gff-status gff-status-' + m[0] + '">' + t(m[1]) + "</span>";
   };
 
-  /* Quantity meter: balance against the min/max band */
+  /* Min/max balance bar. Built to be reproduced 1:1 in Mendix with the Marketplace
+     "HTML Element" widget + Atlas SCSS (no custom pluggable widget, no JS):
+       scale ceiling = Max × 1.25, so the Max tick always sits at 80% (pure CSS) and
+       an over-max balance still shows headroom.
+       <div class="p2-meter p2-meter--{BalanceState}">          class   ← enum below | within | above
+         <div class="p2-meter-track">
+           <div class="p2-meter-fill" style="width:{BalancePct}%"></div>   ← min(100, Balance / (Max × 1.25) × 100)
+           <div class="p2-meter-tick" style="left:{MinPct}%"></div>       ← Min / (Max × 1.25) × 100
+           <div class="p2-meter-tick p2-meter-tick--max"></div>           ← fixed at 80% in SCSS
+         </div>
+       </div>
+     BalancePct / MinPct are calculated attributes (or nanoflow-set) on the stock row entity. */
   U.meter = function (it) {
-    var top = Math.max(it.max * 1.4, it.ok * 1.1, 1);
-    var pct = function (v) { return Math.min(100, (v / top) * 100).toFixed(1); };
-    return '<div class="p2-meter p2-meter-' + it.flag + '" role="img" aria-label="' + it.ok + " / " + it.min + "–" + it.max + '">' +
-      '<div class="p2-meter-track"><span class="p2-meter-band" style="left:' + pct(it.min) + "%;width:" + (pct(it.max) - pct(it.min)).toFixed(1) + '%"></span>' +
-      '<span class="p2-meter-fill" style="width:' + pct(it.ok) + '%"></span></div></div>';
+    var ceil = Math.max(it.max * 1.25, 1);
+    var pct = function (v) { return Math.min(100, Math.round(v / ceil * 100)); };
+    var state = { low: "below", ok: "within", over: "above" }[it.flag];
+    return '<div class="p2-meter p2-meter--' + state + '" role="img" aria-label="' + it.ok + " / " + it.min + "–" + it.max + '">' +
+      '<div class="p2-meter-track"><div class="p2-meter-fill" style="width:' + pct(it.ok) + '%"></div>' +
+      '<div class="p2-meter-tick" style="left:' + pct(it.min) + '%"></div><div class="p2-meter-tick p2-meter-tick--max"></div></div></div>';
   };
 
   U.locs = function (it, max) {
