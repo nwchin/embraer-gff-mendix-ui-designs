@@ -157,12 +157,13 @@
   };
 
   /* ------------------------------------------------------------------ Tool detail (whiteboard "ferramenta") */
-  var toolFilter = "all";
+  var toolFilter = "all", toolTab = "assets", toolCemb = null;
   pages.tool = function (page) {
     var tent = qs.get("tent") || U.tent();
     var it = P2.item(qs.get("cemb") || "", tent) || P2.items(tent)[0];
     if (!it) { page.innerHTML = '<div class="p2-empty">' + t("app.empty") + "</div>"; return; }
     var again = function () { pages.tool(page); I.apply(page); };
+    if (toolCemb !== it.cemb) { toolCemb = it.cemb; toolTab = qs.get("tab") === "history" ? "history" : "assets"; }
     var assets = P2.assets(it);
     var shown = assets.filter(function (a) { return toolFilter === "all" || a.status === toolFilter; });
     var cnt = { avail: 0, loan: 0, maint: 0, deact: 0 };
@@ -182,7 +183,13 @@
           return '<div class="p2-sum ' + x[3] + '"><span class="p2-sum-n">' + x[1] + "</span><span>" + t(x[2]) + "</span></div>";
         }).join("") + "</section>" +
       '<section class="p2-cols p2-tool-layout">' +
-        '<div class="gff-card p2-card p2-card-flush"><div class="p2-card-head p2-pad"><h2 class="p2-h2">' + t("p2.assets.title") + '</h2></div><div id="dg-assets"></div></div>' +
+        '<div class="gff-card p2-card p2-card-flush"><div class="mx-tabcontainer p2-tabs"><ul class="mx-tabcontainer-tabs nav nav-tabs" role="tablist">' +
+          [["assets", "p2.assets.title"], ["history", "p2.hist.tab"]].map(function (x) {
+            return '<li role="presentation" class="' + (toolTab === x[0] ? "active" : "") + '"><a href="#" role="tab" aria-selected="' + (toolTab === x[0]) + '" data-tab="' + x[0] + '">' + t(x[1]) + "</a></li>";
+          }).join("") + '</ul><div class="mx-tabcontainer-content tab-content">' +
+          '<div class="tab-pane mx-tabcontainer-pane' + (toolTab === "assets" ? " active" : "") + '" role="tabpanel" data-pane="assets"><div id="dg-assets"></div></div>' +
+          '<div class="tab-pane mx-tabcontainer-pane' + (toolTab === "history" ? " active" : "") + '" role="tabpanel" data-pane="history"><p class="p2-sub p2-pad p2-hist-note">' + t(it.kind === "kit" ? "p2.hist.noteKit" : it.numbered ? "p2.hist.noteAsset" : "p2.hist.noteQty") + '</p><div id="dg-history"></div></div>' +
+        "</div></div></div>" +
         '<div class="p2-stack">' +
           '<div class="gff-card p2-card"><h2 class="p2-h2">' + t("p2.minmax.title") + '</h2><p class="p2-sub">' + t("p2.minmax.sub") + "</p>" +
             [["min", it.min, "p2.col.min"], ["max", it.max, "p2.col.max"]].map(function (x) {
@@ -228,7 +235,7 @@
       });
     });
     $$("[data-mv]", root).forEach(function (b) { b.addEventListener("click", function () { U.moveModal(it, shown[parseInt(b.dataset.mv, 10)].loc, again); }); });
-    $$("#dg-assets [data-nb]", root).forEach(function (a) { a.addEventListener("click", function (e) { e.preventDefault(); SH.toast("home.placeholder.title"); }); });
+    $$("#dg-assets [data-req]", root).forEach(function (a) { a.addEventListener("click", function (e) { e.preventDefault(); showTab("history"); hgrid.setText(0, a.dataset.req); }); });
     };
     var chipsHtml = function () {
       return '<div class="p2-chips" id="tl-chips">' + [["all", "p2.f.all"], ["avail", "p2.st.avail"], ["loan", "p2.st.loan"], ["maint", "p2.st.maint"], ["deact", "p2.st.deact"]].map(function (c) {
@@ -245,13 +252,50 @@
         { id: "asset", title: t("p2.asset"), width: "minmax(110px, .9fr)", sort: function (a) { return a.asset; }, cell: function (a) { return '<span class="gff-code">' + a.asset + "</span>"; } },
         { id: "qty", title: t("p2.col.qty"), align: "right", width: "minmax(80px, .4fr)", sort: function (a) { return a.qty; }, cell: function (a) { return a.qty; } },
         { id: "status", title: t("p2.col.status"), width: "minmax(130px, .9fr)", custom: true, sort: function (a) { return a.status; }, cell: function (a) { return U.assetStatus(a.status); } },
-        { id: "req", title: t("p2.col.request"), width: "minmax(110px, .8fr)", custom: true, cell: function (a) { return a.req ? '<a class="p2-link gff-code" href="#" data-nb>' + a.req + "</a>" : "—"; } },
+        { id: "req", title: t("p2.col.request"), width: "minmax(110px, .8fr)", custom: true, cell: function (a) { return a.req ? '<a class="p2-link gff-code" href="#" data-req="' + a.req + '" title="' + t("p2.hist.openReq") + '">' + a.req + "</a>" : "—"; } },
         { id: "last", title: t("p2.col.lastMove"), width: "minmax(120px, .8fr)", sort: function (a) { return a.date || ""; }, cell: function (a) { return U.d(a.date); } },
         { id: "loc", title: t("p2.col.loc"), width: "minmax(110px, .9fr)", custom: true, cell: function (a) { return a.loc ? '<span class="p2-addr' + (a.loc === P2.NO_LOC ? " is-none" : "") + '">' + (a.loc === P2.NO_LOC ? t("p2.noLoc") : a.loc) + "</span>" : "—"; } },
         { id: "act", title: "", width: "minmax(220px, 1.4fr)", custom: true, resizable: false, cell: function (a) {
           return a.status === "deact" ? U.btn(t("p2.act.reactivate"), "btn-default p2-sm", "refresh", 'data-re="1"')
             : a.status === "avail" ? U.btn(t("p2.act.deactivate"), "btn-default p2-sm", "alarm-bell-off", 'data-de="' + a._i + '"') + U.btn(t("p2.act.move"), "btn-default p2-sm", "swap", 'data-mv="' + a._i + '"') : ""; } }
       ] });
+    /* Request history (D12 Rastrear Ferramentas Utilizadas + L08 Consultar Empréstimo, prefiltered to this CEMB / kit) */
+    var hist = P2.history(it);
+    var since = new Date(P2.today.getTime() - 90 * 86400000);
+    var z = function (n) { return (n < 10 ? "0" : "") + n; };
+    var hgrid = GFF_GRID.mount($("#dg-history", page), { id: "history", rows: hist, rowKey: function (r) { return r.req; }, emptyKey: "p2.hist.empty",
+      filters: [
+        { type: "text", placeholder: t("p2.hist.search"), text: function (r) { return [r.req, r.docNo, r.op[0], r.op[1], r.asset].join(" "); } },
+        { type: "dropdown", label: t("p2.col.status"), options: [{ value: "E", label: t("p2.hist.st.E") }, { value: "D", label: t("p2.hist.st.D") }, { value: "late", label: t("p2.hist.late") }],
+          match: function (r, v) { return v === "late" ? r.late > 0 : r.status === v; } },
+        { type: "dropdown", label: t("p2.hist.kind"), options: ["common", "internal", "external", "maint"].map(function (k) { return { value: k, label: t("p2.loan." + k) }; }), match: function (r, v) { return r.kind === v; } },
+        { type: "date", label: t("p2.hist.period"), from: since.getFullYear() + "-" + z(since.getMonth() + 1) + "-" + z(since.getDate()), date: function (r) { return r.out; } }
+      ],
+      topEnd: function () { return U.btn(t("action.export"), "btn-default", "download-bottom", 'id="hist-exp"'); },
+      onRender: function (root) { var b = $("#hist-exp", root); if (b) b.addEventListener("click", function () { SH.toast("p2.toast.exported", null, "success"); }); },
+      columns: [
+        { id: "req", title: t("p2.col.request"), width: "minmax(104px, .6fr)", sort: function (r) { return r.req; }, cell: function (r) { return '<span class="gff-code">' + r.req + "</span>"; } },
+        { id: "kind", title: t("p2.hist.kindShort"), width: "minmax(96px, .6fr)", sort: function (r) { return r.kind; }, cell: function (r) { return t("p2.loan." + r.kind); } },
+        { id: "doc", title: "OP/OM", width: "minmax(116px, .7fr)", sort: function (r) { return r.docNo; }, cell: function (r) { return '<span class="gff-code">' + r.docNo + "</span>"; } },
+        { id: "op", title: t("p2.hist.user"), width: "minmax(150px, 1.1fr)", wrap: true, sort: function (r) { return r.op[1]; }, cell: function (r) { return '<span class="gff-code">' + r.op[0] + "</span> · " + esc(r.op[1]) + '<br><span class="p2-sub">' + esc(r.op[2]) + "</span>"; } },
+        it.numbered && { id: "asset", title: t("p2.asset"), width: "minmax(96px, .6fr)", sort: function (r) { return r.asset; }, cell: function (r) { return '<span class="gff-code">' + r.asset + "</span>"; } },
+        it.kind !== "kit" && !it.numbered && { id: "qty", title: t("p2.col.qty"), align: "right", width: "minmax(64px, .3fr)", sort: function (r) { return r.qty; }, cell: function (r) { return r.qty; } },
+        { id: "out", title: t("p2.hist.out"), width: "minmax(96px, .6fr)", sort: function (r) { return r.out; }, cell: function (r) { return U.d(r.out); } },
+        { id: "back", title: t("p2.hist.back"), width: "minmax(96px, .6fr)", sort: function (r) { return r.back || "9"; }, cell: function (r) { return r.back ? U.d(r.back) : "—"; } },
+        { id: "st", title: t("p2.col.status"), width: "minmax(120px, .7fr)", custom: true, sort: function (r) { return r.status; }, cell: function (r) {
+          return '<span class="gff-status gff-status-' + (r.status === "E" ? "info" : "neutral") + '">' + t("p2.hist.st." + r.status) + "</span>"; } },
+        { id: "late", title: t("p2.hist.lateCol"), align: "right", width: "minmax(84px, .4fr)", custom: true, sort: function (r) { return r.late; }, cell: function (r) {
+          return r.late ? '<span class="gff-status gff-status-' + (r.status === "E" ? "danger" : "warning") + '">' + r.late + " d</span>" : "—"; } },
+        { id: "cond", title: t("p2.hist.condShort"), width: "minmax(92px, .6fr)", custom: true, sort: function (r) { return r.cond; }, cell: function (r) {
+          return r.cond === "damaged" ? '<span class="gff-status gff-status-danger">' + t("p2.hist.damaged") + "</span>" : r.cond === "ok" ? t("p2.hist.ok") : "—"; } }
+      ].filter(Boolean) });
+    var showTab = function (k) {
+      toolTab = k;
+      $$("[data-tab]", page).forEach(function (a) { var on = a.dataset.tab === k; a.parentNode.classList.toggle("active", on); a.setAttribute("aria-selected", on); });
+      $$("[data-pane]", page).forEach(function (p) { p.classList.toggle("active", p.dataset.pane === k); });
+    };
+    $$("[data-tab]", page).forEach(function (a) { a.addEventListener("click", function (e) { e.preventDefault(); showTab(a.dataset.tab); }); });
+    if (qs.get("req") && toolTab === "history") hgrid.setText(0, qs.get("req"));
     $$("[data-mvloc]", page).forEach(function (b) { b.addEventListener("click", function () { U.moveModal(it, b.dataset.mvloc, again); }); });
     $$("[data-nb]:not(#dg-assets *)", page).forEach(function (a) { a.addEventListener("click", function (e) { e.preventDefault(); SH.toast("home.placeholder.title"); }); });
   };

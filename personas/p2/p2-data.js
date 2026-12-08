@@ -251,6 +251,35 @@
     return id;
   };
 
+  /* --- Request history per tool / kit (D12 Rastrear Ferramentas Utilizadas · L08 Consultar Empréstimo) ---
+     Quantity-tracked tools: history per Embraer code (which physical unit went out is unknown).
+     Numbered tools (Ativo): per asset. Kits: per kit. Open loans reuse the request numbers shown in P2.assets. */
+  P2.operators = [["267623", "J. Alves", "Usinagem CNC"], ["271044", "M. Costa", "Usinagem CNC"], ["259310", "R. Lima", "Montagem estrutural"],
+    ["248876", "A. Souza", "Usinagem convencional"], ["152100", "C. Pereira", "Ferramentaria"], ["153901", "L. Martins", "Montagem estrutural"]];
+  P2.history = function (it) {
+    var seed = parseInt(String(it.cemb).replace(/\D/g, "").slice(-3), 10) || 7, rows = [], ops = P2.operators;
+    var types = ["common", "common", "common", "internal", "external", "maint"];
+    var assets = P2.assets(it);
+    function iso(daysAgo, h) { var d = new Date(P2.today.getTime() - daysAgo * 86400000); d.setHours(h, (seed * 7 + daysAgo) % 60, 0, 0); var z = function (n) { return (n < 10 ? "0" : "") + n; }; return d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()) + "T" + z(d.getHours()) + ":" + z(d.getMinutes()); }
+    // open loans (status E-Entregue), matching the asset rows on loan
+    assets.filter(function (a) { return a.status === "loan"; }).forEach(function (a, i) {
+      var o = ops[(seed + i) % ops.length], out = (seed + i) % 3;
+      rows.push({ req: a.req, kind: types[(seed + i) % 3], doc: "OP/OM", docNo: "10" + String(40000000 + seed * 913 + i * 37).slice(0, 8), op: o, asset: a.asset, qty: a.qty,
+        out: iso(out, 7 + i % 8), back: "", status: "E", late: Math.max(0, out - 1), cond: "" });
+    });
+    // returned loans (status D-Devolvido), last ~120 days
+    var n = 9 + seed % 6;
+    for (var k = 0; k < n; k++) {
+      var o2 = ops[(seed + k * 5) % ops.length], ago = 3 + k * (6 + seed % 5) + (k * seed) % 4, dur = (k + seed) % 4 === 0 ? 3 : (k % 2 ? 0 : 1);
+      var numbered = it.numbered && assets.length ? assets[(k + seed) % assets.length].asset : "—";
+      rows.push({ req: String(6480600 - k * 17 - seed), kind: types[(seed + k) % types.length], doc: "OP/OM", docNo: "10" + String(40000000 + seed * 401 + k * 1291).slice(0, 8), op: o2,
+        asset: it.kind === "kit" ? "—" : numbered, qty: it.kind === "kit" || it.numbered ? 1 : 1 + (seed + k) % 3,
+        out: iso(ago, 6 + k % 10), back: iso(ago - dur, 15 + k % 3), status: "D", late: dur > 1 ? dur - 1 : 0, cond: (seed + k) % 7 === 0 ? "damaged" : "ok" });
+    }
+    return rows;
+  };
+
+
   /* --- Movements (D18 / L09) --------------------------------------------- */
   P2.movements = function () {
     var base = [

@@ -483,3 +483,8 @@ $dragging-effect-size: 4px;
         background-color: var(--bg-color);
     }
 }
+
+// Prototype helper renders the chosen option as the input value (no tag chips),
+// so keep the input visible: the placeholder shows the filter label when empty.
+.widget-dropdown-filter.variant-tag-picker .widget-dropdown-filter-input { opacity: 1; }
+.widget-dropdown-filter-clear[hidden] { display: none; }

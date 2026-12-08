@@ -267,3 +267,18 @@ body > .modal-dialog.mx-dialog.p2-modal { width: min(520px, 92vw);
 .p2-tr-form { margin-bottom: var(--spacing-md); display: flex; flex-direction: column; gap: var(--spacing-sm); }
 .p2-tr-row { display: flex; gap: var(--spacing-lg); align-items: flex-start; flex-wrap: wrap; .form-group { margin-bottom: 0; } .p2-tent-select { display: block; } .p2-grow { flex: 1 1 360px; } }
 .p2-tr-foot { display: flex; justify-content: flex-end; align-items: center; gap: var(--spacing-md); padding-top: var(--spacing-md); border-top: 1px solid var(--grey-1); }
+
+/* Date filter (approximates the Mendix Date filter in "between" mode) */
+.widget-datagrid .gff-dg-date {
+    display: flex; align-items: center; gap: var(--spacing-xs); flex-wrap: nowrap;
+    .gff-dg-date-lbl { font-size: var(--font-size-small); color: var(--font-color-detail); white-space: nowrap; }
+    input[type="date"] { width: 140px; min-width: 0; }
+}
+
+/* Tool page: Atlas tab container inside the card (Assets | Request history) */
+.p2-tabs.mx-tabcontainer {
+    & > .mx-tabcontainer-tabs { padding: 0 var(--spacing-lg); margin-bottom: 0; }
+    .p2-hist-note { margin: 0; padding-bottom: var(--spacing-xs); }
+    .tab-pane:not(.active) { display: none; }
+}
+#dg-history .widget-dropdown-filter { min-width: 168px; }
