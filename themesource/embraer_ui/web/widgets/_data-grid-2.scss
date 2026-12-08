@@ -29,8 +29,7 @@ $dragging-effect-size: 4px;
 
         &:hover {
             .td {
-                background-color: var(--grid-bg-hover);
-                border-color: var(--grid-border-hover) !important;
+                background-color: var(--deep-blue-080);
             }
         }
 
@@ -54,7 +53,7 @@ $dragging-effect-size: 4px;
         border-width: 0;
         border-color: var(--border-color-default);
         border-bottom: none !important;
-        padding: var(--spacing-sm) var(--spacing-md) !important;
+        padding: var(--spacing-sm) var(--spacing-sm) !important;
         position: -webkit-sticky; /* Safari */
         position: sticky;
         top: 0;
@@ -283,32 +282,21 @@ $dragging-effect-size: 4px;
         }
     }
     
-    /* Column content */
+    /* Column content: classic bordered table rows (Nick, 8 Dec 2026) */
     .td {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding: var(--spacing-sm) var(--spacing-md) !important;
-        background-color: var(--bg-color-secondary);
-        border-top: 1px solid var(--bg-color-secondary) !important;
-        border-bottom: 1px solid var(--bg-color-secondary) !important;
-        margin-bottom: var(--spacing-mds);
+        padding: var(--spacing-xs) var(--spacing-sm) !important;
+        min-height: 40px;
+        background-color: var(--bg-color);
+        border-top: 0 !important;
+        border-bottom: 1px solid var(--grey-1) !important;
+        margin-bottom: 0;
         min-width: 0;
 
-        &:first-child {
-            border-left: 1px solid var(--bg-color-secondary) !important;
-            border-top-left-radius: var(--border-radius-default);
-            border-bottom-left-radius: var(--border-radius-default);
-        }
-        &:last-child {
-            border-right: 1px solid var(--bg-color-secondary) !important;
-            border-top-right-radius: var(--border-radius-default);
-            border-bottom-right-radius: var(--border-radius-default);
-        }
-
         &.td-borders {
-            border-top-width: 1px;
-            border-top-style: solid;
+            border-top: 0 !important;
         }
 
         &:focus {
@@ -477,5 +465,21 @@ $dragging-effect-size: 4px;
             font-weight: normal;
             white-space: nowrap;
         }
+    }
+}
+
+// Classic bordered table look for every Data Grid 2 (header divider, selected row tint)
+.widget-datagrid {
+    .widget-datagrid-grid-head .th {
+        border-bottom: 1px solid var(--border-color-default);
+    }
+    .widget-datagrid-grid-body .tr {
+        &:focus-within, &:focus, &:focus-visible { outline: none; }
+        &:focus-visible .td { background-color: var(--deep-blue-080); }
+        &[aria-selected="true"] .td { background-color: var(--deep-blue-100); }
+    }
+    // no zebra striping: rows are separated by the divider line only
+    &.table-striped .widget-datagrid-grid-body .tr:not([aria-selected="true"]):not(:hover):not(:focus-visible) .td {
+        background-color: var(--bg-color);
     }
 }

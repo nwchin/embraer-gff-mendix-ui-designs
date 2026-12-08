@@ -108,6 +108,46 @@ body:not(.gff-ready) #gff-page { visibility: hidden; }
 .gff-shell .region-sidebar .mx-navigationtree ul.gff-subnav li a:hover { color: #fff; }
 .gff-not-built { }
 
+/* Dark-blue rail + collapsible sidebar (desktop). Topbar (logo + toggle) spans the full width above it. */
+.gff-shell.gff-layout-sidebar.mx-page { flex-direction: column; }
+.gff-layout-sidebar > .region-topbar { position: sticky; top: 0; z-index: 30; }
+.gff-body { display: flex; flex: 1 1 auto; min-width: 0; }
+.gff-layout-sidebar .region-sidebar {
+  top: var(--topbar-minimalheight); height: calc(100vh - var(--topbar-minimalheight));
+  background: linear-gradient(180deg, var(--air-colors-surface-primary-darker) 0%, var(--deep-blue-850) 100%);
+  transition: flex-basis .18s ease, width .18s ease;
+}
+.gff-layout-sidebar .gff-menu-toggle.btn { display: inline-flex; }
+.gff-layout-sidebar .gff-topbar-row { padding-left: 12px; }
+.gff-layout-sidebar .gff-topbar-context { padding-left: 16px; border-left: 1px solid var(--border-color-default); }
+
+/* Expandable groups (accordion) */
+.gff-shell .region-sidebar .mx-navigationtree button.gff-nav-group {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 10px 20px;
+  border: 0; border-left: 3px solid transparent; background: transparent; color: var(--navigation-sidebar-color);
+  font: inherit; font-size: var(--font-size-default); font-weight: var(--font-weight-medium); text-align: left; cursor: pointer;
+}
+.gff-shell .region-sidebar .mx-navigationtree button.gff-nav-group [class*="mx-icon-"] { font-size: 20px; width: 20px; opacity: .9; }
+.gff-shell .region-sidebar .mx-navigationtree button.gff-nav-group:hover { background: var(--navigation-sidebar-bg-hover); }
+.gff-shell .region-sidebar .mx-navigationtree button.gff-nav-group:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+.gff-shell .region-sidebar .mx-navigationtree li.active > button.gff-nav-group { border-left-color: var(--sky-blue); background: var(--navigation-sidebar-bg-hover); }
+.gff-nav-caret { margin-left: auto; display: inline-flex; }
+.gff-nav-caret [class*="mx-icon-"] { font-size: 16px !important; transition: transform .15s; }
+.gff-nav-group.is-open .gff-nav-caret [class*="mx-icon-"] { transform: rotate(180deg); }
+.gff-shell .region-sidebar .mx-navigationtree ul.gff-subnav { display: none; }
+.gff-shell .region-sidebar .mx-navigationtree ul.gff-subnav.is-open { display: block; padding-bottom: 6px; }
+
+@media (min-width: 992px) {
+  .gff-shell.gff-sidebar-collapsed .region-sidebar { flex-basis: var(--navsidebar-width-closed, 56px); width: var(--navsidebar-width-closed, 56px); overflow-x: hidden; }
+  .gff-shell.gff-sidebar-collapsed .region-sidebar .mx-navigationtree li a,
+  .gff-shell.gff-sidebar-collapsed .region-sidebar .mx-navigationtree button.gff-nav-group { justify-content: center; padding: 10px 0; gap: 0; }
+  .gff-shell.gff-sidebar-collapsed .region-sidebar .mx-navigationtree li a > span[data-i18n],
+  .gff-shell.gff-sidebar-collapsed .region-sidebar .mx-navigationtree button.gff-nav-group > span[data-i18n],
+  .gff-shell.gff-sidebar-collapsed .gff-nav-caret { display: none; }
+  .gff-shell.gff-sidebar-collapsed .region-sidebar .mx-navigationtree ul.gff-subnav,
+  .gff-shell.gff-sidebar-collapsed .region-sidebar .mx-navigationtree ul.gff-subnav.is-open { display: none; }
+}
+
 /* Topbar */
 .gff-shell .region-topbar {
   position: sticky; top: 0; z-index: 10;
@@ -120,7 +160,7 @@ body:not(.gff-ready) #gff-page { visibility: hidden; }
   min-height: var(--topbar-minimalheight);
   padding: 0 24px 0 16px;
 }
-.gff-layout-sidebar .gff-topbar-row { padding-left: 32px; }
+
 .gff-topbar-navrow { border-top: 1px solid var(--border-color-default); padding: 0 8px; overflow-x: auto; }
 .gff-topbar-left, .gff-topbar-right { display: flex; align-items: center; gap: 16px; min-width: 0; }
 .gff-topbar-context { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
@@ -201,7 +241,7 @@ body.gff-ready .gff-shell .region-content { padding-bottom: 96px; } /* room for 
 @media (max-width: 991px) {
   .gff-menu-toggle.btn { display: inline-flex; }
   .gff-shell .region-sidebar {
-    position: fixed; left: 0; top: 0; bottom: 0;
+    position: fixed; left: 0; top: var(--topbar-minimalheight); bottom: 0; height: auto;
     transform: translateX(-100%); transition: transform .2s ease;
     box-shadow: 4px 0 16px rgba(10, 26, 92, .25);
   }

@@ -87,7 +87,7 @@
   }
 
   function navLink(item, active, root, persona) {
-    var a = el("a", { href: item.built ? item.href : "#", role: "menuitem", "class": active ? "active" : "" },
+    var a = el("a", { href: item.built ? item.href : "#", role: "menuitem", "class": active ? "active" : "", "data-i18n-attr": "title:" + item.key },
       [item.icon ? icon(item.icon) : null, i18n(item.key)]);
     if (active) a.setAttribute("aria-current", "page");
     if (!item.built) {
@@ -108,19 +108,36 @@
   }
 
   // --- Sidebar layout (Atlas_Default) -------------------------------------
+  // Groups with children are accordions: the group holding the current page starts open, others closed.
   function buildSidebar(p, root, activeKey) {
     var ul = el("ul", { role: "menu" });
     p.nav.forEach(function (item) {
-      var li = el("li", { role: "none", "class": item.key === activeKey ? "active" : "" }, [navLink(item, item.key === activeKey, root, p)]);
+      var hasActiveChild = (item.children || []).some(function (c) { return c.key === activeKey; });
+      var isActive = item.key === activeKey;
+      var li = el("li", { role: "none", "class": (isActive || hasActiveChild ? "active" : "") }, []);
       if (item.children) {
-        var sub = el("ul", { role: "menu", "class": "gff-subnav" });
+        var open = hasActiveChild || isActive;
+        var id = "gff-sub-" + item.key.replace(/\W/g, "-");
+        var head = el("button", { type: "button", "class": "gff-nav-group" + (open ? " is-open" : ""), "aria-expanded": String(open), "aria-controls": id,
+          "data-i18n-attr": "title:" + item.key },
+          [item.icon ? icon(item.icon) : null, i18n(item.key), el("span", { "class": "gff-nav-caret" }, [icon("chevron-down")])]);
+        var sub = el("ul", { role: "menu", id: id, "class": "gff-subnav" + (open ? " is-open" : "") });
         item.children.forEach(function (c) { sub.appendChild(el("li", { role: "none" }, [navLink(c, c.key === activeKey, root, p)])); });
-        li.appendChild(sub);
+        head.addEventListener("click", function () {
+          var shell = document.querySelector(".gff-shell");
+          if (shell.classList.contains("gff-sidebar-collapsed")) shell.classList.remove("gff-sidebar-collapsed");   // rail: expand first
+          var willOpen = head.getAttribute("aria-expanded") !== "true";
+          ul.querySelectorAll(".gff-nav-group").forEach(function (h) { h.setAttribute("aria-expanded", "false"); h.classList.remove("is-open"); });
+          ul.querySelectorAll(".gff-subnav").forEach(function (u) { u.classList.remove("is-open"); });
+          if (willOpen) { head.setAttribute("aria-expanded", "true"); head.classList.add("is-open"); sub.classList.add("is-open"); }
+        });
+        li.appendChild(head); li.appendChild(sub);
+      } else {
+        li.appendChild(navLink(item, isActive, root, p));
       }
       ul.appendChild(li);
     });
     return el("aside", { "class": "region-sidebar", id: "gff-sidebar", "data-i18n-attr": "aria-label:app.menu" }, [
-      el("div", { "class": "gff-sidebar-brand" }, [logo(root, true), el("span", { "class": "gff-appname" }, [i18n("app.name")])]),
       el("nav", { "class": "mx-navigationtree" }, [el("div", { "class": "navbar-inner" }, [ul])])
     ]);
   }
@@ -194,7 +211,7 @@
       ]);
     }
     var topbarLeft = el("div", { "class": "gff-topbar-left" }, [p.layout === "sidebar" ? menuBtn : null]);
-    if (p.layout === "topbar" || kiosk) {
+    if (p.layout === "topbar" || p.layout === "sidebar" || kiosk) {
       topbarLeft.appendChild(el("a", { "class": "gff-topbar-brand", href: kiosk && p.kiosk && !isPublic ? (p.kiosk.homeHref || "index.html") : "index.html" }, [logo(root, false), el("span", { "class": "gff-appname" }, [i18n("app.name")])]));
     }
     topbarLeft.appendChild(context);
@@ -213,23 +230,34 @@
     var content = el("div", { "class": "region-content", id: "gff-content", tabindex: "-1" }, [el("div", { "class": "mx-placeholder" })]);
     content.firstChild.appendChild(page);
 
-    var main = el("div", { "class": "gff-main" }, [topbar, content]);
+    var sidebarLayout = p.layout === "sidebar";
+    var main = el("div", { "class": "gff-main" }, sidebarLayout ? [content] : [topbar, content]);
     var shell = el("div", {
       "class": "mx-page layout-atlas gff-shell gff-layout-" + p.layout + (p.touch ? " gff-touch" : "") + (isPublic ? " gff-public" : ""),
       "data-persona": p.id
     }, [
       el("a", { "class": "gff-skip", href: "#gff-content" }, [i18n("app.skipToContent")]),
-      p.layout === "sidebar" ? buildSidebar(p, root, activeKey) : null,
-      main
+      sidebarLayout ? topbar : null,
+      sidebarLayout ? el("div", { "class": "gff-body" }, [buildSidebar(p, root, activeKey), main]) : null,
+      sidebarLayout ? null : main
     ]);
 
     body.insertBefore(shell, body.firstChild);
     body.appendChild(buildProtoBar(p, root));
     body.classList.add("gff-ready", "profile-desktop");
 
+    // Menu toggle (left of the branding): icon rail on desktop, slide-in drawer on small screens
+    var narrow = function () { return window.matchMedia("(max-width: 991px)").matches; };
+    try { if (localStorage.getItem("gff.sidebar") === "collapsed") shell.classList.add("gff-sidebar-collapsed"); } catch (e) { /* ignore */ }
     menuBtn.addEventListener("click", function () {
-      var open = shell.classList.toggle("gff-nav-open");
-      menuBtn.setAttribute("aria-expanded", String(open));
+      if (narrow()) {
+        var open = shell.classList.toggle("gff-nav-open");
+        menuBtn.setAttribute("aria-expanded", String(open));
+      } else {
+        var on = shell.classList.toggle("gff-sidebar-collapsed");
+        menuBtn.setAttribute("aria-expanded", String(!on));
+        try { localStorage.setItem("gff.sidebar", on ? "collapsed" : "open"); } catch (e) { /* private mode */ }
+      }
     });
 
     document.title = t(activeKey) + " · " + t("app.name") + " · " + p.code;

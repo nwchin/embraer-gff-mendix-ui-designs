@@ -284,6 +284,9 @@
     save();
     return { returned: returnedTotal, missing: missingTotal, foe: foeNo };
   }
+  // MOCK transfer reasons (Motivo). Real list/codes not defined yet: replace with the Embraer catalog
+  // (Mendix: Enumeration or reference data entity with Code + Description). Labels: strings-kiosk.js tr.reason.<code>.
+  var transferReasons = ["TR01", "TR02", "TR03", "TR04", "TR05"];
   function transfer(nos, toBadge, note) {
     var now = new Date().toISOString();
     nos.forEach(function (no) {
@@ -316,7 +319,7 @@
     operators: operators, kits: kits, looseTools: looseTools,
     op: op, counts: counts, status: status, isOpen: isOpen, kitCodes: kitCodes, userBlock: userBlock,
     sapDocs: sapDocs, sapLookup: sapLookup, addGuest: addGuest, addKit: addKit,
-    find: find, login: login, logout: logout, returnItems: returnItems, transfer: transfer, create: create,
+    find: find, login: login, logout: logout, returnItems: returnItems, transfer: transfer, transferReasons: transferReasons, create: create,
     save: save,
     reset: function () { var keepUser = state.user, guests = state.guests; state = seed(); state.user = keepUser; state.guests = guests; save(); },
     flash: function (msg) { if (msg === undefined) { var m = state.flash; state.flash = null; save(); return m; } state.flash = msg; save(); },
