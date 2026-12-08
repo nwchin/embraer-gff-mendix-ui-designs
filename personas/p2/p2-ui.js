@@ -194,25 +194,32 @@
   };
 
   /* --- Labels (L14 tool / kit · L18 location) ------------------------------ */
+  /* Layout follows the RFP "Modelo etiqueta pretendida" (CDU-D03, Figure 12, p.56): monochrome,
+     thermal-printer friendly, no logo or colour.
+       line 1: description · line 2: PN (left) + CEMB (right)
+       line 3: Mín. (left) · barcode (centre) · Máx. (right) · under the barcode: location code, large.
+     Guess to confirm: the barcode and the big number encode the stock location code
+     (the RFP sample shows "0923"; our location code is 6 digits). */
   U.toolLabel = function (it, loc, asset) {
     var addr = loc || (it.places[0] && it.places[0].loc) || P2.NO_LOC;
-    return '<div class="p2-label p2-label-tool"><div class="p2-label-head"><img src="../../shared/img/embraer-logo-blue.svg" alt="Embraer"><span>' + (it.kind === "kit" ? t("p2.label.kit") : t("p2.label.tool")) + " · " + it.tent + "</span></div>" +
-      '<div class="p2-label-big gff-code">' + esc(it.cemb) + "</div>" +
-      '<div class="p2-label-desc">' + esc(it.desc) + "</div>" +
-      '<div class="p2-label-meta"><span>PN <b class="gff-code">' + esc(it.pn || "—") + "</b></span>" +
-      (it.sap ? '<span>SAP <b class="gff-code">' + esc(it.sap) + "</b></span>" : "") +
-      (asset && asset !== "—" ? '<span>' + t("p2.asset") + ' <b class="gff-code">' + esc(asset) + "</b></span>" : "") + "</div>" +
-      P2.barcode(it.cemb + (asset && asset !== "—" ? asset : ""), 34) +
-      '<div class="p2-label-foot"><span>' + t("p2.label.location") + '</span><b class="gff-code">' + (addr === P2.NO_LOC ? t("p2.noLoc") : addr) + "</b></div></div>";
+    var li = P2.locInfo(it.tent, addr);
+    var code = addr === P2.NO_LOC ? "000000" : li.code;
+    return '<div class="p2-label p2-label-tool">' +
+      '<div class="p2-label-desc">' + (esc(it.desc) || "&nbsp;") + "</div>" +
+      '<div class="p2-label-ids"><span class="p2-label-pn">' + esc(it.pn || "—") + '</span><span class="p2-label-cemb">' + esc(it.cemb) + (asset && asset !== "—" ? " · " + esc(asset) : "") + "</span></div>" +
+      '<div class="p2-label-code-row"><span class="p2-label-lim">' + t("p2.label.min") + (it.min == null || it.min === "" ? "—" : it.min) + '</span><span class="p2-label-bar">' + P2.barcode(code, 30) + "</span>" +
+      '<span class="p2-label-lim">' + t("p2.label.max") + (it.max == null || it.max === "" ? "—" : it.max) + "</span></div>" +
+      '<div class="p2-label-num">' + code + "</div></div>";
   };
+  /* Location label: same layout as Figure 11 (p.56), with the shelf in place of the tool. */
   U.locLabel = function (tent, addr) {
     var li = P2.locInfo(tent, addr);
     var cab = li.cab ? P2.cabinet(li.cab, tent) : null;
-    return '<div class="p2-label p2-label-loc"><div class="p2-label-head"><img src="../../shared/img/embraer-logo-blue.svg" alt="Embraer"><span>' + t("p2.label.loc") + " · " + tent + "</span></div>" +
-      '<div class="p2-label-addr gff-code">' + (addr === P2.NO_LOC ? t("p2.noLoc") : li.cab + " · " + li.shelf) + "</div>" +
-      '<div class="p2-label-desc">' + esc(cab ? U.lang(cab) : li.desc) + "</div>" +
-      P2.barcode(li.code, 34) +
-      '<div class="p2-label-foot"><span>' + t("p2.locCode") + '</span><b class="gff-code">' + li.code + "</b></div></div>";
+    return '<div class="p2-label p2-label-loc">' +
+      '<div class="p2-label-desc">' + esc(li.desc || (cab ? U.lang(cab) : "")) + "</div>" +
+      '<div class="p2-label-ids"><span class="p2-label-pn">' + (addr === P2.NO_LOC ? t("p2.noLoc") : esc(addr)) + '</span><span class="p2-label-cemb">' + esc(tent) + "</span></div>" +
+      '<div class="p2-label-code-row"><span class="p2-label-lim"></span><span class="p2-label-bar">' + P2.barcode(li.code, 30) + '</span><span class="p2-label-lim"></span></div>' +
+      '<div class="p2-label-num">' + li.code + "</div></div>";
   };
   U.printModal = function (html, count) {
     U.modal({
