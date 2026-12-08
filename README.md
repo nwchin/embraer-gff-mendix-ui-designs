@@ -49,7 +49,7 @@ Defined by Embraer in **Personas_e_Locais_GFF 2.pptx** (Dec 2026; EN copy and no
 
 The deck calls the Logistics-context tent the **Tenda FOE** (FOE Tent); the P6 kiosk now uses that name.
 
-**Open with Embraer** (full list in the personas notes): P6 self-service at the kiosk vs. the deck giving P6 view-only and L07 to P2 · who works the U01 machining request queue (menu item "Solicitações de usinagem" under P2's Machining Tent group is our assumption) · reports/home (REQ_FUN_07–23) not in the deck, kept on P1 for now · CDU-M01 not assigned to anyone.
+**Open with Embraer** (full list in the personas notes): P6 self-service at the kiosk vs. the deck giving P6 view-only and L07 to P2 · who works the U01 machining request queue (menu item "Solicitações de usinagem" under P2's Machining Tent group is our assumption) · reports/home (REQ_FUN_07–23) not in the deck, kept on P1 for now · CDU-M01 not assigned to anyone. · L13 Transferir Ferramentas: actor is Operador but step P08 says the Gestor presses Transferir, so who performs it? · L13 credits the destination at "SEM ESTOQUE" while D01 calls the default location "Sem Local": same location? · Should stock above the D16 maximum suggest reallocating the excess to another tent (removed from the prototype, not in the RFP)?
 
 To change a persona, edit `persona.pX.name` / `persona.pX.summary` in `shared/i18n/strings.js` (both languages) and its entry in `shared/data/personas.js` (status, menu, sample user, pending tiles). The hub, the persona switcher and the menus update from those two files.
 
@@ -63,11 +63,12 @@ Desktop SaaS dashboard (collapsible Deep Blue sidebar). Sources: deck P2 use cas
 |---|---|---|
 | Dashboard | `index.html` | KPI cards (Este mês, Shopfloor/Manut., Alertas, FOE), stock alerts, cabinet occupancy, daily movements, recent movements |
 | Saldo em estoque | `stock.html` | D15/D16 grid: CEMB/PN, descrição, locais, saldo vs mín/máx, empr., manut., último empréstimo, flag |
-| Ferramenta | `tool.html?cemb=` | Per-asset rows (status, request, data últ. mov.), min/max −/+ steppers, locations, transfer (L13), request, deactivate/reactivate (L20) |
+| Ferramenta | `tool.html?cemb=` | Per-asset rows (status, request, data últ. mov.), min/max −/+ steppers, locations, shortcut to Transferências with the item preselected, request, deactivate/reactivate (L20) |
 | Mapa da tenda | `map.html` | Tent → cabinet → shelf → slot seat map with stock per slot (inferred, not in the deck) |
 | Entrada no estoque | `stock-entry.html` | D06/L06a tool or L04 kit entry, CEMB + SAP lookup, cabinet/shelf, live tool + shelf label preview |
 | Locais de estoque | `locations.html` | D01 location tree, add/edit/delete, move items between shelves, shelf label (L18) |
 | Etiquetas | `labels.html` | Tool, kit and location labels (L14/L18) |
+| Transferências | `transfers.html` | L13: origin tent + type (Ferramenta/Kit), Data Grid 2 multi-select of available items, destination tent, required Observação, Transferir. Items arrive at the destination in SEM ESTOQUE; history grid = Tabela de Transferência |
 
 Data and in-memory state: `p2-data.js` (sessionStorage; prototype bar "Reiniciar dados"). Failure state "SAP não encontrado" is a prototype-bar control on the entry screen.
 

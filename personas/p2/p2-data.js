@@ -109,9 +109,10 @@
     try { state = JSON.parse(sessionStorage.getItem(KEY) || "null"); } catch (e) { state = null; }
     state = state || { places: {}, minmax: {}, added: [], cabs: [], shelves: [], locEdit: {}, locDel: [], log: [], deactAdj: {}, requested: {} };
   }
+  function ensure() { state.transfers = state.transfers || []; }
   function save() { try { sessionStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* ignore */ } }
-  load();
-  P2.reset = function () { sessionStorage.removeItem(KEY); load(); };
+  load(); ensure();
+  P2.reset = function () { sessionStorage.removeItem(KEY); load(); ensure(); };
   P2.state = function () { return state; };
   P2.save = save;
 
@@ -223,6 +224,31 @@
       if (it.deact) rows.push({ asset: "—", qty: it.deact, status: "deact", req: "", date: day(11), loc: "" });
     }
     return rows;
+  };
+
+  /* --- Transfers (CDU-L13) ---------------------------------------------- */
+  // L13 P09–P10: items leave the origin tent and are credited at the destination in "SEM ESTOQUE"
+  // (RFP L13 wording; D01 calls the same location "Sem Local", modelled here as P2.NO_LOC).
+  P2.transfers = function () {
+    var base = [{ id: "TR-0412", at: "2026-12-08T08:31:00", from: "F107/1", to: "F055/1", type: "tool", note: "Excedente de insertos para a usinagem do F55.", user: "152877",
+      lines: [{ cemb: "6600405", asset: "—", loc: "A05-P01", qty: 6 }] }];
+    return state.transfers.concat(base);
+  };
+  P2.transfer = function (from, to, type, lines, note) {
+    var id = "TR-" + String(413 + state.transfers.length).padStart(4, "0");
+    lines.forEach(function (l) {
+      var it = P2.item(l.cemb, from); if (!it) return;
+      P2.takeFrom(it, l.loc, l.qty);
+      if (P2.tents.some(function (x) { return x.code === to; })) {           // one of this operator's tents: show it arriving
+        var dst = P2.item(l.cemb, to);
+        if (!dst) { var c = JSON.parse(JSON.stringify(it)); c.tent = to; c.places = []; c.loaned = 0; c.maint = 0; c.deact = 0; P2.addItem(c); dst = P2.item(l.cemb, to); }
+        P2.putAt(dst, P2.NO_LOC, l.qty);
+      }
+      P2.log("transfer", l.cemb, l.qty, l.loc);
+    });
+    state.transfers.unshift({ id: id, at: new Date().toISOString().slice(0, 19), from: from, to: to, type: type, note: note, user: "152877", lines: lines });
+    save();
+    return id;
   };
 
   /* --- Movements (D18 / L09) --------------------------------------------- */

@@ -163,30 +163,7 @@
   };
 
   /* --- Reallocate to another tent (L13) ------------------------------------ */
-  U.transferModal = function (it, done) {
-    var excess = Math.max(0, it.ok - it.max) || Math.min(it.ok, 1);
-    var tents = P2.otherTents.concat(P2.tents.filter(function (x) { return x.code !== it.tent; }));
-    U.modal({
-      icon: "arrows-retweet", title: t("p2.transfer.title"),
-      body: '<p class="p2-modal-lead"><span class="gff-code">' + it.cemb + "</span> · " + esc(it.desc) + "<br>" +
-        '<span class="text-muted">' + t("p2.transfer.have", { ok: it.ok, max: it.max }) + "</span></p>" +
-        '<div class="mx-dropdown form-group no-columns"><label class="control-label" for="tr-tent">' + t("p2.transfer.dest") + "</label>" +
-        '<select class="form-control" id="tr-tent">' + tents.map(function (x) { return '<option value="' + x.code + '">' + x.code + " · " + esc(x.name) + "</option>"; }).join("") + "</select></div>" +
-        '<div class="mx-textbox form-group no-columns p2-narrow"><label class="control-label" for="tr-qty">' + t("p2.qty") + "</label>" +
-        '<input class="form-control" id="tr-qty" type="number" min="1" value="' + excess + '"></div>' +
-        '<div class="mx-textbox form-group no-columns"><label class="control-label" for="tr-note">' + t("p2.transfer.note") + "</label>" +
-        '<input class="form-control" id="tr-note" type="text" placeholder="' + t("p2.optional") + '"></div>',
-      buttons: [{ label: t("action.cancel") }, { label: t("p2.transfer.confirm"), cls: "btn-primary", icon: "checkmark", onClick: function (dlg) {
-        var q = Math.max(1, parseInt(U.$("#tr-qty", dlg).value, 10) || 1), dest = U.$("#tr-tent", dlg).value, left = q;
-        it.places.slice().sort(function (a, b) { return b.qty - a.qty; }).forEach(function (p) {
-          if (left > 0) { var d = Math.min(p.qty, left); P2.takeFrom(P2.item(it.cemb, it.tent), p.loc, d); left -= d; }
-        });
-        P2.log("transfer", it.cemb, q, dest);
-        SH.toast("p2.toast.transferred", { n: q, tent: dest }, "success");
-        if (done) done();
-      } }]
-    });
-  };
+
 
   /* --- Request new tools (shortage) ---------------------------------------- */
   U.requestModal = function (it, done) {
