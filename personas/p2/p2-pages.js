@@ -354,14 +354,19 @@
     }
     var addrOf = function (c, s) { return c.none ? P2.NO_LOC : c.id + "-" + s; };
     function cabStats(c) {
-      var units = 0, used = 0, alertN = 0;
-      c.shelves.forEach(function (s) { P2.placementsAt(tent, addrOf(c, s)).forEach(function (p) { used++; units += p.qty; if (p.item.flag !== "ok") alertN++; }); });
-      return { units: units, used: used, cap: c.shelves.length * P2.SLOTS, alertN: alertN };
+      // Badges count distinct Embraer codes stored in this cabinet whose tent balance (D16) is below min / above max
+      var units = 0, used = 0, low = {}, over = {};
+      c.shelves.forEach(function (s) { P2.placementsAt(tent, addrOf(c, s)).forEach(function (p) {
+        used++; units += p.qty;
+        if (p.item.flag === "low") low[p.item.cemb] = 1; else if (p.item.flag === "over") over[p.item.cemb] = 1;
+      }); });
+      return { units: units, used: used, cap: c.shelves.length * P2.SLOTS, low: Object.keys(low).length, over: Object.keys(over).length };
     }
     var left = cabs.map(function (c) {
       var s = cabStats(c), pct = Math.round(s.used / s.cap * 100);
       return '<button type="button" class="p2-cabcard' + (c.id === cab.id ? " is-on" : "") + (c.none ? " is-none" : "") + '" data-cab="' + c.id + '"><div class="p2-cabcard-top"><b class="gff-code">' + (c.none ? "—" : c.id) + "</b><span>" + esc(c.name) + "</span>" +
-        (s.alertN ? '<span class="p2-dot-alert">' + ic("alert-triangle", true) + s.alertN + "</span>" : "") + '</div><div class="p2-occ-bar"><span style="width:' + pct + '%"></span></div><div class="p2-occ-sub"><span>' + N(s.units) + " " + t("p2.units") + "</span><span>" + pct + "%</span></div></button>";
+        (s.low ? '<span class="p2-cnt p2-cnt-low" title="' + t("p2.map.lowN", { n: s.low }) + '">▼ ' + s.low + "</span>" : "") +
+        (s.over ? '<span class="p2-cnt p2-cnt-over" title="' + t("p2.map.overN", { n: s.over }) + '">▲ ' + s.over + "</span>" : "") + '</div><div class="p2-occ-bar"><span style="width:' + pct + '%"></span></div><div class="p2-occ-sub"><span>' + N(s.units) + " " + t("p2.units") + "</span><span>" + pct + "%</span></div></button>";
     }).join("");
 
     var cabStat = cabStats(cab);
@@ -389,9 +394,11 @@
     page.innerHTML = U.header(t("nav.stock") + " · " + t("p2.inferred"), t("nav.locationMap"),
         U.btn(t("p2.act.entry"), "btn-primary", "add-circle", 'data-go="stock-entry.html"') + U.btn(t("nav.locations"), "btn-default", "cog", 'data-go="locations.html"'),
         t("p2.map.sub")) +
-      '<div class="p2-toolbar-top p2-toolbar-split">' + U.tentSelect() + '<nav class="p2-crumbs" aria-label="breadcrumb"><span class="p2-crumb-tent">' + ic("camping-tent") + " " + tent + "</span>" + ic("chevron-right") +
-        "<span>" + (cab.none ? t("p2.noLoc") : cab.id + " · " + esc(cab.name)) + "</span>" + ic("chevron-right") + '<b class="gff-code">' + (cab.none ? "—" : mapSel.shelf) + "</b></nav>" + U.legend() + '<span class="p2-lg-empty p2-legend-i"><i></i>' + t("p2.slot.empty") + "</span></div>" +
-      '<div class="p2-map"><aside class="gff-card p2-card p2-map-left"><h2 class="p2-h2">' + t("p2.cabinets") + '</h2><div class="p2-cablist">' + left + "</div></aside>" +
+      '<div class="p2-toolbar-top p2-toolbar-split">' + U.tentSelect() + U.legend() + '<span class="p2-lg-empty p2-legend-i"><i></i>' + t("p2.slot.empty") + "</span></div>" +
+      '<div class="p2-map"><aside class="gff-card p2-card p2-map-left"><h2 class="p2-h2">' + t("p2.cabinets") + '</h2><div class="p2-cablist">' + left + "</div>" +
+        '<dl class="p2-maplegend"><dt><span class="p2-cnt p2-cnt-low">▼ 2</span></dt><dd>' + t("p2.map.lg.low") + "</dd>" +
+        '<dt><span class="p2-cnt p2-cnt-over">▲ 1</span></dt><dd>' + t("p2.map.lg.over") + "</dd>" +
+        '<dt><span class="p2-occ-bar p2-occ-bar-lg"><span style="width:60%"></span></span></dt><dd>' + t("p2.map.lg.occ") + "</dd></dl></aside>" +
       '<section class="gff-card p2-card p2-map-center" aria-label="' + t("p2.cabinet") + '"><div class="p2-card-head"><h2 class="p2-h2">' + (cab.none ? t("p2.noLoc") : cab.id + " · " + esc(cab.name)) + '</h2><span class="p2-sub">' + t("p2.map.stats", { used: cabStat.used, cap: cabStat.cap, units: N(cabStat.units) }) + '</span></div><div class="p2-cabinet">' + shelves + "</div></section>" +
       '<aside class="gff-card p2-card p2-map-right">' + insp + "</aside></div>";
 

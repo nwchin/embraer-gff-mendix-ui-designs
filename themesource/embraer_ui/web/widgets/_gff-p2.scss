@@ -282,3 +282,16 @@ body > .modal-dialog.mx-dialog.p2-modal { width: min(520px, 92vw);
     .tab-pane:not(.active) { display: none; }
 }
 #dg-history .widget-dropdown-filter { min-width: 168px; }
+
+/* Tent map: cabinet badges (distinct codes below min / above max) + legend in the cabinet panel */
+.p2-cnt { display: inline-flex; align-items: center; padding: 0 6px; border-radius: var(--border-radius-sm); font-size: var(--font-size-small); font-weight: var(--font-weight-semibold); line-height: 18px; white-space: nowrap; }
+.p2-cnt-low { background: var(--interactive-red); color: var(--brand-danger); }
+.p2-cnt-over { background: var(--interactive-yellow); color: var(--brand-warning); }
+.p2-cabcard-top .p2-cnt + .p2-cnt { margin-left: -4px; }
+.p2-maplegend {
+    display: grid; grid-template-columns: 48px 1fr; gap: var(--spacing-xs) var(--spacing-sm); align-items: center;
+    margin: var(--spacing-md) 0 0; padding-top: var(--spacing-md); border-top: 1px solid var(--grey-1);
+    font-size: var(--font-size-small); color: var(--font-color-detail);
+    dt { margin: 0; } dd { margin: 0; line-height: 1.3; }
+    .p2-occ-bar-lg { display: block; width: 40px; margin: 0; }
+}
