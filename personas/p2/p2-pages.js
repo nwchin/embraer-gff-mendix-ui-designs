@@ -145,7 +145,7 @@
           cell: function (it) { return '<span class="p2-bal"><b class="p2-bal-n">' + it.ok + "</b>" + U.meter(it) + "</span>"; } },
         { id: "min", title: t("p2.col.min"), align: "right", width: "68px", sort: function (it) { return it.min; }, cell: function (it) { return it.min; } },
         { id: "max", title: t("p2.col.max"), align: "right", width: "72px", sort: function (it) { return it.max; }, cell: function (it) { return it.max; } },
-        { id: "loan", title: t("p2.col.loaned"), align: "right", width: "76px", sort: function (it) { return it.loaned; }, cell: function (it) { return zero(it.loaned); } },
+        { id: "loan", title: t("p2.col.loaned"), align: "right", width: "92px", sort: function (it) { return it.loaned; }, cell: function (it) { return zero(it.loaned); } },
         { id: "maint", title: t("p2.col.maint"), align: "right", width: "88px", sort: function (it) { return it.maint; }, cell: function (it) { return zero(it.maint); } },
         { id: "last", title: t("p2.col.lastLoan"), width: "132px", sort: function (it) { return it.last || ""; }, cell: function (it) { return U.d(it.last); } },
         { id: "st", title: t("p2.col.status"), width: "150px", custom: true, sort: function (it) { return it.flag; }, cell: function (it) { return U.flag(it.flag); } }

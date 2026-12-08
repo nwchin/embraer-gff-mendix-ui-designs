@@ -7011,29 +7011,30 @@ span.p2-sub {
   background: var(--grey-1);
 }
 
-.p2-meter-band {
-  position: absolute;
-  top: -3px;
-  bottom: -3px;
-  border: 1.5px solid var(--grey-3);
-  border-radius: var(--border-radius-sm);
-  opacity: 0.55;
-}
-
 .p2-meter-fill {
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
+  height: 100%;
   border-radius: var(--border-radius-full);
   background: var(--brand-primary);
 }
 
-.p2-meter-low .p2-meter-fill {
+.p2-meter-tick {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--grey-3);
+}
+
+.p2-meter-tick--max {
+  left: 80%;
+}
+
+.p2-meter--below .p2-meter-fill {
   background: var(--brand-danger);
 }
 
-.p2-meter-over .p2-meter-fill {
+.p2-meter--above .p2-meter-fill {
   background: var(--brand-warning);
 }
 

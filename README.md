@@ -106,6 +106,10 @@ The language toggle is designed as a real feature, since GFF must run in Brazil 
 
 Any tabular list (stock, assets, alerts, shelf contents...) is built with `GFF_GRID.mount(host, cfg)` from `shared/js/gff-datagrid.js`, which renders the Data Grid 2 DOM exactly as in the Atlas page https://atlasdesignsystem.mendixcloud.com/p/datagrid-2 (`.widget-datagrid` > top bar, `header-filters`, `.widget-datagrid-grid` with head/body, footer with the "n of total" status). Do not hand-build `<table>` or custom grids. Columns map to Data Grid 2 columns (sortable, resizable, hideable via the column selector), search and drop-down filters map to Text/Drop-down filter widgets, `selectable: "multi"` stands in for row selection and `clickable` for the on-click action. Style tweaks go in `_gff-p2.scss` / `_data-grid-2.scss` using tokens. Not in the pasted reference HTML, so approximated: sort-direction icons, filter-type menu, column-selector menu.
 
+### Min/max balance bar (P2) in Mendix
+
+The stock balance bar (`U.meter` in `personas/p2/p2-ui.js`, styles `.p2-meter*` in `_gff-p2.scss`) is plain divs so it can be built with the Marketplace **HTML Element** widget plus Atlas SCSS, with no custom pluggable widget. Scale ceiling = Max × 1.25, so the Max tick is fixed at 80% in SCSS. Per row, Mendix supplies three values: class `p2-meter--{below|within|above}` (enum), fill `style="width:{BalancePct}%"` with BalancePct = min(100, Balance / (Max × 1.25) × 100), and min tick `style="left:{MinPct}%"` with MinPct = Min / (Max × 1.25) × 100. The full markup is in the code comment above `U.meter`.
+
 ## Building a new screen
 
 1. Copy `personas/_template/screen.html` to `personas/pX/<flow>-<step>.html`.

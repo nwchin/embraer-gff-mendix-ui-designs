@@ -102,12 +102,14 @@ span.p2-sub { display: inline; }
 .p2-bal { display: flex; align-items: center; gap: var(--spacing-sm); .p2-bal-n { min-width: 28px; text-align: right; font-size: var(--font-size-large); font-variant-numeric: tabular-nums; } }
 
 // --- Quantity meter (balance vs min/max band) -----------------------------------------
+// Min/max balance bar: plain divs, one inline width/left each (Mendix HTML Element widget friendly)
 .p2-meter { flex: 1; min-width: 80px; max-width: 150px; }
 .p2-meter-track { position: relative; height: 8px; border-radius: var(--border-radius-full); background: var(--grey-1); }
-.p2-meter-band { position: absolute; top: -3px; bottom: -3px; border: 1.5px solid var(--grey-3); border-radius: var(--border-radius-sm); opacity: .55; }
-.p2-meter-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: var(--border-radius-full); background: var(--brand-primary); }
-.p2-meter-low .p2-meter-fill { background: var(--brand-danger); }
-.p2-meter-over .p2-meter-fill { background: var(--brand-warning); }
+.p2-meter-fill { height: 100%; border-radius: var(--border-radius-full); background: var(--brand-primary); }
+.p2-meter-tick { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--grey-3); }
+.p2-meter-tick--max { left: 80%; }
+.p2-meter--below .p2-meter-fill { background: var(--brand-danger); }
+.p2-meter--above .p2-meter-fill { background: var(--brand-warning); }
 .p2-minmax-meter { margin-top: var(--spacing-md); .p2-meter { max-width: none; margin-bottom: 6px; } }
 
 // --- Filters ----------------------------------------------------------------------------
