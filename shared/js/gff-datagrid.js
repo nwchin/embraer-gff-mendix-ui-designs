@@ -31,7 +31,8 @@
                    sort: function (row) {…}, cell: function (row) → html, custom: bool, wrap: bool }],
        rows: [...], rowKey: function (row), selectedKeys: [key…], onRowClick: function (row, ev),
        filters: [{ type:"text", placeholder, value, text: function (row) → string },
-                 { type:"dropdown", label, options:[{value,label}], match: function (row, value) }],
+                 { type:"dropdown", label, options:[{value,label}], match: function (row, value) },
+                 { type:"date", label, from: "YYYY-MM-DD", date: function (row) → ISO date }],
        topStart: html, topEnd: html, emptyKey: "app.empty"
      });
      g.setRows(rows); g.selected() → rows; g.refresh();
@@ -52,9 +53,9 @@
 
   function mount(host, cfg) {
     var uid = "gffdg" + (++seq);
-    var st = { rows: cfg.rows || [], sort: null, text: {}, op: {}, drop: {}, hidden: {}, widths: {}, selected: {} };
+    var st = { rows: cfg.rows || [], sort: null, text: {}, op: {}, drop: {}, dfrom: {}, dto: {}, hidden: {}, widths: {}, selected: {} };
     (cfg.columns || []).forEach(function (c) { if (c.hidden) st.hidden[c.id] = true; });
-    (cfg.filters || []).forEach(function (f, i) { if (f.value) st.text[i] = f.value; });
+    (cfg.filters || []).forEach(function (f, i) { if (f.value) st.text[i] = f.value; if (f.from) st.dfrom[i] = f.from; });
     st.rows.forEach(function (r, ri) { var k = String(cfg.rowKey ? cfg.rowKey(r) : ri); if ((cfg.selectedKeys || []).indexOf(k) >= 0) st.selected[k] = r; });
     var cls = "widget-datagrid table-hover table-striped" + (cfg.selectable ? " widget-datagrid-selectable-rows widget-datagrid-selection-method-click" : "") + (cfg.clickable ? " gff-dg-clickable" : "");
 
@@ -72,6 +73,10 @@
           });
         }
         if (f.type === "dropdown" && st.drop[i] != null && st.drop[i] !== "") rows = rows.filter(function (r) { return f.match(r, st.drop[i]); });
+        if (f.type === "date" && (st.dfrom[i] || st.dto[i])) rows = rows.filter(function (r) {
+          var d = String(f.date(r) || "").slice(0, 10);
+          return (!st.dfrom[i] || d >= st.dfrom[i]) && (!st.dto[i] || d <= st.dto[i]);
+        });
       });
       if (st.sort) {
         var col = cfg.columns.filter(function (c) { return c.id === st.sort.id; })[0], dir = st.sort.dir === "asc" ? 1 : -1;
@@ -84,6 +89,13 @@
     }
 
     function filterHtml(f, i) {
+      // Date filter (approximation of the Mendix Date filter in "between" mode: from / to)
+      if (f.type === "date") {
+        return '<div class="filter-container gff-dg-date" data-fd="' + i + '" role="group" aria-label="' + esc(f.label || "") + '">' +
+          '<span class="gff-dg-date-lbl">' + esc(f.label || "") + "</span>" +
+          '<input class="form-control" type="date" data-k="from" aria-label="' + t("grid.from") + '" value="' + esc(st.dfrom[i] || "") + '">' +
+          '<span aria-hidden="true">–</span><input class="form-control" type="date" data-k="to" aria-label="' + t("grid.to") + '" value="' + esc(st.dto[i] || "") + '"></div>';
+      }
       if (f.type === "text") {
         var op = st.op[i] || "contains";
         return '<div class="filter-container" data-focusindex="' + i + '" data-f="' + i + '"><div class="filter-selector"><div class="filter-selector-content">' +
@@ -170,7 +182,13 @@
         h.addEventListener("click", go); h.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
       });
       // text filters
-      q(".filter-container").forEach(function (fc) {
+      q(".gff-dg-date").forEach(function (fc) {
+        var i = fc.dataset.fd;
+        Array.prototype.forEach.call(fc.querySelectorAll("input"), function (inp) {
+          inp.addEventListener("change", function () { if (inp.dataset.k === "from") st.dfrom[i] = inp.value; else st.dto[i] = inp.value; refreshBody(); });
+        });
+      });
+      q(".filter-container:not(.gff-dg-date)").forEach(function (fc) {
         var i = fc.dataset.f, input = fc.querySelector(".filter-input"), btn = fc.querySelector(".filter-selector-button"), ul = fc.querySelector(".filter-selectors");
         input.addEventListener("input", function () {
           st.text[i] = input.value;
@@ -187,7 +205,7 @@
         df.querySelector(".widget-dropdown-filter-clear").addEventListener("click", function (e) { e.stopPropagation(); st.drop[i] = ""; render(); });
         Array.prototype.forEach.call(pop.querySelectorAll("li"), function (li) { li.addEventListener("click", function () { st.drop[i] = li.dataset.v; render(); }); });
       });
-      var rs = root.querySelector("[data-reset]"); if (rs) rs.addEventListener("click", function () { st.text = {}; st.op = {}; st.drop = {}; render(); });
+      var rs = root.querySelector("[data-reset]"); if (rs) rs.addEventListener("click", function () { st.text = {}; st.op = {}; st.drop = {}; st.dfrom = {}; st.dto = {}; render(); });
       // column selector
       var cb = root.querySelector(".column-selector-button"), cul = root.querySelector(".column-selectors");
       cb.addEventListener("click", function (e) { e.stopPropagation(); closeMenus(cul); cul.classList.toggle("hidden"); cb.setAttribute("aria-expanded", String(!cul.classList.contains("hidden"))); });
@@ -252,6 +270,7 @@
     render();
     return {
       setRows: function (r) { st.rows = r; render(); },
+      setText: function (i, v) { st.text[i] = v; render(); },
       refresh: render,
       selected: function () { return Object.keys(st.selected).map(function (k) { return st.selected[k]; }); },
       clearSelection: function () { st.selected = {}; render(); },
@@ -263,13 +282,13 @@
 
   I.extend({
     "pt-BR": {
-      "grid.reset": "Limpar filtros", "grid.clear": "Limpar seleção", "grid.showOptions": "Mostrar opções", "grid.filterType": "Tipo de filtro",
+      "grid.reset": "Limpar filtros", "grid.from": "De", "grid.to": "Até", "grid.clear": "Limpar seleção", "grid.showOptions": "Mostrar opções", "grid.filterType": "Tipo de filtro",
       "grid.columnSelector": "Seletor de colunas", "grid.sortBy": "ordenar por {c}", "grid.pagination": "Paginação",
       "grid.of": "{n} de {total}", "grid.showing": "Exibindo {n} de {total}",
       "grid.op.contains": "Contém", "grid.op.startsWith": "Começa com", "grid.op.endsWith": "Termina com", "grid.op.equal": "Igual a"
     },
     "en": {
-      "grid.reset": "Reset", "grid.clear": "Clear selection", "grid.showOptions": "Show options", "grid.filterType": "Select filter type",
+      "grid.reset": "Reset", "grid.from": "From", "grid.to": "To", "grid.clear": "Clear selection", "grid.showOptions": "Show options", "grid.filterType": "Select filter type",
       "grid.columnSelector": "Column selector", "grid.sortBy": "sort {c}", "grid.pagination": "Pagination",
       "grid.of": "{n} of {total}", "grid.showing": "Currently showing {n} of {total}",
       "grid.op.contains": "Contains", "grid.op.startsWith": "Starts with", "grid.op.endsWith": "Ends with", "grid.op.equal": "Equal"
