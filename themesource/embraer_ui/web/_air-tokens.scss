@@ -115,15 +115,14 @@
 // =====================================================================================================================
 //  AIR DESIGN SYSTEM — TYPOGRAPHY
 //  Source: air.embraer.com › Foundation › Typography (docs v1.12.0), "Typography Desktop" / "Typography Mobile" tables.
-//  Families (Air): body 'Roboto Flex, Roboto, sans-serif'; headings 'GT America, Roboto Flex, Roboto, sans-serif'.
-//  Headings are GT America Condensed Medium/500. GT America is commercial and not loaded here, so headings fall back
-//  to Roboto Flex; font-stretch 75% (its wdth axis) gives the condensed look.
+//  Families (Air): body and headings 'Roboto, sans-serif' (Air's GT America is dropped to avoid licensing).
+//  Headings are Roboto Medium/500 at font-stretch 75% (Roboto's wdth axis, 75-100%) for the condensed look.
 //  All tracking is 0. Mobile differs only in body xs (10/14) and H1 (64/72); breakpoint assumed at 767px.
 // =====================================================================================================================
 
 :root {
-    --air-font-family-body: "Roboto Flex", "Roboto", sans-serif;
-    --air-font-family-heading: "GT America", "Roboto Flex", "Roboto", sans-serif;
+    --air-font-family-body: "Roboto", sans-serif;
+    --air-font-family-heading: "Roboto", sans-serif;
     --air-font-stretch-heading: 75%; // Condensed
 
     --air-font-weight-light: 300;

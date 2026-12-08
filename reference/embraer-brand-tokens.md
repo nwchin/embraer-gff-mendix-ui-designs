@@ -3,7 +3,7 @@
 > **Update 7 Dec 2026 — colors now come from Embraer's Air Design System** (air.embraer.com, Foundation › Color, docs v1.12.0).
 > Values are in `themesource/embraer_ui/web/_air-tokens.scss` using Air's own CSS names (`--air-colors-{category}-{variant}`) plus `--air-{family}-{step}` primitives; `variables.scss` now points at those.
 > Key mapping: primary `#0540a1` (blue.700), secondary `#345cb8` (light-blue.600), sidebar/headings `#051b35` (blue.900), body text `#15161a`, neutrals = graphite scale, success `#3c743d`, warning `#6e5d1e`, danger `#bd4053`.
-> **Typography (7 Dec 2026) also follows Air:** Roboto Flex body; headings GT America Condensed Medium 500 (falls back to Roboto Flex at `font-stretch: 75%`, since GT America isn't loaded). Air scale: body xs 12/16, sm 14/20 (default), md 16/24, lg 18/28, xl 20/32, 2xl 22/36; H1 72/80, H2 56/60, H3 44/52, H4 32/40, H5 22/36, H6 20/32 (mobile: xs 10/14, H1 64/72). GFF uses H4 for page titles (`.mx-title`) and H5/H6 for section titles. Roboto Mono for codes is our choice (Air has no mono). The "Typography" section below is superseded.
+> **Typography (7 Dec 2026) also follows Air:** Roboto for body and headings (sans-serif fallback; GT America dropped to avoid licensing). Headings use Roboto Medium 500 at `font-stretch: 75%`. Air scale: body xs 12/16, sm 14/20 (default), md 16/24, lg 18/28, xl 20/32, 2xl 22/36; H1 72/80, H2 56/60, H3 44/52, H4 32/40, H5 22/36, H6 20/32 (mobile: xs 10/14, H1 64/72). GFF uses H4 for page titles (`.mx-title`) and H5/H6 for section titles. Roboto Mono for codes is our choice (Air has no mono). The "Typography" section below is superseded.
 > Still derived: input border (graphite.500, for 3:1 contrast) and tinted alert backgrounds (100 steps). Dark mode is unchanged. 
 > The tables below describe the earlier embraer.com palette and are kept for history.
 
@@ -43,22 +43,20 @@ The public site has no visible status colors, so ask Embraer for theirs when the
 
 ## Typography
 
-embraer.com uses **GT America** (Light, Regular, Compressed, Extended, Mono). It's a commercial font, so the Mendix app uses Google Fonts until Embraer confirms licensing:
+The app uses **Roboto** (free, Google Fonts) with generic `sans-serif` as fallback, so no font licence is needed. embraer.com's GT America is commercial and is not used.
 
-| GT America cut on embraer.com | Where | Google Fonts stand-in | GFF token |
-|---|---|---|---|
-| Light / Regular | Body copy | **Archivo** 400–500 | `--font-family-base` |
-| Compressed (500) | H1–H3 | **Archivo** with `font-stretch: 75%` (variable `wdth` axis) | `--font-stretch-heading` |
-| Extended | Small uppercase labels | **Archivo** with `font-stretch: 112%` | `--font-stretch-eyebrow` (`.text-eyebrow`) |
-| Mono | — | **IBM Plex Mono** | `--font-family-mono` (`.gff-code`) for T-codes, PNs, badge numbers, request numbers |
+| Use | Font | GFF token |
+|---|---|---|
+| Body copy | Roboto 400-500 | `--font-family-base` |
+| H1-H3 (condensed) | Roboto 500 with `font-stretch: 75%` (wdth axis 75-100%) | `--font-stretch-heading` |
+| Small uppercase labels | Roboto, no widening (wdth axis max is 100%) | `--font-stretch-eyebrow` (`.text-eyebrow`) |
+| Mono | Roboto Mono | `--font-family-mono` (`.gff-code`) for T-codes, PNs, badge numbers, request numbers |
 
-Import (set as `$font-family-import`, which the starter's `main.scss` emits as `@import url(...)`):
+Import (set as `$font-family-import`):
 
 ```
-https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=IBM+Plex+Mono:wght@400;500;600&display=swap
+https://fonts.googleapis.com/css2?family=Roboto:ital,wdth,wght@0,75..100,100..900;1,75..100,100..900&family=Roboto+Mono:wght@400;500;600&display=swap
 ```
-
-If Embraer can license GT America for the app, swap `--font-family-base` / `--font-family-heading` and drop the `font-stretch` tokens to `100%`.
 
 ## Atlas 4 (Mendix 11) mapping
 
