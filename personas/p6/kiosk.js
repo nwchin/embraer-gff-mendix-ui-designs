@@ -478,6 +478,7 @@
     var reqs = actionable();
     var checked = {};      // "<no>|<toolNo>" → { how, at }
     var result = null;
+    var collapsed = {};    // "<no>|<group>" -> true when collapsed (default expanded)
     function pending() {
       var out = [];
       reqs.forEach(function (r) { r.items.forEach(function (i) { if (i.st === "E") out.push(r.no + "|" + i.toolNo); }); });
@@ -521,7 +522,12 @@
             : ic("shipment-box") + '<span class="gff-kit-title">' + t("f.kit") + ' <span class="gff-code">' + k + "</span> · " + esc(kitName(k)) + "</span>";
           var list = groups[k];
           var kd = list.filter(function (i) { return checked[r.no + "|" + i.toolNo]; }).length;
-          html += '<section class="gff-kit"><div class="gff-kit-head">' + head + '<span class="gff-kit-meta">' + kd + "/" + list.length + '</span></div><ul class="gff-item-rows">' +
+          var gk = r.no + "|" + k, open = !collapsed[gk], gid = "ret-acc-" + (r.no + "-" + k).replace(/[^\w-]/g, "_");
+          html += '<section class="gff-kit gff-kit-acc widget-accordion-group ' + (open ? "widget-accordion-group-expanded" : "widget-accordion-group-collapsed") + '">' +
+            '<header class="widget-accordion-group-header"><button type="button" class="gff-kit-head widget-accordion-group-header-button widget-accordion-group-header-button-clickable" data-acc="' + esc(gk) + '" aria-expanded="' + open + '" aria-controls="' + gid + '">' + head +
+              '<span class="gff-kit-meta">' + kd + "/" + list.length + "</span>" +
+              '<svg class="widget-accordion-group-header-button-icon" width="16" height="16" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 23.41L4.29004 11.71L5.71004 10.29L16 20.59L26.29 10.29L27.71 11.71L16 23.41Z"></path></svg></button></header>' +
+            '<div class="widget-accordion-group-content-wrapper" id="' + gid + '"' + (open ? "" : " hidden") + '><ul class="gff-item-rows">' +
             list.map(function (i) {
               var key = r.no + "|" + i.toolNo, c = checked[key];
               var state = c ? (c.how === "rfid" ? t("ret.readAt", { t: timeOnly(c.at) }) : t("ret.manual", { t: timeOnly(c.at) })) : t("ret.pending");
@@ -530,13 +536,12 @@
                 '<span><span class="gff-item-desc">' + esc(i.desc) + '</span><br><span class="gff-item-meta"><span class="gff-code">' + i.toolNo + "</span> · " + t("f.qty") + " " + i.qty + "</span></span>" +
                 '<span class="gff-item-meta"><span class="gff-code">' + i.embraerCode + "</span><br>" + esc(i.pn) + "</span>" +
                 '<span class="gff-item-state">' + state + "</span></button></li>";
-            }).join("") + "</ul></section>";
+            }).join("") + "</ul></div></section>";
         });
       });
-      html += '<div class="gff-footer-bar"><span class="gff-ratio-text">' + t("ret.progress", { done: done, total: all.length }) + "</span>" +
-        '<div class="gff-footer-actions"><button type="button" class="btn mx-button btn-default" id="r-cancel">' + t("act.cancel") + "</button>" +
-        '<button type="button" class="btn mx-button btn-primary" id="r-finish">' + ic("checkmark-circle") + " <span>" + t("act.finishReturn") + "</span></button></div></div>";
-      $("#gff-page").innerHTML = html;
+      html += '<div class="gff-footer-bar gff-footer-float" role="region" aria-label="' + esc(t("ret.title")) + '"><div class="gff-footer-actions"><button type="button" class="btn mx-button btn-default" id="r-cancel">' + t("act.cancel") + "</button>" +
+        '<button type="button" class="btn mx-button btn-primary" id="r-finish">' + ic("checkmark-circle") + " <span>" + t("act.finishReturn") + '</span><span class="gff-btn-count">' + done + "/" + all.length + "</span></button></div></div>";
+      $("#gff-page").innerHTML = '<div class="gff-has-dock">' + html + "</div>";
 
       $("#back").addEventListener("click", function () { go("requests.html"); });
       $("#r-cancel").addEventListener("click", function () { go("requests.html"); });
@@ -544,6 +549,15 @@
       z.addEventListener("click", readNext);
       z.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); readNext(); } });
       $("#check-all").addEventListener("click", function () { pending().forEach(function (k) { if (!checked[k]) checked[k] = { how: "manual", at: new Date().toISOString() }; }); renderReturn(); });
+      $$(".gff-kit-head[data-acc]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var open = b.getAttribute("aria-expanded") !== "true", grp = b.closest(".widget-accordion-group");
+          collapsed[b.dataset.acc] = !open;
+          b.setAttribute("aria-expanded", open);
+          grp.classList.toggle("widget-accordion-group-expanded", open); grp.classList.toggle("widget-accordion-group-collapsed", !open);
+          document.getElementById(b.getAttribute("aria-controls")).hidden = !open;
+        });
+      });
       $$(".gff-item-row").forEach(function (b) {
         b.addEventListener("click", function () {
           var k = b.dataset.key;
