@@ -136,7 +136,7 @@ Token sources and the changes made to the starter are in `reference/embraer-bran
 ## Notes
 
 - **Brand values are provisional.** They come from embraer.com. Update them from the internal design system screenshots when we get them.
-- **Fonts:** Archivo and IBM Plex Mono load from Google Fonts. Offline, pages fall back to Helvetica/Arial.
+- **Fonts:** Roboto and Roboto Mono load from Google Fonts. Offline, pages fall back to Helvetica/Arial.
 - **Sample data is fictional** (names, badge numbers, codes). Formats follow the RFP and the current GFF screens.
 - `vendor/atlas/` is Mendix's Atlas CSS (from the Atlas Design System site, Poppins font-face removed) so widgets render like a Mendix 11 app. It's there for prototyping only.
 - Sources: RFP GFF Rev B.1 (PT and EN), onsite whiteboards Batches 1–3 (3 Dec 2026), Embraer deck Personas_e_Locais_GFF 2 (Dec 2026), GFF Personas.html.

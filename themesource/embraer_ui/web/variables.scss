@@ -16,8 +16,8 @@
 //  tinted notification/alert backgrounds use the 100 steps). Dark mode below still uses the old provisional palette.
 //
 //  TYPE
-//  Air Design System typography (see _air-tokens.scss): Roboto Flex for body, GT America Condensed Medium for headings
-//  (falls back to Roboto Flex at font-stretch 75% because GT America is commercial and not loaded). Air defines no
+//  Air Design System typography (see _air-tokens.scss): Roboto for body and headings (sans-serif fallback;
+//  headings use font-stretch 75% via Roboto's wdth axis). GT America is not used (commercial licence). Air defines no
 //  monospace face; [DERIVED] Roboto Mono for codes (T-codes, PNs, badge numbers).
 //  GFF usage of the heading scale (decided 7 Dec 2026): h1–h6 keep Air's exact sizes, but page titles (.mx-title)
 //  use Air H4 (32/40) and in-page section titles use H5/H6 (22/36, 20/32), since H1 = 72px is too large for
@@ -25,8 +25,8 @@
 // =====================================================================================================================
 
 // Font Family Import (Mendix: Atlas reads $font-family-import to emit the @import)
-$font-family-import: "https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&family=Roboto+Mono:wght@400;500;600&display=swap";
-$font-family-heading-import: false; // headings fall back to Roboto Flex (already imported); GT America is not loaded
+$font-family-import: "https://fonts.googleapis.com/css2?family=Roboto:ital,wdth,wght@0,75..100,100..900;1,75..100,100..900&family=Roboto+Mono:wght@400;500;600&display=swap";
+$font-family-heading-import: false; // headings use Roboto (already imported)
 
 :root {
     //*-- COLORS -----------------------------------------------------------------------------------------------------*\\
@@ -118,9 +118,9 @@ $font-family-heading-import: false; // headings fall back to Roboto Flex (alread
     --font-family-base: var(--air-font-family-body);
     --font-family-heading: var(--air-font-family-heading);
     --font-family-mono: "Roboto Mono", "SFMono-Regular", Consolas, monospace; // [DERIVED] Air has no mono face
-    --font-stretch-heading: var(--air-font-stretch-heading); // GT America Condensed feel
+    --font-stretch-heading: var(--air-font-stretch-heading); // condensed headings
     --font-stretch-label: 100%;
-    --font-stretch-eyebrow: 112%;  // [DERIVED] wide small labels (Roboto Flex wdth axis)
+    --font-stretch-eyebrow: 100%;  // [DERIVED] Roboto's wdth axis tops out at 100%, so no widening
 
     // Font Sizes
     --font-size-default: var(--air-font-size-body-sm);   // Air body sm 14/20

@@ -14,7 +14,7 @@
         font-weight: var(--font-weight-normal);
         line-height: var(--line-height-base); 
     }
-    // Embraer: Siemens Sans @font-face removed. Archivo / IBM Plex Mono load from Google Fonts ($font-family-import).
+    // Embraer: Siemens Sans @font-face removed. Roboto / Roboto Mono load from Google Fonts ($font-family-import).
 
     @media (max-width: var(--screen-sm-max)) {
         body,

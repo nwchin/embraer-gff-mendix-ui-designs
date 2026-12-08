@@ -79,7 +79,7 @@ h6,
 .h5,
 .h6 {
     font-family: var(--font-family-heading);
-    font-stretch: var(--font-stretch-heading); // Air: GT America Condensed (Roboto Flex 75% fallback)
+    font-stretch: var(--font-stretch-heading); // Air: condensed headings (Roboto wdth 75%)
     margin: var(--font-header-margin);
     color: var(--font-color-header);
     // line-height comes from each level's Air token (above)
