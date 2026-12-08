@@ -42,6 +42,11 @@
     "p2.stock.sub": ["Saldo por ferramenta na tenda, com faixa mínimo/máximo. Clique em uma linha para ver os ativos.", "Balance per tool in the tent against its min/max band. Click a row to see its assets."],
     "p2.stock.search": ["Buscar por CEMB, PN, SAP ou descrição", "Search by CEMB, PN, SAP or description"],
 
+    "p2.smv.sub": ["Entradas e saídas de ferramentas e kits na tenda, por período. Origem: CDU-D18 / CDU-L09.", "Tool and kit entries and exits in this tent, by period. Source: CDU-D18 / CDU-L09."],
+    "p2.smv.search": ["Código Embraer, PN ou descrição", "Embraer code, PN or description"], "p2.smv.trans": ["Transação", "Transaction"], "p2.smv.origin": ["Origem", "Origin"],
+    "p2.smv.in": ["ENTRADA", "ENTRY"], "p2.smv.out": ["SAÍDA", "EXIT"], "p2.smv.move": ["INTERNA", "INTERNAL"], "p2.smv.at": ["Data e hora", "Date and time"],
+    "p2.smv.loc": ["Local", "Location"], "p2.smv.dest": ["Local destino", "Destination"], "p2.smv.period": ["Período", "Period"], "p2.smv.empty": ["Nenhuma movimentação no período", "No movements in this period"],
+    "p2.smv.user": ["Usuário", "User"], "p2.smv.seeAll": ["Ver todas", "See all"], "p2.smv.toolLink": ["Movimentações", "Movements"], "p2.col.under": ["UnderSize", "UnderSize"],
     "p2.hist.tab": ["Histórico de solicitações", "Request history"],
     "p2.hist.noteQty": ["Ferramenta controlada por quantidade: o histórico é por Código Embraer (não identifica a unidade física). Origem: CDU-D12 / CDU-L08.", "Quantity-tracked tool: history is per Embraer code (the physical unit is not identified). Source: CDU-D12 / CDU-L08."],
     "p2.hist.noteAsset": ["Ferramenta numerada: cada linha mostra o ativo emprestado. Origem: CDU-D12 / CDU-L08.", "Numbered tool: each row shows the asset that was loaned. Source: CDU-D12 / CDU-L08."],

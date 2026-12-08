@@ -35,7 +35,7 @@
     ] },
     { key: "nav.stock", icon: "shipment-box", href: "#stock", children: [
       { key: "nav.stockEntry", href: "#stock-entry", cdu: "D06 / L06a" },
-      { key: "nav.stockIssue", href: "#stock-issue", cdu: "D07" },
+      // D07 Saída de Ferramenta no Estoque: on hold until Embraer confirms the stock-removal workflow (README)
       { key: "nav.stockBalance", href: "#stock-balance", cdu: "D15, D16" },
       { key: "nav.locationMap", href: "#location-map", cdu: "D15 by location (inferred, not in the deck)" },
       { key: "nav.movements", href: "#movements", cdu: "D18 / L09" },
@@ -77,7 +77,7 @@
   }
   var P2_LIVE = {
     "nav.stock": "stock.html", "nav.stockBalance": "stock.html", "nav.locationMap": "map.html", "nav.stockEntry": "stock-entry.html",
-    "nav.identification": "locations.html", "nav.locations": "locations.html", "nav.labels": "labels.html", "nav.transfers": "transfers.html"
+    "nav.identification": "locations.html", "nav.locations": "locations.html", "nav.labels": "labels.html", "nav.transfers": "transfers.html", "nav.movements": "movements.html"
   };
 
   window.GFF_PERSONAS = [
