@@ -5496,6 +5496,62 @@ h6,
   color: var(--font-color-detail);
   font-size: var(--font-size-default);
 }
+.gff-kit.gff-kit-acc .widget-accordion-group-header {
+  margin: 0;
+}
+.gff-kit.gff-kit-acc .gff-kit-head {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--border-color-default);
+  font: inherit;
+  text-align: left;
+  justify-content: flex-start;
+  cursor: pointer;
+  flex-wrap: nowrap;
+  min-height: 56px;
+  color: inherit;
+}
+.gff-kit.gff-kit-acc .gff-kit-head > *, .gff-kit.gff-kit-acc .gff-kit-head > [class*=mx-icon-] {
+  flex: 0 0 auto;
+}
+.gff-kit.gff-kit-acc .gff-kit-head > .gff-kit-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+  color: var(--font-color-header);
+}
+.gff-kit.gff-kit-acc .gff-kit-head .widget-accordion-group-header-button-icon {
+  width: 16px;
+  height: 16px;
+}
+.gff-kit.gff-kit-acc .gff-kit-head:hover, .gff-kit.gff-kit-acc .gff-kit-head:focus {
+  background: var(--air-colors-surface-neutral-lighter);
+  color: inherit;
+}
+.gff-kit.gff-kit-acc .gff-kit-head:hover > .gff-kit-title, .gff-kit.gff-kit-acc .gff-kit-head:hover > .gff-kit-title *, .gff-kit.gff-kit-acc .gff-kit-head:focus > .gff-kit-title, .gff-kit.gff-kit-acc .gff-kit-head:focus > .gff-kit-title * {
+  color: var(--font-color-header);
+}
+.gff-kit.gff-kit-acc .gff-kit-head:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: -2px;
+}
+.gff-kit.gff-kit-acc .gff-kit-head .widget-accordion-group-header-button-icon {
+  flex: 0 0 auto;
+  fill: var(--brand-primary);
+  transition: transform 0.15s;
+}
+.gff-kit.gff-kit-acc .gff-kit-head .gff-kit-meta {
+  padding: 2px 10px;
+  border-radius: var(--border-radius-full);
+  background: #fff;
+  border: 1px solid var(--border-color-default);
+}
+.gff-kit.gff-kit-acc.widget-accordion-group-expanded .gff-kit-head .widget-accordion-group-header-button-icon {
+  transform: rotate(180deg);
+}
+.gff-kit.gff-kit-acc.widget-accordion-group-collapsed .gff-kit-head {
+  border-bottom-color: transparent;
+}
 
 .gff-footer-bar {
   position: sticky;
