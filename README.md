@@ -55,6 +55,22 @@ To change a persona, edit `persona.pX.name` / `persona.pX.summary` in `shared/i1
 
 ## Flows
 
+### P2 · Operador de Tenda (`personas/p2/`)
+
+Desktop SaaS dashboard (collapsible Deep Blue sidebar). Sources: deck P2 use cases, RFP CDU-D01/D02/D06/D15/D16/L04/L13/L14/L18/L20, whiteboard (dashboard cards, Estoque D15 columns, "ferramenta" drill-in).
+
+| Screen | File | What it shows |
+|---|---|---|
+| Dashboard | `index.html` | KPI cards (Este mês, Shopfloor/Manut., Alertas, FOE), stock alerts, cabinet occupancy, daily movements, recent movements |
+| Saldo em estoque | `stock.html` | D15/D16 grid: CEMB/PN, descrição, locais, saldo vs mín/máx, empr., manut., último empréstimo, flag |
+| Ferramenta | `tool.html?cemb=` | Per-asset rows (status, request, data últ. mov.), min/max −/+ steppers, locations, transfer (L13), request, deactivate/reactivate (L20) |
+| Mapa da tenda | `map.html` | Tent → cabinet → shelf → slot seat map with stock per slot (inferred, not in the deck) |
+| Entrada no estoque | `stock-entry.html` | D06/L06a tool or L04 kit entry, CEMB + SAP lookup, cabinet/shelf, live tool + shelf label preview |
+| Locais de estoque | `locations.html` | D01 location tree, add/edit/delete, move items between shelves, shelf label (L18) |
+| Etiquetas | `labels.html` | Tool, kit and location labels (L14/L18) |
+
+Data and in-memory state: `p2-data.js` (sessionStorage; prototype bar "Reiniciar dados"). Failure state "SAP não encontrado" is a prototype-bar control on the entry screen.
+
 ### P6 · FOE Tent kiosk (`personas/p6/`)
 
 Shared touch kiosk in the FOE Tent (Logistics context) where P6 (Produção) checks work kits and tools out and back in. Sources: RFP CDU-L07 (loan request), L08 (loan list fields), L10 (kit items), L13 (transfer); whiteboard Batch 1.

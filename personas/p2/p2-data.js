@@ -1,0 +1,260 @@
+/* ============================================================================
+   P2 · Operador de Tenda — sample data + in-memory store (prototype only)
+   ----------------------------------------------------------------------------
+   FICTIONAL data shaped like the RFP tables:
+     D01  Local do estoque ........ Código do local (6 dígitos), Descrição (50), Tipo (B/C/O/K/M/N)
+     D02  Ferramenta no local ..... Código Embraer / PN, UnderSize, Saldo atual, Estoque mín./máx.
+     D06  Entrada no estoque ...... Tenda, Código Embraer (≤9), Local, Quantidade (≤5), Usuário, datas
+     D15  Consultar estoque ....... Código Embraer, PN, Tipo/Descrição do local, Nº solicitação, UnderSize, Saldo, mín., máx.
+     D16  Saldo em estoque ........ Saldo por tipo de local e UnderSize
+     L04  Kits .................... Código do kit, Descrição, Local físico (F107/1), Localização no estoque, Responsáveis
+   Whiteboard (P2 · D15): CEMB, PN, Desc, Local(is), Qtd/Mín/Máx, Data do último empréstimo,
+   Qtd máx., Qtd OK, Qtd emprestada; drill-in "ferramenta": CEMB, Ativo, Qtd, Status, Request, Data últ. mov.
+
+   GUESSED (not in the RFP/deck): Tent → Cabinet → Shelf → Slot hierarchy (the RFP only has a flat
+   "Local do estoque"); 6-digit code = cabinet(3) + shelf(3); the Código SAP field on entry.
+   State lives in sessionStorage so edits survive between pages; "Reiniciar dados" clears it.
+   ========================================================================== */
+(function () {
+  var D = window.GFF_DATA || (window.GFF_DATA = {});
+  var P2 = window.P2 = {};
+  var KEY = "gff.p2.state.v1";
+  var TODAY = new Date("2026-12-08T10:30:00");
+  P2.today = TODAY;
+
+  /* --- Tents the operator is responsible for ----------------------------- */
+  P2.tents = [
+    { code: "F107/1", name: "Usinagem – Prédio F107" },
+    { code: "F107/2", name: "Usinagem – Prédio F107 (2º turno)" }
+  ];
+  // Other tents stock can be reallocated to (L13)
+  P2.otherTents = [
+    { code: "F055/1", name: "Usinagem – Prédio F55" },
+    { code: "L210/1", name: "Logística – Pronta entrega" },
+    { code: "K330/1", name: "Kits do setor – Montagem estrutural" }
+  ];
+  P2.locTypes = { B: "BOA", C: "CEGA", O: "OBSOLETO", K: "KIT DE ARMAZENAMENTO", M: "MONTADO", N: "NUMERADO" };
+  P2.SLOTS = 6;     // positions per shelf (seat-map columns)
+  P2.NO_LOC = "SEM"; // RFP D01: every tent must have a "Sem Local" location
+
+  /* --- Cabinets (armários) ----------------------------------------------- */
+  P2.baseCabinets = [
+    { id: "A01", tent: "F107/1", pt: "Fresas de topo", en: "End mills", shelves: 5, type: "B" },
+    { id: "A02", tent: "F107/1", pt: "Brocas", en: "Drills", shelves: 4, type: "B" },
+    { id: "A03", tent: "F107/1", pt: "Alargadores e machos", en: "Reamers and taps", shelves: 4, type: "B" },
+    { id: "A04", tent: "F107/1", pt: "Kits de ferramentas", en: "Tool kits", shelves: 3, type: "K" },
+    { id: "A05", tent: "F107/1", pt: "Insertos e porta-ferramentas", en: "Inserts and holders", shelves: 4, type: "B" },
+    { id: "B01", tent: "F107/2", pt: "Fresas e brocas", en: "Mills and drills", shelves: 4, type: "B" },
+    { id: "B02", tent: "F107/2", pt: "Porta-ferramentas", en: "Tool holders", shelves: 3, type: "B" }
+  ];
+
+  /* --- Tools & kits (tent F107/1 unless noted) --------------------------- */
+  // places: [location address, slot 1..6, qty]
+  var T = [
+    ["9100412", "F6401-094-00,5", "Fresa topo inteiriça Ø9,5 mm", "A B", "1000456123", 8, 20, 4, 1, 0, "2026-12-08", [["A01-P01", 1, 4], ["A01-P01", 2, 2]], 4, 1, 0, 0],
+    ["7040398", "F6401-122-03,0", "Fresa topo raio 3,0 Ø12 mm", "A B", "1000456140", 3, 10, 3, 0, 0, "2026-12-08", [["A01-P02", 1, 2]], 2, 0, 0, 0],
+    ["8600157", "F1133-003", "Broca metal duro Ø5,1 mm", "", "1000398812", 6, 14, 5, 2, 0, "2026-12-07", [["A02-P01", 1, 6], ["A02-P01", 2, 5]], 11, 0, 0, 0],
+    ["9230884", "F6457-004-01,0", "Fresa esférica R1,0", "A F", "1000512207", 2, 6, 2, 1, 0, "2026-12-05", [], 0, 0, 0, 0],
+    ["7821305", "F6497-032-03,0", "Fresa topo Ø32 R3,0 insertos", "A F", "1000478831", 2, 5, 1, 1, 0, "2026-12-07", [["A01-P03", 1, 3]], 3, 1, 1, 0],
+    ["8050946", "F6497-046-03,0", "Fresa topo Ø46 R3,0 insertos", "A F", "1000478844", 1, 4, 1, 0, 0, "2026-12-04", [["A01-P03", 2, 1]], 1, 1, 0, 0],
+    ["7820471", "F2210-016", "Alargador Ø16 H7", "", "1000401175", 2, 6, 2, 0, 0, "2026-12-06", [["A03-P01", 1, 4]], 4, 0, 0, 0],
+    ["8213358", "F3105-M08", "Macho máquina M8x1,25", "", "1000401990", 4, 12, 6, 0, 0, "2026-12-08", [["A03-P02", 1, 5], ["A03-P02", 2, 4]], 9, 0, 0, 0],
+    ["8120550", "F1133-006", "Broca metal duro Ø6,0 mm", "", "1000398820", 5, 12, 2, 0, 0, "2026-11-28", [["A02-P02", 1, 8], ["A02-P02", 2, 7]], 15, 0, 0, 0],
+    ["8120551", "F1133-008", "Broca metal duro Ø8,0 mm", "", "1000398833", 4, 10, 1, 0, 1, "2026-11-30", [["A02-P03", 1, 14]], 14, 0, 0, 0],
+    ["7701234", "F2210-010", "Alargador Ø10 H7", "", "1000401102", 2, 5, 0, 0, 0, "2026-11-21", [["A03-P01", 2, 5], ["A03-P03", 1, 2]], 7, 0, 0, 0],
+    ["9340021", "F6401-080-00,5", "Fresa topo inteiriça Ø8,0 mm", "A B", "1000456101", 6, 16, 3, 1, 0, "2026-12-08", [["A01-P02", 2, 10]], 10, 0, 0, 0],
+    ["9340077", "F6420-012", "Fresa tórica Ø12 R2,0", "A", "1000456190", 3, 8, 2, 1, 0, "2026-12-07", [["A01-P04", 1, 2]], 2, 0, 0, 0],
+    ["6600311", "F3105-M06", "Macho máquina M6x1,0", "", "1000401955", 4, 10, 0, 0, 0, "2026-11-25", [["A03-P02", 3, 4]], 4, 0, 0, 0],
+    ["6600405", "F9010-063", "Inserto CNMG 120408 (caixa c/ 10)", "", "1000622018", 10, 40, 0, 0, 0, "2026-11-19", [["A05-P01", 1, 30], ["A05-P01", 2, 22]], 52, 0, 0, 0],
+    ["6600412", "F9010-064", "Inserto WNMG 080408 (caixa c/ 10)", "", "1000622031", 10, 40, 4, 0, 0, "2026-12-03", [["A05-P02", 1, 18]], 18, 0, 0, 0],
+    ["5500170", "F8201-040", "Porta-ferramenta HSK63A", "", "1000733400", 3, 8, 4, 0, 0, "2026-12-08", [["A05-P03", 1, 5]], 5, 1, 0, 0],
+    ["5500188", "F8201-041", "Porta-ferramenta ER32 L100", "", "1000733417", 4, 8, 3, 2, 0, "2026-12-06", [["A05-P03", 2, 3]], 3, 1, 0, 0],
+    ["9400010", "F6401-160-03,0", "Fresa topo Ø16 R3,0", "A B", "1000456222", 2, 5, 1, 0, 0, "2026-12-02", [[P2.NO_LOC, 1, 3]], 3, 0, 0, 0],
+    ["8800120", "F1133-012", "Broca metal duro Ø12,0 mm", "", "1000398870", 2, 6, 0, 0, 0, "2026-11-27", [[P2.NO_LOC, 2, 2]], 2, 0, 0, 0]
+  ];
+  // columns: cemb, pn, desc, und, sap, min, max, loan, maint, deact, last, places, (ok, numbered unused)
+  // numbered (individually tracked "Ativo") — flagged by the trailing field below
+  var NUMBERED = { "7821305": 1, "8050946": 1, "5500170": 1, "5500188": 1 };
+
+  var KITS = [
+    ["KT0231", "Kit furação estrutural — painel SG170", "SG170-67451", "J. Alves (148203)", "A04-P01", 1, "2026-12-08", 1, 0],
+    ["KT0232", "Kit fresamento — nervura SG190", "SG190-11208", "M. Costa (152100)", "A04-P01", 2, "2026-12-07", 0, 1],
+    ["KT0240", "Kit acabamento — fitting SG110", "SG110-20031", "R. Lima (153901)", "A04-P02", 1, "2026-11-30", 0, 0]
+  ];
+
+  function baseItems() {
+    var out = T.map(function (r) {
+      var places = r[11].map(function (p) { return { loc: p[0], slot: p[1], qty: p[2] }; });
+      return { kind: "tool", tent: "F107/1", cemb: r[0], pn: r[1], desc: r[2], under: r[3], sap: r[4], min: r[5], max: r[6],
+        loaned: r[7], maint: r[8], deact: r[9], last: r[10], places: places, numbered: !!NUMBERED[r[0]] };
+    });
+    KITS.forEach(function (k) {
+      out.push({ kind: "kit", tent: "F107/1", cemb: k[0], pn: k[2], desc: k[1], under: "", sap: "", min: 1, max: 2, loaned: k[7], maint: k[8], deact: 0,
+        last: k[6], owner: k[3], places: k[4] ? [{ loc: k[4], slot: 1, qty: k[5] }] : [], numbered: false });
+    });
+    // second tent (small sample)
+    [["9100412", "F6401-094-00,5", "Fresa topo inteiriça Ø9,5 mm", "A B", "1000456123", 4, 12, 3, 0, 0, "2026-12-05", [["B01-P01", 1, 6]]],
+     ["8600157", "F1133-003", "Broca metal duro Ø5,1 mm", "", "1000398812", 4, 10, 2, 0, 0, "2026-12-04", [["B01-P02", 1, 14]]],
+     ["5500170", "F8201-040", "Porta-ferramenta HSK63A", "", "1000733400", 2, 6, 1, 0, 0, "2026-12-02", [["B02-P01", 1, 1]]]
+    ].forEach(function (r) {
+      out.push({ kind: "tool", tent: "F107/2", cemb: r[0], pn: r[1], desc: r[2], under: r[3], sap: r[4], min: r[5], max: r[6], loaned: r[7], maint: r[8], deact: r[9],
+        last: r[10], places: r[11].map(function (p) { return { loc: p[0], slot: p[1], qty: p[2] }; }), numbered: false });
+    });
+    return out;
+  }
+
+  /* --- Store ------------------------------------------------------------- */
+  var state;
+  function load() {
+    try { state = JSON.parse(sessionStorage.getItem(KEY) || "null"); } catch (e) { state = null; }
+    state = state || { places: {}, minmax: {}, added: [], cabs: [], shelves: [], locEdit: {}, locDel: [], log: [], deactAdj: {}, requested: {} };
+  }
+  function save() { try { sessionStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* ignore */ } }
+  load();
+  P2.reset = function () { sessionStorage.removeItem(KEY); load(); };
+  P2.state = function () { return state; };
+  P2.save = save;
+
+  function sum(a) { return a.reduce(function (s, x) { return s + x.qty; }, 0); }
+
+  /** All items with store overrides applied and derived fields (ok, total, flag). */
+  P2.items = function (tent) {
+    var list = baseItems().concat(state.added);
+    list.forEach(function (it) {
+      var k = it.tent + "|" + it.cemb;
+      if (state.places[k]) it.places = state.places[k];
+      if (state.minmax[k]) { it.min = state.minmax[k][0]; it.max = state.minmax[k][1]; }
+      if (state.deactAdj[k]) it.deact += state.deactAdj[k];
+      it.key = k;
+      it.ok = sum(it.places);
+      it.total = it.ok + it.loaned + it.maint + it.deact;
+      it.flag = it.ok < it.min ? "low" : it.ok > it.max ? "over" : "ok";
+      it.requested = !!state.requested[k];
+    });
+    return tent ? list.filter(function (i) { return i.tent === tent; }) : list;
+  };
+  P2.item = function (cemb, tent) {
+    return P2.items(tent).filter(function (i) { return i.cemb === cemb; })[0];
+  };
+  P2.setPlaces = function (it, places) {
+    state.places[it.tent + "|" + it.cemb] = places.filter(function (p) { return p.qty > 0; }); save();
+  };
+  P2.setMinMax = function (it, min, max) { state.minmax[it.tent + "|" + it.cemb] = [min, max]; save(); };
+  P2.addItem = function (it) { state.added.push(it); save(); };
+  P2.markRequested = function (it) { state.requested[it.tent + "|" + it.cemb] = true; save(); };
+  P2.adjustDeact = function (it, delta) { var k = it.tent + "|" + it.cemb; state.deactAdj[k] = (state.deactAdj[k] || 0) + delta; save(); };
+
+  /** First free slot in a shelf (wraps if the shelf is full). */
+  P2.freeSlot = function (tent, loc, ignoreCemb) {
+    var used = {};
+    P2.items(tent).forEach(function (i) { i.places.forEach(function (p) { if (p.loc === loc) used[p.slot] = 1; }); });
+    for (var s = 1; s <= P2.SLOTS; s++) if (!used[s]) return s;
+    return P2.SLOTS;
+  };
+  /** Add qty of an item at a location (merges with an existing placement). */
+  P2.putAt = function (it, loc, qty, slot) {
+    var places = it.places.map(function (p) { return { loc: p.loc, slot: p.slot, qty: p.qty }; });
+    var ex = places.filter(function (p) { return p.loc === loc; })[0];
+    if (ex) ex.qty += qty; else places.push({ loc: loc, slot: slot || P2.freeSlot(it.tent, loc), qty: qty });
+    P2.setPlaces(it, places);
+  };
+  /** Remove qty of an item from a location. */
+  P2.takeFrom = function (it, loc, qty) {
+    var places = it.places.map(function (p) { return { loc: p.loc, slot: p.slot, qty: p.qty }; });
+    var left = qty;
+    places.forEach(function (p) { if (p.loc === loc && left > 0) { var d = Math.min(p.qty, left); p.qty -= d; left -= d; } });
+    P2.setPlaces(it, places);
+  };
+
+  /* --- Locations --------------------------------------------------------- */
+  P2.cabinets = function (tent) {
+    return P2.baseCabinets.concat(state.cabs).filter(function (c) { return !tent || c.tent === tent; });
+  };
+  P2.cabinet = function (id, tent) { return P2.cabinets(tent).filter(function (c) { return c.id === id; })[0]; };
+  P2.shelvesOf = function (cab) {
+    var list = [];
+    for (var i = 1; i <= cab.shelves; i++) list.push("P" + String(i).padStart(2, "0"));
+    state.shelves.forEach(function (s) { if (s.tent === cab.tent && s.cab === cab.id && list.indexOf(s.shelf) < 0) list.push(s.shelf); });
+    return list.filter(function (s) { return state.locDel.indexOf(cab.tent + "|" + cab.id + "-" + s) < 0; });
+  };
+  P2.addr = function (cab, shelf) { return cab + "-" + shelf; };
+  /** RFP D01: Código do local, 6 digits. Cabinet(3) + shelf(3). */
+  P2.code = function (addr) {
+    if (addr === P2.NO_LOC) return "000000";
+    var m = /^([A-Z])(\d+)-P(\d+)$/.exec(addr);
+    if (!m) return "000000";
+    return String(parseInt(m[2], 10)).padStart(3, "0") + String(parseInt(m[3], 10)).padStart(3, "0");
+  };
+  P2.locInfo = function (tent, addr) {
+    var ed = state.locEdit[tent + "|" + addr] || {};
+    if (addr === P2.NO_LOC) return { addr: addr, code: "000000", desc: ed.desc || "Sem Local", type: ed.type || "B", cab: null, shelf: null };
+    var cab = addr.split("-")[0], shelf = addr.split("-")[1], c = P2.cabinet(cab, tent);
+    var added = state.shelves.filter(function (s) { return s.tent === tent && s.cab === cab && s.shelf === shelf; })[0] || {};
+    return { addr: addr, code: P2.code(addr), cab: cab, shelf: shelf, tent: tent,
+      desc: ed.desc || added.desc || ((c ? (window.GFF_I18N.lang === "en" ? c.en : c.pt) : cab) + " · " + shelf),
+      type: ed.type || added.type || (c ? c.type : "B") };
+  };
+  P2.editLoc = function (tent, addr, desc, type) { state.locEdit[tent + "|" + addr] = { desc: desc, type: type }; save(); };
+  P2.addCabinet = function (c) { state.cabs.push(c); save(); };
+  P2.addShelf = function (tent, cab, shelf, desc, type) { state.shelves.push({ tent: tent, cab: cab, shelf: shelf, desc: desc, type: type }); save(); };
+  P2.delLoc = function (tent, addr) { state.locDel.push(tent + "|" + addr); save(); };
+  P2.placementsAt = function (tent, addr) {
+    var out = [];
+    P2.items(tent).forEach(function (it) { it.places.forEach(function (p) { if (p.loc === addr) out.push({ item: it, slot: p.slot, qty: p.qty }); }); });
+    return out;
+  };
+
+  /* --- Assets (whiteboard "ferramenta" drill-in) ------------------------- */
+  P2.requestNos = ["6480613", "6480640", "6480652", "6480655", "6480601"];
+  P2.assets = function (it) {
+    var rows = [], seed = parseInt(it.cemb.slice(-3), 10) || 7, n = 0;
+    function day(o) { var d = new Date(P2.today.getTime() - ((seed + o * 3) % 20) * 86400000); return d.toISOString().slice(0, 10); }
+    function id(i) { return "AT-" + it.cemb.slice(-4) + "-" + String(i).padStart(2, "0"); }
+    if (it.numbered) {
+      var i = 0;
+      for (var a = 0; a < it.loaned; a++) rows.push({ asset: id(++i), qty: 1, status: "loan", req: P2.requestNos[(seed + a) % 5], date: day(a), loc: "" });
+      for (a = 0; a < it.maint; a++) rows.push({ asset: id(++i), qty: 1, status: "maint", req: "", date: day(a + 4), loc: "" });
+      for (a = 0; a < it.deact; a++) rows.push({ asset: id(++i), qty: 1, status: "deact", req: "", date: day(a + 9), loc: "" });
+      it.places.forEach(function (p) { for (var q = 0; q < p.qty; q++) rows.push({ asset: id(++i), qty: 1, status: "avail", req: "", date: day(q + 2), loc: p.loc }); });
+    } else {
+      it.places.forEach(function (p, ix) { rows.push({ asset: "—", qty: p.qty, status: "avail", req: "", date: day(ix + 1), loc: p.loc }); });
+      if (it.loaned) rows.push({ asset: "—", qty: it.loaned, status: "loan", req: P2.requestNos[seed % 5], date: day(0), loc: "" });
+      if (it.maint) rows.push({ asset: "—", qty: it.maint, status: "maint", req: "", date: day(5), loc: "" });
+      if (it.deact) rows.push({ asset: "—", qty: it.deact, status: "deact", req: "", date: day(11), loc: "" });
+    }
+    return rows;
+  };
+
+  /* --- Movements (D18 / L09) --------------------------------------------- */
+  P2.movements = function () {
+    var base = [
+      ["2026-12-08T10:12:00", "loan", "9100412", 1, "A01-P01", "267623"],
+      ["2026-12-08T09:48:00", "entry", "8213358", 4, "A03-P02", "152877"],
+      ["2026-12-08T09:20:00", "return", "7040398", 1, "A01-P02", "152877"],
+      ["2026-12-08T08:55:00", "loan", "9340021", 2, "A01-P02", "271044"],
+      ["2026-12-08T08:31:00", "transfer", "6600405", 6, "A05-P01", "152877"],
+      ["2026-12-07T16:40:00", "issue", "8120550", 2, "A02-P02", "152877"],
+      ["2026-12-07T15:05:00", "return", "8600157", 3, "A02-P01", "259310"],
+      ["2026-12-07T13:22:00", "loan", "5500188", 1, "A05-P03", "248876"]
+    ].map(function (r) { return { at: r[0], type: r[1], cemb: r[2], qty: r[3], loc: r[4], user: r[5] }; });
+    return state.log.concat(base);
+  };
+  P2.log = function (type, cemb, qty, loc) {
+    state.log.unshift({ at: new Date().toISOString().slice(0, 19), type: type, cemb: cemb, qty: qty, loc: loc, user: "152877" }); save();
+  };
+  // Daily movements, 1–8 Dec (sums to the 3.000 on the whiteboard card)
+  P2.daily = [412, 388, 365, 401, 352, 120, 90, 872];
+
+  /* --- Fake Code-128-ish barcode (visual only) ---------------------------- */
+  P2.barcode = function (text, h) {
+    var bars = "", x = 6, bits = "11010010000";
+    String(text).split("").forEach(function (ch) {
+      var c = ch.charCodeAt(0);
+      for (var i = 0; i < 6; i++) bits += ((c >> i) & 1) ? "110" : "10";
+      bits += "1";
+    });
+    bits += "1100011101011";
+    bits.split("").forEach(function (b) { if (b === "1") bars += '<rect x="' + x + '" y="0" width="1.6" height="' + h + '"/>'; x += 1.6; });
+    return '<svg class="p2-barcode" viewBox="0 0 ' + (x + 6) + " " + h + '" preserveAspectRatio="none" aria-hidden="true">' + bars + "</svg>";
+  };
+})();
