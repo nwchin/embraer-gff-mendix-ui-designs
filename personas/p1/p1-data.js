@@ -6,7 +6,7 @@
    P2–P6 users can belong to one or more tents (multi-select combo box); a Gestor (P1) keeps one.
    STATED in the RFP (CDU-L12, p.147–148): chapa, name, login, level list, default tent, dates, search/edit/export.
    INFERRED: tents are a list per user (RFP has one "tenda padrão"), P1's permitted tents, the tent list,
-   the "no tent yet" state for users just synced from IGA, and no activation switch (not in the new brief).
+   the "no tent yet" state for users just synced from IGA, and status (Ativo/Inativo) is READ-ONLY: deactivation is assumed to happen in IGA (Nick, 9 Dec, pending team validation).
    Fictional data. State lives in sessionStorage; "Reiniciar dados" clears it.
    ========================================================================== */
 (function () {
@@ -41,8 +41,8 @@
       U("149775", "Luciana Prado", "luciana.prado", "process", ["F107/1"], "2024-04-09", "2026-06-12"),
       U("146550", "Ricardo Menezes", "ricardo.menezes", "management", ["F107/1", "F107/2"], "2024-03-11", "2026-03-30"),
       U("150488", "Aline Duarte", "aline.duarte", "focal", ["F107/2", "FOE"], "2024-09-02", "2026-10-27"),
-      U("151092", "Marcos Vieira", "marcos.vieira", "logistics", ["F107/2"], "2024-08-12", "2026-11-30"),
-      U("147310", "Sandra Pereira", "sandra.pereira", "machining", ["F107/2"], "2024-03-18", "2026-05-04")
+      U("151092", "Marcos Vieira", "marcos.vieira", "logistics", ["F107/2"], "2024-08-12", "2026-11-30", false),
+      U("147310", "Sandra Pereira", "sandra.pereira", "machining", ["F107/2"], "2024-03-18", "2026-05-04", false)
     ] };
   }
   var state;

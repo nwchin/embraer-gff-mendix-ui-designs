@@ -51,7 +51,7 @@
     var multi = !P1.singleTent(u.level), mine = u.tents.filter(function (c) { return P1.permitted.indexOf(c) >= 0; }), other = u.tents.filter(function (c) { return P1.permitted.indexOf(c) < 0; }), get;
     U.modal({ icon: "user-pair", wide: true, title: t("p1.assign.title") + " · " + esc(u.name),
       body: '<h3 class="p1-h3">' + t("p1.assign.iga") + '</h3><div class="p1-ro-grid">' + ro(t("p1.col.badge"), '<span class="gff-code">' + u.badge + "</span>") + ro(t("p1.col.name"), esc(u.name)) +
-          ro(t("p1.col.login"), '<span class="gff-code">' + esc(u.login) + "</span>") + ro(t("p1.col.level"), t("p1.level." + u.level)) + ro(t("p1.col.created"), U.d(u.created)) + "</div>" +
+          ro(t("p1.col.login"), '<span class="gff-code">' + esc(u.login) + "</span>") + ro(t("p1.col.level"), t("p1.level." + u.level)) + ro(t("p1.col.status"), statusPill(u.active)) + ro(t("p1.col.created"), U.d(u.created)) + "</div>" +
         '<h3 class="p1-h3">' + t("p1.assign.access") + '</h3><div class="form-group no-columns"><span class="p2-hint p1-hint">' + t("p1.assign.hint") + (multi ? "" : " " + t("p1.assign.hintOne")) + (other.length ? "<br>" + t("p1.assign.other", { t: other.join(", ") }) : "") + "</span>" + comboBox(mine, multi) + "</div>",
       buttons: [{ label: t("action.cancel") }, { label: t("action.save"), cls: "btn-primary", onClick: function () {
         P1.assign(u.badge, get()); SH.toast("p1.toast.saved", { name: u.name }, "success"); draw();
@@ -59,6 +59,7 @@
       onOpen: function (d) { get = bindCombo(d, mine, multi); } });
   }
 
+  function statusPill(a) { return '<span class="gff-status gff-status-' + (a ? "success" : "neutral") + '">' + t(a ? "p1.status.active" : "p1.status.inactive") + "</span>"; }
   function search() { return { type: "text", placeholder: t("p1.f.search"), text: function (r) { return [r.badge, r.name, r.login].join(" "); } }; }
   function levelFilter() { return { type: "dropdown", label: t("p1.col.level"), options: P1.levels.map(function (l) { return { value: l, label: t("p1.level." + l) }; }), match: function (r, v) { return r.level === v; } }; }
   function cols(withTents) {
@@ -68,6 +69,7 @@
       { id: "login", title: t("p1.col.login"), width: "minmax(130px, .9fr)", sort: function (r) { return r.login; }, custom: true, cell: function (r) { return '<span class="gff-code">' + esc(r.login) + "</span>"; } },
       { id: "level", title: t("p1.col.level"), width: "minmax(150px, 1fr)", sort: function (r) { return r.level; }, cell: function (r) { return t("p1.level." + r.level); } },
       { id: "tents", title: t("p1.col.tents"), width: "minmax(150px, 1fr)", sort: function (r) { return r.tents.join(); }, custom: true, cell: function (r) { return chips(r.tents); } },
+      { id: "status", title: t("p1.col.status"), width: "minmax(100px, .6fr)", sort: function (r) { return r.active ? 1 : 0; }, custom: true, cell: function (r) { return statusPill(r.active); } },
       { id: "created", title: t("p1.col.created"), width: "minmax(100px, .6fr)", sort: function (r) { return r.created; }, cell: function (r) { return U.d(r.created); } },
       { id: "updated", title: t("p1.col.updated"), width: "minmax(100px, .6fr)", hidden: true, sort: function (r) { return r.updated; }, cell: function (r) { return U.d(r.updated); } },
       { id: "act", title: "", width: "minmax(104px, .5fr)", custom: true, cell: function (r) { return U.btn(t(r.tents.length ? "p1.act.edit" : "p1.act.assign"), r.tents.length ? "btn-default" : "btn-primary", "", 'tabindex="-1"'); } }
@@ -89,8 +91,8 @@
     $("#u-exp", page).addEventListener("click", function () { SH.toast("p2.toast.exported", null, "success"); });
     var tentFilter = { type: "dropdown", label: t("p1.col.tents"), options: P1.tents.filter(function (x) { return P1.permitted.indexOf(x.code) >= 0; }).map(function (x) { return { value: x.code, label: x.code + " · " + x.name }; }).concat([{ value: "none", label: t("p1.noTent") }]),
       match: function (r, v) { return v === "none" ? !r.tents.length : r.tents.indexOf(v) >= 0; } };
-    GFF_GRID.mount($("#dg-new", page), { id: "p1-new", clickable: true, rows: np, rowKey: function (r) { return r.badge; }, emptyKey: "p1.empty.new", onRowClick: assign, filters: [search(), levelFilter()], columns: cols().filter(function (c) { return c.id !== "tents" && c.id !== "updated"; }) });
-    GFF_GRID.mount($("#dg-users", page), { id: "p1-users", clickable: true, rows: users, rowKey: function (r) { return r.badge; }, emptyKey: "p1.empty.all", onRowClick: assign, filters: [search(), levelFilter(), tentFilter], columns: cols() });
+    GFF_GRID.mount($("#dg-new", page), { id: "p1-new", clickable: true, rows: np, rowKey: function (r) { return r.badge; }, emptyKey: "p1.empty.new", onRowClick: assign, filters: [search(), levelFilter()], columns: cols().filter(function (c) { return c.id !== "tents" && c.id !== "updated" && c.id !== "status"; }) });
+    GFF_GRID.mount($("#dg-users", page), { id: "p1-users", clickable: true, rows: users, rowKey: function (r) { return r.badge; }, emptyKey: "p1.empty.all", onRowClick: assign, filters: [search(), levelFilter(), tentFilter, { type: "dropdown", label: t("p1.col.status"), options: [{ value: "1", label: t("p1.status.active") }, { value: "0", label: t("p1.status.inactive") }], match: function (r, v) { return String(r.active ? 1 : 0) === v; } }], columns: cols() });
     I.apply(page);
   }
 
