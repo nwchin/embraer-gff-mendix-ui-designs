@@ -94,14 +94,7 @@
       rfpProfile: "P2 + L05b, L06b, L07b, L21, L12, L19, U04",
       user: { name: "Mariana Costa", badge: "148203", tent: "F107/1", tentName: "Usinagem – Prédio F107", site: "Eugênio de Melo" },
       nav: live([HOME].concat(TENT_OPERATION, [
-        { key: "nav.admin", icon: "settings-slider", href: "#admin", children: [
-          { key: "nav.loanGroups", href: "#loan-groups", cdu: "L05b, L06b" },
-          { key: "nav.toolAssignment", href: "#tool-assignment", cdu: "L07b" },
-          { key: "nav.loanLimits", href: "#loan-limits", cdu: "L21" },
-          { key: "nav.users", href: "#users", cdu: "L12" },
-          { key: "nav.routes", href: "#routes", cdu: "L19" },
-          { key: "nav.changeReasons", href: "#change-reasons", cdu: "U04 (Machining Tent)" }
-        ] },
+        { key: "nav.users", icon: "user-pair", href: "#users", cdu: "L12" },
         { key: "nav.reports", icon: "dashboard", href: "#reports", cdu: "REQ_FUN_07–23 (not in the Embraer deck, to confirm)" }
       ]), P1_LIVE),
       pending: [
