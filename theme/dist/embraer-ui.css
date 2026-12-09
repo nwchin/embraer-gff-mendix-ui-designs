@@ -8224,6 +8224,14 @@ body > .modal-dialog.mx-dialog.p2-modal .p2-row2 {
 }
 .p2-modal .modal-body .form-group {
   margin-bottom: 0;
+  min-width: 0;
+}
+.p2-modal .modal-body .form-group .form-control {
+  width: 100%;
+  min-width: 0;
+}
+.p2-modal .p2-row2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .p2-modal .modal-body .mx-checkbox {
   margin: var(--spacing-md) 0 0;

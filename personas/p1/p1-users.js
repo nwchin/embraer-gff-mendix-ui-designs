@@ -41,7 +41,7 @@
 
   /* Existing user → edit (RFP L12 A02): level, default tent, active */
   function edit(u) {
-    U.modal({ icon: "user", title: t("p1.edit.title") + " · " + esc(u.name),
+    U.modal({ icon: "user", wide: true, title: t("p1.edit.title") + " · " + esc(u.name),
       body: '<div class="p1-ro-grid">' + ro(t("p1.col.badge"), '<span class="gff-code">' + u.badge + "</span>") + ro(t("p1.col.name"), esc(u.name)) + ro(t("p1.col.login"), '<span class="gff-code">' + esc(u.login) + "</span>") +
           ro(t("p1.col.created"), U.d(u.created)) + "</div>" +
         '<div class="p2-row2">' + field(t("p1.col.level"), levelSel(u.level, "u-level"), "u-level") + field(t("p1.col.tent"), tentSel(u.tent, "u-tent"), "u-tent") + "</div>" + activeBox(u.active),
