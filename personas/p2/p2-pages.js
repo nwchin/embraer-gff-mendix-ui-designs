@@ -7,6 +7,7 @@
   var $ = U.$, $$ = U.$$, esc = U.esc, ic = U.ic, N = U.n;
   var pages = {};
   var qs = new URLSearchParams(location.search);
+  if (document.body.dataset.p2 === "entry" && qs.get("type") === "kit") document.body.dataset.nav = "nav.kitRegistration";   // two menu entries, one page
   var persona = window.GFF_PERSONA("p2");
 
   U.protoReset();
@@ -408,7 +409,7 @@
   /* ------------------------------------------------------------------ Stock entry + label (D06 / L06a / D02 / L04 / L14 / L18) */
   var sapMode = "found";
   pages.entry = function (page) {
-    var tent = U.tent(), type = "tool", found = null, saved = null;
+    var tent = U.tent(), type = qs.get("type") === "kit" ? "kit" : "tool", found = null, saved = null;
     var pre = qs.get("loc") || "";
     page.innerHTML = U.header("CDU-D06 / L06a · D02 · L04", t("nav.stockEntry"), "", t("p2.entry.sub")) +
       '<div id="en-done"></div>' +
