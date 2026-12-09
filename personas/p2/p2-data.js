@@ -344,6 +344,45 @@
     });
     return recent.concat(rows).filter(function (r) { return r.item; });
   };
+  /* --- Requests worklist (L07 solicitar · L08 consultar · D08/D10 retirar · D09/D11 devolver) ----------------
+     INFERRED statuses (RFP shows only "E-Emprestado" and a truncated "L-…"): S Solicitada, L Liberada (ready to withdraw),
+     E Entregue (on loan), D Devolvida. Sample data is generated from the tent's own tools and kits. */
+  P2.requests = function (tent) {
+    var items = P2.items(tent), tools = items.filter(function (i) { return i.kind === "tool"; }), kits = items.filter(function (i) { return i.kind === "kit"; });
+    var seed = tent === "F107/1" ? 5 : tent === "F107/2" ? 9 : 13, ops = P2.operators, base = [];
+    var sts = ["S", "L", "L", "E", "E", "E", "D", "D", "D", "D", "E", "L"], kinds = ["common", "internal", "common", "external", "common", "maint", "common", "internal", "common", "common", "kit", "common"];
+    var z = function (n) { return (n < 10 ? "0" : "") + n; };
+    for (var i = 0; i < Math.min(12, Math.max(4, items.length * 2)); i++) {
+      var o = ops[(seed + i) % ops.length], st = sts[i % sts.length], kind = kinds[i % kinds.length];
+      var lines = [];
+      if (kind === "kit" && kits.length) { var k = kits[i % kits.length]; lines.push({ cemb: k.cemb, desc: k.desc, qty: 1, asset: "—" }); }
+      else {
+        for (var j = 0; j < 1 + (i + seed) % 2 && tools.length; j++) { var t0 = tools[(i + j * 3) % tools.length]; lines.push({ cemb: t0.cemb, desc: t0.desc, qty: 1 + (i + j) % 3, asset: "—" }); }
+      }
+      if (!lines.length) continue;
+      var d = new Date(P2.today.getTime() - (st === "D" ? 4 + i * 3 : st === "E" ? i % 4 : 0) * 86400000);
+      base.push({ id: String(6480700 - i * 11 - seed), kind: kind === "kit" ? "common" : kind, tent: tent, op: o, doc: "OP", docNo: "10" + String(41000000 + seed * 733 + i * 1291).slice(0, 8),
+        status: st, at: d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()), lines: lines, assembled: (i + seed) % 5 === 0 });
+    }
+    (state.reqAdded || []).filter(function (r) { return r.tent === tent; }).forEach(function (r) { base.unshift(r); });
+    base.forEach(function (r) { if ((state.reqEdit || {})[r.id]) r.status = state.reqEdit[r.id]; r.late = r.status === "E" && (P2.today - new Date(r.at)) / 86400000 >= 2 ? Math.floor((P2.today - new Date(r.at)) / 86400000) - 1 : 0; });
+    return base;
+  };
+  P2.setRequestStatus = function (id, st) { state.reqEdit = state.reqEdit || {}; state.reqEdit[id] = st; save(); };
+  P2.addRequest = function (r) {
+    state.reqAdded = state.reqAdded || [];
+    r.id = String(6480800 + state.reqAdded.length + 1); r.status = "S"; r.at = P2.today.toISOString().slice(0, 10); r.late = 0; state.reqAdded.push(r); save(); return r.id;
+  };
+  /* Resharpening (D19 solicitar · D20 itens de reafiação): machining tents only */
+  P2.sharpItems = ["Reafiação de gume", "Recobrimento", "Troca de inserto", "Retífica de haste"];
+  P2.sharpening = function (tent) {
+    var items = P2.items(tent).filter(function (i) { return i.kind === "tool"; }), out = [];
+    items.slice(0, 3).forEach(function (it, i) {
+      out.push({ id: "RF-" + String(230 + i), cemb: it.cemb, desc: it.desc, qty: 1 + i, what: P2.sharpItems[i % 4], at: "2026-12-0" + (2 + i), status: i === 2 ? "D" : "P" });
+    });
+    return (state.sharp || []).filter(function (r) { return r.tent === tent; }).concat(out);
+  };
+  P2.addSharpening = function (r) { state.sharp = state.sharp || []; r.id = "RF-" + (240 + state.sharp.length); r.at = P2.today.toISOString().slice(0, 10); r.status = "P"; state.sharp.unshift(r); save(); return r.id; };
   P2.userName = function (chapa) {
     if (chapa === "152877") return "Rafael Oliveira";
     var o = (P2.operators || []).filter(function (x) { return x[0] === chapa; })[0];

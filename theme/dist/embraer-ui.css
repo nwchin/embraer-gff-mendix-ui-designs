@@ -8251,6 +8251,10 @@ body > .modal-dialog.mx-dialog.p2-modal .p2-row2 {
   margin-top: var(--spacing-xl);
 }
 
+.p2-kpis-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 .p1-count {
   display: inline-flex;
   align-items: center;

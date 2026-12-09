@@ -50,11 +50,7 @@
       { key: "nav.kits", href: "#kits", cdu: "L10" }
     ] },
     { key: "nav.requestMgmt", icon: "user-neutral-sync", href: "#requests", children: [
-      { key: "nav.loans", href: "#loans", cdu: "L07a, L08a" },
-      { key: "nav.machiningRequests", href: "#requests", cdu: "U01 queue (to confirm)", env: "machining" },
-      { key: "nav.checkout", href: "#checkout", cdu: "D08, D10", env: "machining" },
-      { key: "nav.return", href: "#return", cdu: "D09, D11", env: "machining" },
-      { key: "nav.usedTools", href: "#used-tools", cdu: "D12", env: "machining" },
+      { key: "nav.loans", href: "#loans", cdu: "L07a, L08a, D08–D11, D12 (tab on tool page), U01 queue (to confirm)" },
       { key: "nav.resharpening", href: "#resharpening", cdu: "D19, D20", env: "machining" }
     ] },
     { key: "nav.stockConsult", icon: "shipment-box", href: "#stock", children: [
@@ -81,7 +77,7 @@
   var P2_LIVE = {
     "nav.locations": "locations.html", "nav.locationMap": "map.html", "nav.labels": "labels.html",
     "nav.toolRegistration": "stock-entry.html", "nav.kitRegistration": "stock-entry.html?type=kit",
-    "nav.stockBalance": "stock.html", "nav.transfers": "transfers.html", "nav.movements": "movements.html"
+    "nav.loans": "requests.html", "nav.resharpening": "requests.html?tab=sharp", "nav.stockBalance": "stock.html", "nav.transfers": "transfers.html", "nav.movements": "movements.html"
   };
 
   // P1 acts as P2 (and P3): same screens, reached through personas/p2/. "@" hrefs are relative to the prototype root. The shell keeps the P1 menu on those pages (see gff-shell "actAs").

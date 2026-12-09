@@ -320,3 +320,4 @@ body > .modal-dialog.mx-dialog.p2-modal { width: min(520px, 92vw);
 }
 .p2-tp-name { font-weight: var(--font-weight-medium, 500); }
 .p2-tp-actions { margin-top: var(--spacing-xl); }
+.p2-kpis-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
