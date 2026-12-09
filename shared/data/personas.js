@@ -91,9 +91,10 @@
       status: "confirmed",
       layout: "sidebar",                 // Atlas_Default (sidebar + topbar)
       accent: "#0540a1",
-      rfpProfile: "P2 + L05b, L06b, L07b, L21, L12, L19, U04",
+      rfpProfile: "P2 + P3 (D13) + L05b, L06b, L07b, L21, L12, L19, U04",
       user: { name: "Mariana Costa", badge: "148203", tent: "F107/1", tentName: "Usinagem – Prédio F107", site: "Eugênio de Melo" },
       nav: live([HOME].concat(TENT_OPERATION, [
+        { key: "nav.assembly", icon: "wrench", href: "#assembly", cdu: "D13 (P3, P1 acts as P3)" },
         { key: "nav.users", icon: "user-pair", href: "#users", cdu: "L12" },
         { key: "nav.reports", icon: "dashboard", href: "#reports", cdu: "REQ_FUN_07–23 (not in the Embraer deck, to confirm)" }
       ]), P1_LIVE),
