@@ -25,12 +25,12 @@
   /* New registration → review & assign (inferred flow) */
   function review(r) {
     U.modal({ icon: "user-pair", title: t("p1.review.title") + " · " + esc(r.name), wide: true,
-      body: '<div class="p1-ro-grid">' + '<h3 class="p1-h3">' + t("p1.review.iga") + "</h3>" +
+      body: '<h3 class="p1-h3">' + t("p1.review.iga") + '</h3><div class="p1-ro-grid">' +
           ro(t("p1.col.badge"), '<span class="gff-code">' + r.badge + "</span>") + ro(t("p1.col.name"), esc(r.name)) + ro(t("p1.col.login"), '<span class="gff-code">' + esc(r.login) + "</span>") +
           ro(t("p1.col.email"), esc(r.email)) + ro(t("p1.col.iga"), '<span class="gff-code">' + r.iga + "</span>") + ro(t("p1.col.requestedAt"), U.d(r.at, true)) + ro(t("p1.col.reqLevel"), t("p1.level." + r.level)) + "</div>" +
         '<h3 class="p1-h3">' + t("p1.review.assign") + '</h3><div class="p2-row2">' + field(t("p1.col.level"), levelSel(r.level, "u-level"), "u-level", t("p1.review.levelHint")) +
         field(t("p1.col.tent"), tentSel(window.GFF_PERSONA("p1").user.tent, "u-tent"), "u-tent") + "</div>" + activeBox(true),
-      buttons: [{ label: t("p1.review.reject"), icon: "close", cls: "btn-default p1-reject", onClick: function () { P1.reject(r.iga); SH.toast("p1.toast.rejected", { name: r.name }, "warning"); draw(); } },
+      buttons: [{ label: t("p1.review.reject"), cls: "btn-default p1-reject", onClick: function () { P1.reject(r.iga); SH.toast("p1.toast.rejected", { name: r.name }, "warning"); draw(); } },
         { label: t("action.cancel") },
         { label: t("p1.review.approve"), icon: "checkmark", cls: "btn-primary", onClick: function (d) {
           var tent = $("#u-tent", d).value;
