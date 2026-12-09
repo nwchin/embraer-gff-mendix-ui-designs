@@ -55,6 +55,9 @@ To change a persona, edit `persona.pX.name` / `persona.pX.summary` in `shared/i1
 
 ## Flows
 
+### P2 · Tent scope (Nick, 9 Dec 2026)
+P2 screens no longer have a tent dropdown. On the first P2 screen of each sign-in session a full-screen **"Which tent are you working in?"** picker (profile-style tiles) sets the tent scope; every page then works inside it. The header shows the current tent with a **Trocar de tenda / Switch tent** button that reopens the picker (no sign-out; switching lands on the dashboard). A user is assigned **only** machining tents or **only** FOE tents, so the picker lists one type. The prototype bar has a *Profile* switch (Machining / FOE) and *Simulate new sign-in*. P1 acting as P2 uses the same picker. Inferred: sample FOE tents L210/1 and L210/2 with sample stock; the transfer "From" field is read-only (current tent) and the destination stays a form field.
+
 ### P1 · Monitor (`personas/p1/`)
 
 P1 = everything in P2 (menu items open the P2 screens and keep the P1 sidebar) plus a top-level **Usuários** item (`users.html`, CDU-L12). Nick's corrections (9 Dec 2026): users are registered **and approved in IGA with their role**, so GFF has no approval step. P1 only assigns users to tents inside P1's own permissions.

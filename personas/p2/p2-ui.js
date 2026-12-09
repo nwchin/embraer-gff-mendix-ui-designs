@@ -20,19 +20,65 @@
     return '<button type="button" class="btn mx-button ' + (cls || "btn-default") + '"' + (attrs ? " " + attrs : "") + ">" + (icon ? ic(icon) : "") + "<span>" + label + "</span></button>";
   };
 
-  /* Current tent (P2 can be responsible for more than one) */
-  U.tent = function () { return sessionStorage.getItem("gff.p2.tent") || P2.tents[0].code; };
-  U.setTent = function (c) { sessionStorage.setItem("gff.p2.tent", c); };
-  U.tentSelect = function () {
-    var cur = U.tent();
-    return '<label class="p2-tent-select"><span class="text-eyebrow">' + t("p2.tent") + "</span>" +
-      '<select class="form-control" id="p2-tent">' + P2.tents.map(function (x) {
-        return '<option value="' + x.code + '"' + (x.code === cur ? " selected" : "") + ">" + x.code + " · " + esc(x.name) + "</option>";
-      }).join("") + "</select></label>";
+  /* Current tent scope (Netflix-style profile): chosen once per login session in a full-screen picker,
+     carried by every P2 page, and switchable from the header chip without signing out.
+     The operator is assigned ONLY machining tents or ONLY FOE tents (P2.myTents). */
+  var TKEY = "gff.p2.tent";
+  U.tent = function () {
+    var c = sessionStorage.getItem(TKEY), mine = P2.myTents();
+    return mine.some(function (x) { return x.code === c; }) ? c : mine[0].code;
   };
-  U.bindTent = function (render) {
-    var s = U.$("#p2-tent"); if (!s) return;
-    s.addEventListener("change", function () { U.setTent(s.value); render(); });
+  U.tentInfo = function (c) { return P2.catalog.filter(function (x) { return x.code === c; })[0] || { code: c, name: "", type: "machining" }; };
+  U.setTent = function (c) { sessionStorage.setItem(TKEY, c); U.syncChip(); };
+  U.needsPick = function () { var c = sessionStorage.getItem(TKEY); return !P2.myTents().some(function (x) { return x.code === c; }); };
+  U.tentReadonly = function () {      // read-only echo of the tent scope, for forms that name the origin tent
+    var x = U.tentInfo(U.tent());
+    return '<input type="text" class="form-control" readonly value="' + esc(x.code + " · " + x.name) + '">';
+  };
+
+  /* Header chip: current tent + "switch tent" (replaces the shell's static tent label on P2 screens) */
+  U.syncChip = function () {
+    var host = U.$(".gff-topbar-tent"); if (!host) return;
+    var x = U.tentInfo(U.tent());
+    host.innerHTML = '<span class="gff-code">' + esc(x.code) + "</span> · " + esc(x.name) +
+      ' <button type="button" class="btn mx-button btn-default p2-tent-switch" title="' + esc(t("p2.tent.switch")) + '">' + ic("swap") + "<span>" + esc(t("p2.tent.switch")) + "</span></button>";
+    U.$(".p2-tent-switch", host).addEventListener("click", function () { U.openPicker({}); });
+  };
+  document.addEventListener("DOMContentLoaded", function () { if (document.body.dataset.p2) { U.syncChip(); I.onChange(U.syncChip); } });
+
+  /* Full-screen "Choose your tent" picker. opts.first: sign-in step (no cancel); otherwise a switch (cancel allowed). */
+  U.openPicker = function (opts) {
+    var prev = U.$(".p2-tent-picker"); if (prev) prev.parentNode.removeChild(prev);
+    var cur = sessionStorage.getItem(TKEY), mine = P2.myTents(), foe = mine[0] && mine[0].type === "foe";
+    var host = document.createElement("div");
+    host.className = "p2-tent-picker"; host.setAttribute("role", "dialog"); host.setAttribute("aria-modal", "true"); host.setAttribute("aria-labelledby", "p2-tp-title");
+    var close = function () { if (host.parentNode) host.parentNode.removeChild(host); document.removeEventListener("keydown", onKey); };
+    var onKey = function (e) { if (e.key === "Escape" && !opts.first) close(); };
+    var draw = function () {
+      host.innerHTML = '<div class="p2-tp-inner"><img class="p2-tp-logo" alt="Embraer" src="' + (document.body.dataset.root || "../../") + 'shared/img/embraer-logo-blue.svg">' +
+        '<span class="text-eyebrow">' + t(foe ? "p2.tent.typeFoe" : "p2.tent.typeMach") + '</span>' +
+        '<h1 id="p2-tp-title" class="mx-title">' + t("p2.tent.pickTitle") + '</h1><p class="text-muted">' + t("p2.tent.pickSub") + "</p>" +
+        '<div class="p2-tp-grid" role="list">' + mine.map(function (x) {
+          var n = P2.items(x.code).length;
+          return '<button type="button" role="listitem" class="p2-tp-tile' + (x.code === cur ? " is-current" : "") + '" data-code="' + esc(x.code) + '">' +
+            '<span class="p2-tp-avatar">' + esc(x.code) + "</span>" +
+            '<span class="p2-tp-name">' + esc(x.name) + "</span>" +
+            '<span class="p2-tp-meta text-muted">' + t("p2.tent.items", { n: n }) + (x.code === cur ? " · " + t("p2.tent.current") : "") + "</span></button>";
+        }).join("") + "</div>" +
+        (opts.first ? "" : '<div class="p2-tp-actions">' + U.btn(t("p2.tent.cancel"), "btn-default", "", 'id="p2-tp-cancel"') + "</div>") + "</div>";
+      U.$$(".p2-tp-tile", host).forEach(function (b) {
+        b.addEventListener("click", function () {
+          var changed = b.dataset.code !== cur;
+          U.setTent(b.dataset.code); close();
+          if (opts.done) opts.done();
+          else if (changed) location.href = "index.html";      // switching lands on the dashboard of the new tent
+        });
+      });
+      var cb = U.$("#p2-tp-cancel", host); if (cb) cb.addEventListener("click", close);
+      var f = U.$(".p2-tp-tile.is-current", host) || U.$(".p2-tp-tile", host); if (f) f.focus();
+    };
+    document.addEventListener("keydown", onKey);
+    document.body.appendChild(host); draw(); I.onChange(function () { if (host.isConnected) draw(); });
   };
 
   /* Flag pill: shortage / excess / ok (min/max balance) */
@@ -230,7 +276,18 @@
   };
 
   /* Prototype-bar controls */
+  U.protoProfile = function () {
+    var w = document.createElement("label"); w.className = "gff-proto-field";
+    w.innerHTML = '<span data-i18n="proto.p2.profile"></span> <select class="gff-proto-select"><option value="machining" data-i18n="p2.tent.typeMach"></option><option value="foe" data-i18n="p2.tent.typeFoe"></option></select>';
+    var sel = w.querySelector("select"); sel.value = P2.profile();
+    sel.addEventListener("change", function () { P2.setProfile(sel.value); location.href = "index.html"; });
+    SH.addProtoControl(w);
+    var b = document.createElement("button"); b.type = "button"; b.className = "gff-proto-btn"; b.setAttribute("data-i18n", "proto.p2.newLogin");
+    b.addEventListener("click", function () { sessionStorage.removeItem(TKEY); location.href = "index.html"; });
+    SH.addProtoControl(b);
+  };
   U.protoReset = function () {
+    U.protoProfile();
     var b = document.createElement("button"); b.type = "button"; b.className = "gff-proto-btn"; b.setAttribute("data-i18n", "proto.p2.reset");
     b.addEventListener("click", function () { P2.reset(); location.reload(); });
     SH.addProtoControl(b);

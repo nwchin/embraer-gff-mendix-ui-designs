@@ -50,7 +50,6 @@
       U.header("P2 · " + t("persona.p2.name"), t(hour < 12 ? "p2.greet.morning" : "p2.greet.afternoon", { name: first }),
         U.btn(t("p2.act.entry"), "btn-primary", "add-circle", 'data-go="stock-entry.html"') + U.btn(t("nav.labels"), "btn-default", "print", 'data-go="labels.html"'),
         t("p2.tent") + ' <b class="gff-code">' + tent + "</b> · " + t("p2.asOf", { d: U.d(P2.today, true) })) +
-      '<div class="p2-toolbar-top">' + U.tentSelect() + "</div>" +
       '<section class="p2-kpis" aria-label="KPI">' +
         '<a class="p2-stat p2-stat-primary" href="movements.html"><div class="p2-stat-head"><span>' + t("p2.kpi.month") + "</span>" + ic("analytics-bars") + '</div><div class="p2-stat-value">' + N(month) +
         '</div><div class="p2-stat-sub"><span class="p2-trend-up">▲ 12%</span> ' + t("p2.kpi.vsLast") + '</div><div class="p2-spark" aria-hidden="true">' + spark + "</div></a>" +
@@ -93,7 +92,6 @@
             ? (it.requested ? '<span class="gff-status gff-status-info">' + t("p2.requested") + "</span>" : U.btn(t("p2.act.request"), "btn-default p2-sm", "shipment-box", 'data-act="req" data-k="' + it.cemb + '"'))
             : ""; } }
       ] });
-    U.bindTent(function () { pages.dashboard(page); I.apply(page); });
     $$("[data-go]", page).forEach(function (b) { b.addEventListener("click", function () { location.href = b.dataset.go; }); });
     $$("[data-nb]", page).forEach(function (a) { a.addEventListener("click", function (e) { e.preventDefault(); SH.toast("home.placeholder.title"); }); });
   };
@@ -105,7 +103,6 @@
     page.innerHTML = U.header(t("nav.stock") + " · CDU-D15 / D16", t("nav.stockBalance"),
         U.btn(t("action.export"), "btn-default", "download-bottom", 'id="st-exp"') + U.btn(t("p2.act.print"), "btn-default", "print", 'id="st-print"') + U.btn(t("p2.act.entry"), "btn-primary", "add-circle", 'data-go="stock-entry.html"'),
         t("p2.stock.sub")) +
-      '<div class="p2-toolbar-top">' + U.tentSelect() + "</div>" +
       '<div class="gff-card p2-card p2-card-flush"><div id="dg-stock"></div></div>';
 
     var all = P2.items(tent), grid;
@@ -150,7 +147,6 @@
         { id: "last", title: t("p2.col.lastLoan"), width: "132px", sort: function (it) { return it.last || ""; }, cell: function (it) { return U.d(it.last); } },
         { id: "st", title: t("p2.col.status"), width: "150px", custom: true, sort: function (it) { return it.flag; }, cell: function (it) { return U.flag(it.flag); } }
       ] });
-    U.bindTent(function () { tent = U.tent(); pages.stock(page); I.apply(page); });
     $("#st-exp", page).addEventListener("click", function () { SH.toast("p2.toast.exported", null, "success"); });
     $("#st-print", page).addEventListener("click", function () { SH.toast("p2.toast.printed", { n: 1 }, "success"); });
     $$("[data-go]", page).forEach(function (b) { b.addEventListener("click", function () { location.href = b.dataset.go; }); });
@@ -307,7 +303,6 @@
     var since = new Date(P2.today.getTime() - 30 * 86400000);
     page.innerHTML = U.header(t("nav.stock") + " · CDU-D18 / L09", t("nav.movements"),
         U.btn(t("action.export"), "btn-default", "download-bottom", 'id="mv-exp"') + U.btn(t("p2.act.print"), "btn-default", "print", 'id="mv-print"'), t("p2.smv.sub")) +
-      '<div class="p2-toolbar-top">' + U.tentSelect() + "</div>" +
       '<div class="gff-card p2-card p2-card-flush"><div id="dg-movements"></div></div>';
     var locCell = function (l) {
       if (!l) return "—";
@@ -336,7 +331,6 @@
         { id: "qty", title: t("p2.col.qty"), align: "right", width: "minmax(62px, .3fr)", sort: function (r) { return r.qty; }, cell: function (r) { return r.qty; } },
         { id: "user", title: t("p2.smv.user"), width: "minmax(134px, .9fr)", sort: function (r) { return r.user; }, cell: function (r) { return '<span class="gff-code">' + r.user + "</span> · " + esc(P2.userName(r.user)); } }
       ] });
-    U.bindTent(function () { pages.movements(page); I.apply(page); });
     $("#mv-exp", page).addEventListener("click", function () { SH.toast("p2.toast.exported", null, "success"); });
     $("#mv-print", page).addEventListener("click", function () { SH.toast("p2.toast.printed", { n: 1 }, "success"); });
   };
@@ -394,15 +388,13 @@
     page.innerHTML = U.header(t("nav.stock") + " · " + t("p2.inferred"), t("nav.locationMap"),
         U.btn(t("p2.act.entry"), "btn-primary", "add-circle", 'data-go="stock-entry.html"') + U.btn(t("nav.locations"), "btn-default", "cog", 'data-go="locations.html"'),
         t("p2.map.sub")) +
-      '<div class="p2-toolbar-top p2-toolbar-split">' + U.tentSelect() + U.legend() + '<span class="p2-lg-empty p2-legend-i"><i></i>' + t("p2.slot.empty") + "</span></div>" +
+      '<div class="p2-toolbar-top p2-toolbar-split">' + U.legend() + '<span class="p2-lg-empty p2-legend-i"><i></i>' + t("p2.slot.empty") + "</span></div>" +
       '<div class="p2-map"><aside class="gff-card p2-card p2-map-left"><h2 class="p2-h2">' + t("p2.cabinets") + '</h2><div class="p2-cablist">' + left + "</div>" +
         '<dl class="p2-maplegend"><dt><span class="p2-cnt p2-cnt-low">▼ 2</span></dt><dd>' + t("p2.map.lg.low") + "</dd>" +
         '<dt><span class="p2-cnt p2-cnt-over">▲ 1</span></dt><dd>' + t("p2.map.lg.over") + "</dd>" +
         '<dt><span class="p2-occ-bar p2-occ-bar-lg"><span style="width:60%"></span></span></dt><dd>' + t("p2.map.lg.occ") + "</dd></dl></aside>" +
       '<section class="gff-card p2-card p2-map-center" aria-label="' + t("p2.cabinet") + '"><div class="p2-card-head"><h2 class="p2-h2">' + (cab.none ? t("p2.noLoc") : cab.id + " · " + esc(cab.name)) + '</h2><span class="p2-sub">' + t("p2.map.stats", { used: cabStat.used, cap: cabStat.cap, units: N(cabStat.units) }) + '</span></div><div class="p2-cabinet">' + shelves + "</div></section>" +
       '<aside class="gff-card p2-card p2-map-right">' + insp + "</aside></div>";
-
-    U.bindTent(function () { mapSel = { cab: null, shelf: null, slot: null }; pages.map(page); I.apply(page); });
     var again = function () { pages.map(page); I.apply(page); };
     $$("[data-cab]", page).forEach(function (b) { b.addEventListener("click", function () { mapSel = { cab: b.dataset.cab, shelf: null, slot: null }; again(); }); });
     $$("[data-shelf]", page).forEach(function (b) { b.addEventListener("click", function () { mapSel.shelf = b.dataset.shelf; mapSel.slot = b.dataset.slot ? parseInt(b.dataset.slot, 10) : null; again(); }); });
@@ -419,7 +411,6 @@
     var tent = U.tent(), type = "tool", found = null, saved = null;
     var pre = qs.get("loc") || "";
     page.innerHTML = U.header("CDU-D06 / L06a · D02 · L04", t("nav.stockEntry"), "", t("p2.entry.sub")) +
-      '<div class="p2-toolbar-top">' + U.tentSelect() + "</div>" +
       '<div id="en-done"></div>' +
       '<div class="p2-entry"><form class="gff-card p2-card form-vertical" id="en-form" autocomplete="off" onsubmit="return false">' +
         '<div class="p2-seg" role="radiogroup" aria-label="' + t("p2.entry.type") + '"><button type="button" class="is-on" data-type="tool" role="radio" aria-checked="true">' + ic("wrench") + " " + t("p2.kind.tool") + '</button><button type="button" data-type="kit" role="radio" aria-checked="false">' + ic("blocks") + " " + t("p2.kind.kit") + "</button></div>" +
@@ -532,7 +523,6 @@
     $("#en-save", page).addEventListener("click", function () { done(cur(), false); });
     $("#en-saveprint", page).addEventListener("click", function () { done(cur(), true); });
     $("#en-cancel", page).addEventListener("click", function () { location.href = "stock.html"; });
-    U.bindTent(function () { tent = U.tent(); pages.entry(page); I.apply(page); });
     bindId();
     U.bindLocPicker(page, tent, "en", pre || (P2.cabinets(tent)[0].id + "-P01"), paint);
     paint();
@@ -585,11 +575,9 @@
 
     page.innerHTML = U.header(t("nav.identification") + " · CDU-D01 / L03 · D02 · L18", t("nav.locations"),
         U.btn(t("p2.loc.add"), "btn-primary", "add-circle", 'id="lc-add"') + U.btn(t("nav.locationMap"), "btn-default", "location-pin", 'data-go="map.html"'), t("p2.loc.sub")) +
-      '<div class="p2-toolbar-top">' + U.tentSelect() + "</div>" +
       '<div class="p2-loc"><aside class="gff-card p2-card p2-tree-card"><h2 class="p2-h2">' + ic("camping-tent") + " " + tent + '</h2><ul class="p2-tree">' + tree + '</ul></aside><section class="gff-card p2-card">' + detail + "</section></div>";
 
     var again = function () { pages.locations(page); I.apply(page); };
-    U.bindTent(function () { locSel = null; pages.locations(page); I.apply(page); });
     $$("[data-sel]", page).forEach(function (b) { b.addEventListener("click", function () { locSel = b.dataset.sel; again(); }); });
     var contentsGrid = null;
     if (isCab && $("#dg-shelves", page)) {
@@ -695,7 +683,7 @@
       if (lbl.copies > 1) count = lbl.copies;
     }
     page.innerHTML = U.header("CDU-L14 · L15 · L16 · L17 · L18 · D03", t("nav.labels"), "", t("p2.labels.sub")) +
-      '<div class="p2-toolbar-top">' + U.tentSelect() + '<div class="p2-seg" id="lb-seg" role="radiogroup">' + [["tool", "p2.label.tool", "wrench"], ["kit", "p2.label.kit", "blocks"], ["loc", "p2.label.loc", "location-pin"]].map(function (x) {
+      '<div class="p2-toolbar-top">' + '<div class="p2-seg" id="lb-seg" role="radiogroup">' + [["tool", "p2.label.tool", "wrench"], ["kit", "p2.label.kit", "blocks"], ["loc", "p2.label.loc", "location-pin"]].map(function (x) {
         return '<button type="button" data-t="' + x[0] + '" class="' + (lbl.type === x[0] ? "is-on" : "") + '">' + ic(x[2]) + " " + t(x[1]) + "</button>";
       }).join("") + "</div></div>" +
       '<div class="p2-labels"><section class="gff-card p2-card p2-card-flush"><div class="p2-card-head p2-pad"><h2 class="p2-h2">' + t("p2.labels.pick") + '</h2></div><ul class="p2-picklist">' +
@@ -704,7 +692,6 @@
       '<div class="p2-prev-opts"><div class="mx-textbox form-group no-columns p2-narrow"><label class="control-label" for="lb-n">' + t("p2.labels.copies") + '</label><input class="form-control" id="lb-n" type="number" min="1" value="' + count + '"></div>' +
       '<p class="p2-hint">' + (lbl.type === "loc" ? t("p2.labels.ruleLoc") : t("p2.labels.ruleTool")) + "</p>" +
       U.btn(t("p2.print.send"), "btn-primary", "print", 'id="lb-print"') + "</div></section></div>";
-    U.bindTent(function () { lbl.sel = null; pages.labels(page); I.apply(page); });
     $$("#lb-seg button", page).forEach(function (b) { b.addEventListener("click", function () { lbl = { type: b.dataset.t, sel: null, copies: 1 }; pages.labels(page); I.apply(page); }); });
     $$(".p2-pick", page).forEach(function (b) { b.addEventListener("click", function () { lbl.sel = b.dataset.k; lbl.copies = 1; pages.labels(page); I.apply(page); }); });
     $("#lb-n", page).addEventListener("change", function (e) { lbl.copies = Math.max(1, parseInt(e.target.value, 10) || 1); });
@@ -722,7 +709,7 @@
       trf.type = preIt ? preIt.kind : "tool";
     }
     var tent = U.tent();
-    var dests = P2.tents.filter(function (x) { return x.code !== tent; }).concat(P2.otherTents);
+    var dests = P2.catalog.filter(function (x) { return x.code !== tent; });
     // L13 P03: list of tools (Ativo) or kits available in the origin tent, one row per asset or per location
     var rows = [];
     P2.items(tent).filter(function (it) { return it.kind === trf.type; }).forEach(function (it) {
@@ -737,7 +724,7 @@
       '<section class="gff-card p2-card p2-tr-form">' +
         '<h2 class="p2-h2">' + t("p2.tr.new") + "</h2>" +
         '<div class="p2-tr-row">' +
-          '<div class="mx-dropdown form-group no-columns"><label class="control-label">' + t("p2.tr.from") + ' <span class="p2-req">*</span></label>' + U.tentSelect().replace(/<span class="text-eyebrow">[^<]*<\/span>/, "") + "</div>" +
+          '<div class="mx-dropdown form-group no-columns"><label class="control-label">' + t("p2.tr.from") + ' <span class="p2-req">*</span></label>' + U.tentReadonly() + "</div>" +
           '<div class="form-group no-columns"><label class="control-label">' + t("p2.tr.type") + ' <span class="p2-req">*</span></label><div class="p2-seg" id="tr-type" role="radiogroup">' +
             [["tool", "p2.tr.typeTool", "wrench"], ["kit", "p2.tr.typeKit", "blocks"]].map(function (x) {
               return '<button type="button" role="radio" aria-checked="' + (trf.type === x[0]) + '" data-t="' + x[0] + '" class="' + (trf.type === x[0] ? "is-on" : "") + '">' + ic(x[2]) + " " + t(x[1]) + "</button>";
@@ -782,8 +769,6 @@
         { id: "note", title: t("p2.transfer.note"), width: "minmax(160px, 1.2fr)", cell: function (h) { return esc(h.note); } },
         { id: "user", title: t("p2.tr.user"), width: "minmax(90px, .5fr)", cell: function (h) { return h.user; } }
       ] });
-
-    U.bindTent(function () { trf.pre = ""; again(); });
     $$("#tr-type button", page).forEach(function (b) { b.addEventListener("click", function () { trf.type = b.dataset.t; trf.pre = ""; again(); }); });
     $("#tr-go", page).addEventListener("click", function () {
       var sel = grid.selected();
@@ -800,7 +785,7 @@
     var page = document.getElementById("gff-page"), key = document.body.dataset.p2;
     if (!key || !pages[key]) return;
     var run = function () { pages[key](page); I.apply(page); };
-    run();
+    if (U.needsPick()) U.openPicker({ first: true, done: run }); else run();
     I.onChange(function () { if (!document.querySelector(".p2-modal")) run(); });
   });
 })();
