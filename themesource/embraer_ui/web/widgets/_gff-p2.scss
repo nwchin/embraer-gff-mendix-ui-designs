@@ -260,7 +260,9 @@ body > .modal-dialog.mx-dialog.p2-modal { width: min(520px, 92vw);
     .p2-modal-x { min-height: 32px; width: 32px; padding: 0; justify-content: center; border-color: transparent; }
     .p2-modal-lead { margin: 0 0 var(--spacing-md); }
     .p2-seg { margin-bottom: var(--spacing-md); }
-    .p2-row2 { margin-bottom: 0; } }
+    .p2-row2 { margin-bottom: 0; }
+    .modal-body .form-group { margin-bottom: var(--spacing-md); }
+    .modal-body > :last-child { margin-bottom: 0; } }
 .p2-nowrap { white-space: nowrap; }
 
 // --- Transfers (CDU-L13) ------------------------------------------------------------------

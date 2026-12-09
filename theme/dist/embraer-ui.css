@@ -8045,6 +8045,12 @@ body > .modal-dialog.mx-dialog.p2-modal .p2-seg {
 body > .modal-dialog.mx-dialog.p2-modal .p2-row2 {
   margin-bottom: 0;
 }
+body > .modal-dialog.mx-dialog.p2-modal .modal-body .form-group {
+  margin-bottom: var(--spacing-md);
+}
+body > .modal-dialog.mx-dialog.p2-modal .modal-body > :last-child {
+  margin-bottom: 0;
+}
 
 .p2-nowrap {
   white-space: nowrap;
