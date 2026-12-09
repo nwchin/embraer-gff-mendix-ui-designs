@@ -256,6 +256,13 @@
       '<div class="p2-label-code-row"><span class="p2-label-lim"></span><span class="p2-label-bar">' + P2.barcode(li.code, 30) + '</span><span class="p2-label-lim"></span></div>' +
       '<div class="p2-label-num">' + li.code + "</div></div>";
   };
+  U.divLabel = function (tent, addr, d) {
+    var code = P2.divCode(addr, d);
+    return '<div class="p2-label p2-label-loc"><div class="p2-label-desc">' + esc(d.desc) + "</div>" +
+      '<div class="p2-label-ids"><span class="p2-label-pn">' + esc(addr + " / " + d.code) + '</span><span class="p2-label-cemb">' + esc(tent) + "</span></div>" +
+      '<div class="p2-label-code-row"><span class="p2-label-lim"></span><span class="p2-label-bar">' + P2.barcode(code, 30) + '</span><span class="p2-label-lim"></span></div>' +
+      '<div class="p2-label-num">' + code + "</div></div>";
+  };
   U.printModal = function (html, count) {
     U.modal({
       wide: true, icon: "print", title: t("p2.print.title"),

@@ -8255,6 +8255,137 @@ body > .modal-dialog.mx-dialog.p2-modal .p2-row2 {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+.p2-loc-compact {
+  gap: var(--spacing-sm);
+}
+.p2-loc-compact .p2-card {
+  padding: var(--spacing-md);
+}
+.p2-loc-compact .p2-card-head {
+  margin-bottom: var(--spacing-sm);
+  gap: var(--spacing-sm);
+}
+.p2-loc-compact .p2-card-head-sub {
+  margin: var(--spacing-md) 0 var(--spacing-xs);
+}
+.p2-loc-compact .p2-tree {
+  margin-top: var(--spacing-xs);
+}
+.p2-loc-compact .p2-tree-tg {
+  height: 28px;
+}
+.p2-loc-compact .p2-tree-lbl {
+  min-height: 28px;
+  padding: 2px 8px;
+}
+.p2-loc-compact .p2-meta {
+  margin-top: var(--spacing-sm);
+}
+.p2-loc-compact .widget-datagrid .td, .p2-loc-compact .widget-datagrid .th {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+.p2-loc-compact .pagination-bar {
+  margin: 0 var(--spacing-sm);
+}
+.p2-loc-compact .pagination-bar .paging-status {
+  padding: 2px 0 !important;
+}
+.p2-loc-compact .widget-datagrid-header {
+  margin: var(--spacing-xs) 0;
+}
+.p2-loc-compact .p2-tree-card .p2-card-head {
+  margin-bottom: 0;
+}
+.p2-loc-compact .p2-h2 {
+  font-size: var(--font-size-lg, 18px);
+}
+.p2-loc-compact .text-eyebrow {
+  display: block;
+  margin-bottom: 0;
+  line-height: 1.2;
+}
+.p2-loc-compact .p2-card-head > div > .p2-h2 {
+  margin-top: 0;
+}
+.p2-loc-compact .p2-sub, .p2-loc-compact .p2-hint {
+  margin-top: 0;
+}
+
+.p2-locform {
+  display: grid;
+  grid-template-columns: minmax(120px, 0.6fr) minmax(220px, 2fr) minmax(180px, 1fr) auto;
+  gap: var(--spacing-sm) var(--spacing-md);
+  align-items: end;
+}
+.p2-locform .form-group {
+  margin: 0;
+  min-width: 0;
+}
+.p2-locform .form-control {
+  height: 36px;
+}
+.p2-locform .p2-locform-act {
+  display: flex;
+}
+
+@media (max-width: 1299px) {
+  .p2-locform {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+}
+.p2-hint-row {
+  margin: var(--spacing-xs) 0 0;
+}
+
+.p2-divs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.p2-div {
+  border: 1px solid var(--border-color-default);
+  border-radius: var(--border-radius-m);
+}
+.p2-div > .mx-groupbox-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+  padding: 2px var(--spacing-sm);
+  border: 0;
+  border-radius: var(--border-radius-m);
+  background: var(--bg-color-secondary);
+}
+.p2-div:not(.is-closed) > .mx-groupbox-header {
+  border-bottom: 1px solid var(--border-color-default);
+  border-radius: var(--border-radius-m) var(--border-radius-m) 0 0;
+}
+.p2-div .p2-div-tg {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  flex: 1;
+  min-height: 32px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.p2-div .p2-div-tg .p2-div-n {
+  margin-left: auto;
+}
+.p2-div .p2-div-act {
+  display: flex;
+  gap: var(--spacing-xs);
+}
+.p2-div .p2-div-body {
+  padding: 0;
+}
+
 .p1-count {
   display: inline-flex;
   align-items: center;

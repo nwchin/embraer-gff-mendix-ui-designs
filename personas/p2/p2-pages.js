@@ -538,7 +538,7 @@
   }
 
   /* ------------------------------------------------------------------ Locations (D01 / L03 / D02) */
-  var locSel = qs.get("sel") || null, openCabs = {};
+  var locSel = qs.get("sel") || null, openCabs = {}, divOpen = {};
   pages.locations = function (page) {
     var tent = U.tent();
     var cabs = P2.cabinets(tent);
@@ -564,24 +564,24 @@
     } else {
       var addr = locSel, li = P2.locInfo(tent, addr), pl = P2.placementsAt(tent, addr), isNone = addr === P2.NO_LOC;
       detail = '<div class="p2-card-head"><div><span class="text-eyebrow">' + t("p2.shelf") + " · CDU-D01 / L03</span><h2 class=\"p2-h2\"><span class=\"gff-code\">" + (isNone ? t("p2.noLoc") : addr) + "</span></h2></div>" +
-        '<div class="gff-page-header-actions">' + U.btn(t("p2.act.printLoc"), "btn-default p2-sm", "print", 'id="lc-print"') + (isNone ? "" : U.btn(t("action.delete"), "btn-default p2-sm", "trash", 'id="lc-del"')) + "</div></div>" +
-        '<form class="form-vertical p2-locform" onsubmit="return false"><div class="mx-textbox form-group no-columns"><label class="control-label">' + t("p2.locCode") + '</label><input class="form-control gff-code" value="' + li.code + '" disabled><span class="p2-hint">' + t("p2.loc.codeHint") + "</span></div>" +
-        '<div class="mx-textbox form-group no-columns p2-grow"><label class="control-label" for="lc-desc">' + t("p2.col.desc") + ' <span class="p2-req">*</span></label><input class="form-control" id="lc-desc" maxlength="50" value="' + esc(li.desc) + '"></div>' +
+        '<div class="gff-page-header-actions">' + U.btn(t("p2.act.printLoc"), "btn-default p2-sm", "print", 'id="lc-print"') + (isNone ? "" : U.btn(t("action.delete"), "btn-default p2-sm", "trash-can", 'id="lc-del"')) + "</div></div>" +
+        '<form class="form-vertical p2-locform" onsubmit="return false"><div class="mx-textbox form-group no-columns"><label class="control-label">' + t("p2.locCode") + '</label><input class="form-control gff-code" value="' + li.code + '" disabled></div>' +
+        '<div class="mx-textbox form-group no-columns"><label class="control-label" for="lc-desc">' + t("p2.col.desc") + ' <span class="p2-req">*</span></label><input class="form-control" id="lc-desc" maxlength="50" value="' + esc(li.desc) + '"></div>' +
         '<div class="mx-dropdown form-group no-columns"><label class="control-label" for="lc-type">' + t("p2.locType") + ' <span class="p2-req">*</span></label><select class="form-control" id="lc-type">' + Object.keys(P2.locTypes).map(function (k) { return '<option value="' + k + '"' + (k === li.type ? " selected" : "") + ">" + k + " · " + P2.locTypes[k] + "</option>"; }).join("") + "</select></div>" +
-        U.btn(t("action.save"), "btn-primary", "", 'id="lc-save"') + "</form>" +
-        '<div class="p2-card-head p2-pad-t"><h3 class="p2-h3">' + t("p2.loc.contents") + '</h3>' + U.btn(t("p2.loc.moveSel"), "btn-default p2-sm", "swap", 'id="lc-move"') + "</div>" +
-        (pl.length ? '<div id="dg-contents"></div>'
-          : '<div class="p2-empty p2-empty-sm">' + t("p2.insp.empty") + "</div>") +
+        '<div class="p2-locform-act">' + U.btn(t("action.save"), "btn-primary", "", 'id="lc-save"') + "</div></form>" +
+        '<p class="p2-hint p2-hint-row">' + t("p2.loc.codeHint") + "</p>" +
+        '<div class="p2-card-head p2-card-head-sub"><h3 class="p2-h3">' + t("p2.loc.contents") + "</h3><div class=\"gff-page-header-actions\">" +
+          (isNone ? "" : U.btn(t("p2.div.add"), "btn-default p2-sm", "add", 'id="lc-adddiv"') + (P2.divisions(tent, addr).length ? U.btn(t("p2.div.moveSel"), "btn-default p2-sm", "swap", 'id="lc-movediv"') : "")) + U.btn(t("p2.loc.moveSel"), "btn-default p2-sm", "swap", 'id="lc-move"') + "</div></div>" +
+        '<div id="lc-divs" class="p2-divs"></div>' +
         '<p class="p2-sub p2-meta">' + t("p2.loc.audit", { u: "152877", c: U.d("2026-06-02"), m: U.d("2026-12-08") }) + "</p>";
     }
 
     page.innerHTML = U.header(t("nav.identification") + " · CDU-D01 / L03 · D02 · L18", t("nav.locations"),
-        U.btn(t("p2.loc.add"), "btn-primary", "add-circle", 'id="lc-add"') + U.btn(t("nav.locationMap"), "btn-default", "location-pin", 'data-go="map.html"'), t("p2.loc.sub")) +
-      '<div class="p2-loc"><aside class="gff-card p2-card p2-tree-card"><h2 class="p2-h2">' + ic("camping-tent") + " " + tent + '</h2><ul class="p2-tree">' + tree + '</ul></aside><section class="gff-card p2-card">' + detail + "</section></div>";
+        U.btn(t("nav.locationMap"), "btn-default", "location-pin", 'data-go="map.html"'), t("p2.loc.sub")) +
+      '<div class="p2-loc p2-loc-compact"><aside class="gff-card p2-card p2-tree-card"><div class="p2-card-head"><h2 class="p2-h2">' + ic("camping-tent") + " " + tent + "</h2>" + U.btn(t("p2.loc.addCab"), "btn-default p2-sm", "add", 'id="lc-addcab"') + '</div><ul class="p2-tree">' + tree + '</ul></aside><section class="gff-card p2-card">' + detail + "</section></div>";
 
     var again = function () { pages.locations(page); I.apply(page); };
     $$("[data-sel]", page).forEach(function (b) { b.addEventListener("click", function () { locSel = b.dataset.sel; again(); }); });
-    var contentsGrid = null;
     if (isCab && $("#dg-shelves", page)) {
       var cab = P2.cabinet(locSel.slice(4), tent);
       GFF_GRID.mount($("#dg-shelves", page), { id: "shelves", clickable: true, rowKey: function (r) { return r.a; },
@@ -599,30 +599,66 @@
           { id: "go", title: "", width: "48px", custom: true, resizable: false, cell: function () { return ic("chevron-right"); } }
         ] });
     }
-    if (!isCab && $("#dg-contents", page)) {
-      contentsGrid = GFF_GRID.mount($("#dg-contents", page), { id: "contents", selectable: "multi", rowKey: function (p) { return p.item.cemb + "|" + p.slot; },
-        rows: P2.placementsAt(tent, locSel),
-        columns: [
-          { id: "cemb", title: t("p2.col.cemb"), width: "minmax(140px, .8fr)", custom: true, sort: function (p) { return p.item.cemb; },
-            cell: function (p) { return '<a class="p2-link gff-code" href="tool.html?cemb=' + p.item.cemb + "&tent=" + tent + '">' + p.item.cemb + "</a>"; } },
-          { id: "desc", title: t("p2.col.desc"), width: "minmax(160px, 1.6fr)", sort: function (p) { return p.item.desc; }, cell: function (p) { return esc(p.item.desc); } },
-          { id: "slot", title: t("p2.slot"), width: "minmax(90px, .5fr)", sort: function (p) { return p.slot; }, cell: function (p) { return p.slot; } },
-          { id: "qty", title: t("p2.qty"), align: "right", width: "minmax(100px, .5fr)", sort: function (p) { return p.qty; }, cell: function (p) { return "<b>" + p.qty + "</b>"; } },
-          { id: "st", title: t("p2.col.status"), width: "minmax(150px, .8fr)", custom: true, cell: function (p) { return U.flag(p.item.flag); } }
-        ] });
+    var grids = [];
+    if (!isCab && $("#lc-divs", page)) {
+      var addrD = locSel, divs = P2.divisions(tent, addrD), allPl = P2.placementsAt(tent, addrD);
+      var groups = [{ code: "", d: null }].concat(divs.map(function (d) { return { code: d.code, d: d }; }));
+      var cols = function () { return [
+        { id: "cemb", title: t("p2.col.cemb"), width: "minmax(140px, .8fr)", custom: true, sort: function (p) { return p.item.cemb; },
+          cell: function (p) { return '<a class="p2-link gff-code" href="tool.html?cemb=' + p.item.cemb + "&tent=" + tent + '">' + p.item.cemb + "</a>"; } },
+        { id: "desc", title: t("p2.col.desc"), width: "minmax(160px, 1.6fr)", sort: function (p) { return p.item.desc; }, cell: function (p) { return esc(p.item.desc); } },
+        { id: "slot", title: t("p2.slot"), width: "minmax(90px, .5fr)", sort: function (p) { return p.slot; }, cell: function (p) { return p.slot; } },
+        { id: "qty", title: t("p2.qty"), align: "right", width: "minmax(100px, .5fr)", sort: function (p) { return p.qty; }, cell: function (p) { return "<b>" + p.qty + "</b>"; } },
+        { id: "st", title: t("p2.col.status"), width: "minmax(150px, .8fr)", custom: true, cell: function (p) { return U.flag(p.item.flag); } }
+      ]; };
+      var mountG = function (host, g, rows) {
+        grids.push(GFF_GRID.mount(host, { id: "contents-" + (g.code || "none"), selectable: "multi", rowKey: function (p) { return p.item.cemb + "|" + p.slot; }, rows: rows, columns: cols(), emptyKey: "p2.insp.empty" }));
+      };
+      if (!divs.length) {
+        if (allPl.length) mountG($("#lc-divs", page), groups[0], allPl); else $("#lc-divs", page).innerHTML = '<div class="p2-empty p2-empty-sm">' + t("p2.insp.empty") + "</div>";
+      } else {
+        $("#lc-divs", page).innerHTML = groups.map(function (g) {
+          var rows = allPl.filter(function (p) { return P2.divOf(tent, addrD, p) === g.code; }), k = tent + "|" + addrD + "|" + g.code, open = divOpen[k] !== false;
+          var units = rows.reduce(function (n, p) { return n + p.qty; }, 0);
+          return '<div class="mx-groupbox collapsible p2-div' + (open ? "" : " is-closed") + '" data-dv="' + g.code + '">' +
+            '<div class="mx-groupbox-header p2-div-head"><button type="button" class="p2-div-tg" data-dvtg="' + g.code + '" aria-expanded="' + open + '">' + ic(open ? "chevron-down" : "chevron-right") +
+              (g.d ? '<b class="gff-code">' + g.code + "</b><span>" + esc(g.d.desc) + '</span><span class="p2-sub">' + g.d.type + " · " + P2.locTypes[g.d.type] + "</span>" : "<b>" + t("p2.div.none") + "</b>") +
+              '<span class="p2-sub p2-div-n">' + units + " " + t("p2.units") + "</span></button>" +
+              (g.d ? '<span class="p2-div-act">' + U.btn("", "btn-default p2-sm", "print", 'data-dvlbl="' + g.code + '" title="' + t("p2.act.printLoc") + '"') + U.btn("", "btn-default p2-sm", "pencil", 'data-dvedit="' + g.code + '" title="' + t("action.edit") + '"') + U.btn("", "btn-default p2-sm", "trash-can", 'data-dvdel="' + g.code + '" title="' + t("action.delete") + '"') + "</span>" : "") + "</div>" +
+            '<div class="mx-groupbox-content p2-div-body"' + (open ? "" : " hidden") + ">" + (rows.length ? '<div data-dvgrid="' + g.code + '"></div>' : '<div class="p2-empty p2-empty-sm">' + t("p2.div.empty") + "</div>") + "</div></div>";
+        }).join("");
+        groups.forEach(function (g) {
+          var h = $('[data-dvgrid="' + g.code + '"]', page); if (!h) return;
+          mountG(h, g, allPl.filter(function (p) { return P2.divOf(tent, addrD, p) === g.code; }));
+        });
+        $$("[data-dvtg]", page).forEach(function (b) { b.addEventListener("click", function () { var k = tent + "|" + addrD + "|" + b.dataset.dvtg; divOpen[k] = divOpen[k] === false; again(); }); });
+        $$("[data-dvlbl]", page).forEach(function (b) { b.addEventListener("click", function () { var d = divs.filter(function (x) { return x.code === b.dataset.dvlbl; })[0]; U.printModal(U.divLabel(tent, addrD, d), 1); }); });
+        $$("[data-dvedit]", page).forEach(function (b) { b.addEventListener("click", function () { divModal(tent, addrD, again, divs.filter(function (x) { return x.code === b.dataset.dvedit; })[0]); }); });
+        $$("[data-dvdel]", page).forEach(function (b) { b.addEventListener("click", function () {
+          U.modal({ danger: true, icon: "alert-triangle", title: t("p2.div.delT"), body: "<p>" + t("p2.div.del") + "</p>", buttons: [{ label: t("action.cancel") }, { label: t("action.delete"), cls: "btn-danger", onClick: function () { P2.delDivision(tent, addrD, b.dataset.dvdel); SH.toast("p2.toast.deleted", null, "success"); again(); } }] });
+        }); });
+      }
     }
+    var contentsGrid = { selected: function () { return grids.reduce(function (a, g) { return a.concat(g.selected()); }, []); } };
     $$("[data-tg]", page).forEach(function (b) { b.addEventListener("click", function () { openCabs[b.dataset.tg] = !openCabs[b.dataset.tg]; again(); }); });
     $$("[data-go]", page).forEach(function (b) { b.addEventListener("click", function () { location.href = b.dataset.go; }); });
-    $("#lc-add", page).addEventListener("click", function () { addModal(tent, isCab ? locSel.slice(4) : (locSel.split("-")[0]), again); });
+    $("#lc-addcab", page).addEventListener("click", function () { addModal(tent, "", again, "cab"); });
     if ($("#lc-addshelf", page)) $("#lc-addshelf", page).addEventListener("click", function () { addModal(tent, locSel.slice(4), again, "shelf"); });
     if (!isCab) {
       var addr = locSel;
+      if ($("#lc-adddiv", page)) $("#lc-adddiv", page).addEventListener("click", function () { divModal(tent, addr, again); });
       $("#lc-save", page).addEventListener("click", function () { P2.editLoc(tent, addr, $("#lc-desc", page).value, $("#lc-type", page).value); SH.toast("p2.toast.saved", null, "success"); again(); });
       $("#lc-print", page).addEventListener("click", function () { U.printModal(U.locLabel(tent, addr), 1); });
       if ($("#lc-del", page)) $("#lc-del", page).addEventListener("click", function () {
         var n = P2.placementsAt(tent, addr).reduce(function (a, p) { return a + p.qty; }, 0);
         if (n > 0) U.modal({ danger: true, icon: "alert-triangle", title: t("p2.loc.delBlockedT"), body: "<p>" + t("p2.loc.delBlocked", { n: n }) + "</p>", buttons: [{ label: t("action.cancel") }] });
         else U.modal({ danger: true, icon: "alert-triangle", title: t("p2.loc.delT"), body: "<p>" + t("p2.loc.del") + "</p>", buttons: [{ label: t("action.cancel") }, { label: t("action.delete"), cls: "btn-danger", onClick: function () { P2.delLoc(tent, addr); locSel = "cab:" + addr.split("-")[0]; SH.toast("p2.toast.deleted", null, "success"); again(); } }] });
+      });
+      if ($("#lc-movediv", page)) $("#lc-movediv", page).addEventListener("click", function () {
+        var sel = contentsGrid.selected(); if (!sel.length) { SH.toast("p2.div.pickRows"); return; }
+        U.modal({ icon: "swap", title: t("p2.div.moveSel"), body: '<div class="mx-dropdown form-group no-columns"><label class="control-label" for="dv-to">' + t("p2.div.title") + '</label><select class="form-control" id="dv-to"><option value="">' + t("p2.div.none") + "</option>" +
+          P2.divisions(tent, addr).map(function (d) { return '<option value="' + d.code + '">' + d.code + " · " + esc(d.desc) + "</option>"; }).join("") + "</select></div>",
+          buttons: [{ label: t("action.cancel") }, { label: t("action.save"), cls: "btn-primary", icon: "checkmark", onClick: function (dlg) { P2.setDiv(tent, addr, sel, $("#dv-to", dlg).value); SH.toast("p2.toast.moved", { n: sel.length, loc: $("#dv-to", dlg).value || t("p2.div.none") }, "success"); again(); } }] });
       });
       $("#lc-move", page).addEventListener("click", function () {
         var sel = (contentsGrid ? contentsGrid.selected() : []).map(function (p) { return p.item.cemb; });
@@ -638,30 +674,35 @@
     }
   };
   function addModal(tent, defCab, done, mode) {
-    var cabs = P2.cabinets(tent);
-    U.modal({ icon: "add-circle", title: t("p2.loc.addT"),
-      body: '<div class="p2-seg" id="ad-seg"><button type="button" data-m="shelf" class="' + (mode === "cab" ? "" : "is-on") + '">' + t("p2.shelf") + '</button><button type="button" data-m="cab" class="' + (mode === "cab" ? "is-on" : "") + '">' + t("p2.cabinet") + "</button></div>" +
-        '<div class="mx-dropdown form-group no-columns" id="ad-cabbox"><label class="control-label" for="ad-cab">' + t("p2.cabinet") + '</label><select class="form-control" id="ad-cab">' + cabs.map(function (c) { return '<option value="' + c.id + '"' + (c.id === defCab ? " selected" : "") + ">" + c.id + " · " + esc(U.lang(c)) + "</option>"; }).join("") + "</select></div>" +
+    var cabs = P2.cabinets(tent), isCab = mode === "cab";
+    var nextId = function () { var c = P2.cabinet($("#ad-cab") ? $("#ad-cab").value : defCab, tent); return isCab ? "A" + String(cabs.length + 1).padStart(2, "0") : "P" + String((c ? P2.shelvesOf(c).length : 0) + 1).padStart(2, "0"); };
+    U.modal({ icon: "add-circle", title: t(isCab ? "p2.loc.addCabT" : "p2.loc.addShelfT"),
+      body: (isCab ? "" : '<div class="mx-dropdown form-group no-columns" id="ad-cabbox"><label class="control-label" for="ad-cab">' + t("p2.cabinet") + '</label><select class="form-control" id="ad-cab">' + cabs.map(function (c) { return '<option value="' + c.id + '"' + (c.id === defCab ? " selected" : "") + ">" + c.id + " · " + esc(U.lang(c)) + "</option>"; }).join("") + "</select></div>") +
         '<div class="p2-row2"><div class="mx-textbox form-group no-columns"><label class="control-label" for="ad-id">' + t("p2.loc.id") + '</label><input class="form-control gff-code" id="ad-id" maxlength="6"><span class="p2-hint" id="ad-code"></span></div>' +
         '<div class="mx-dropdown form-group no-columns"><label class="control-label" for="ad-type">' + t("p2.locType") + '</label><select class="form-control" id="ad-type">' + Object.keys(P2.locTypes).map(function (k) { return '<option value="' + k + '">' + k + " · " + P2.locTypes[k] + "</option>"; }).join("") + "</select></div></div>" +
         '<div class="mx-textbox form-group no-columns"><label class="control-label" for="ad-desc">' + t("p2.col.desc") + '</label><input class="form-control" id="ad-desc" maxlength="50" placeholder="' + t("p2.loc.descPh") + '"></div>',
       buttons: [{ label: t("action.cancel") }, { label: t("action.save"), cls: "btn-primary", onClick: function (d) {
-        var m = $("#ad-seg .is-on", d).dataset.m, id = $("#ad-id", d).value.toUpperCase(), desc = $("#ad-desc", d).value, ty = $("#ad-type", d).value;
-        if (m === "cab") {
-          id = id || "A" + String(cabs.length + 1).padStart(2, "0");
-          P2.addCabinet({ id: id, tent: tent, pt: desc || id, en: desc || id, shelves: 3, type: ty }); locSel = "cab:" + id;
-        } else {
-          var cb = $("#ad-cab", d).value, c = P2.cabinet(cb, tent), n = P2.shelvesOf(c).length + 1;
-          id = id || "P" + String(n).padStart(2, "0");
-          P2.addShelf(tent, cb, id, desc, ty); locSel = cb + "-" + id;
-        }
+        var id = $("#ad-id", d).value.toUpperCase() || nextId(), desc = $("#ad-desc", d).value, ty = $("#ad-type", d).value;
+        if (isCab) { P2.addCabinet({ id: id, tent: tent, pt: desc || id, en: desc || id, shelves: 3, type: ty }); locSel = "cab:" + id; }
+        else { var cb = $("#ad-cab", d).value; P2.addShelf(tent, cb, id, desc, ty); locSel = cb + "-" + id; }
         SH.toast("p2.toast.saved", null, "success"); done();
       } }],
-      onOpen: function (d) {
-        function sync() { var m = $("#ad-seg .is-on", d).dataset.m; $("#ad-cabbox", d).style.display = m === "shelf" ? "" : "none"; $("#ad-id", d).placeholder = m === "cab" ? "A" + String(cabs.length + 1).padStart(2, "0") : "P" + String((P2.cabinet($("#ad-cab", d).value, tent) ? P2.shelvesOf(P2.cabinet($("#ad-cab", d).value, tent)).length : 0) + 1).padStart(2, "0"); $("#ad-code", d).textContent = t("p2.loc.codeAuto"); }
-        $$("#ad-seg button", d).forEach(function (b) { b.addEventListener("click", function () { $$("#ad-seg button", d).forEach(function (x) { x.classList.toggle("is-on", x === b); }); sync(); }); });
-        $("#ad-cab", d).addEventListener("change", sync); sync();
-      } });
+      onOpen: function (d) { var sync = function () { $("#ad-id", d).placeholder = nextId(); }; if ($("#ad-cab", d)) $("#ad-cab", d).addEventListener("change", sync); sync(); } });
+  }
+  /* Division: third level inside a shelf (code, description, type). No page of its own: shown as an accordion group on the shelf view. */
+  function divModal(tent, addr, done, d) {
+    var li = P2.locInfo(tent, addr), next = String((P2.divisions(tent, addr).length || 0) + 1).padStart(3, "0");
+    U.modal({ icon: "add-circle", title: t(d ? "p2.div.editT" : "p2.div.addT") + " · " + addr,
+      body: '<div class="p2-row2"><div class="mx-textbox form-group no-columns"><label class="control-label" for="dv-code">' + t("p2.locCode") + ' <span class="p2-req">*</span></label><input class="form-control gff-code" id="dv-code" maxlength="3" value="' + (d ? d.code : next) + '"' + (d ? " disabled" : "") + "></div>" +
+        '<div class="mx-dropdown form-group no-columns"><label class="control-label" for="dv-type">' + t("p2.locType") + ' <span class="p2-req">*</span></label><select class="form-control" id="dv-type">' + Object.keys(P2.locTypes).map(function (k) { return '<option value="' + k + '"' + (k === (d ? d.type : li.type) ? " selected" : "") + ">" + k + " · " + P2.locTypes[k] + "</option>"; }).join("") + "</select></div></div>" +
+        '<div class="mx-textbox form-group no-columns"><label class="control-label" for="dv-desc">' + t("p2.col.desc") + ' <span class="p2-req">*</span></label><input class="form-control" id="dv-desc" maxlength="50" value="' + esc(d ? d.desc : "") + '" placeholder="' + t("p2.loc.descPh") + '"></div>' +
+        '<p class="p2-hint">' + t("p2.div.codeHint", { c: P2.code(addr) }) + "</p>",
+      buttons: [{ label: t("action.cancel") }, { label: t("action.save"), cls: "btn-primary", icon: "checkmark", onClick: function (dlg) {
+        var code = String($("#dv-code", dlg).value || next).padStart(3, "0"), desc = $("#dv-desc", dlg).value.trim() || code, ty = $("#dv-type", dlg).value;
+        if (d) P2.editDivision(tent, addr, d.code, desc, ty);
+        else { if (P2.divisions(tent, addr).some(function (x) { return x.code === code; })) code = next; P2.addDivision({ tent: tent, addr: addr, code: code, desc: desc, type: ty }); divOpen[tent + "|" + addr + "|" + code] = true; }
+        SH.toast("p2.toast.saved", null, "success"); done();
+      } }] });
   }
 
   /* ------------------------------------------------------------------ Labels (L14–L18) */

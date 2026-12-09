@@ -220,6 +220,23 @@
   P2.addCabinet = function (c) { state.cabs.push(c); save(); };
   P2.addShelf = function (tent, cab, shelf, desc, type) { state.shelves.push({ tent: tent, cab: cab, shelf: shelf, desc: desc, type: type }); save(); };
   P2.delLoc = function (tent, addr) { state.locDel.push(tent + "|" + addr); save(); };
+  /* Divisions: third location level inside a shelf (Nick, 9 Dec 2026). A shelf starts with none; a division has code, description and type,
+     and groups the shelf's contents. INFERRED (not in the RFP): code = 3 digits appended to the shelf's 6-digit code. */
+  P2.divisions = function (tent, addr) { return (state.divs || []).filter(function (d) { return d.tent === tent && d.addr === addr; }); };
+  P2.divCode = function (addr, d) { return P2.code(addr) + d.code; };
+  P2.addDivision = function (d) { state.divs = state.divs || []; state.divs.push(d); save(); };
+  P2.editDivision = function (tent, addr, code, desc, type) { (state.divs || []).forEach(function (d) { if (d.tent === tent && d.addr === addr && d.code === code) { d.desc = desc; d.type = type; } }); save(); };
+  P2.delDivision = function (tent, addr, code) {
+    state.divs = (state.divs || []).filter(function (d) { return !(d.tent === tent && d.addr === addr && d.code === code); });
+    Object.keys(state.divMap || {}).forEach(function (k) { if (state.divMap[k] === code && k.indexOf(tent + "|" + addr + "|") === 0) delete state.divMap[k]; });
+    save();
+  };
+  P2.divOf = function (tent, addr, p) { return (state.divMap || {})[tent + "|" + addr + "|" + p.item.cemb + "|" + p.slot] || ""; };
+  P2.setDiv = function (tent, addr, list, code) {
+    state.divMap = state.divMap || {};
+    list.forEach(function (p) { var k = tent + "|" + addr + "|" + p.item.cemb + "|" + p.slot; if (code) state.divMap[k] = code; else delete state.divMap[k]; });
+    save();
+  };
   P2.placementsAt = function (tent, addr) {
     var out = [];
     P2.items(tent).forEach(function (it) { it.places.forEach(function (p) { if (p.loc === addr) out.push({ item: it, slot: p.slot, qty: p.qty }); }); });
