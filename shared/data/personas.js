@@ -80,6 +80,10 @@
     "nav.identification": "locations.html", "nav.locations": "locations.html", "nav.labels": "labels.html", "nav.transfers": "transfers.html", "nav.movements": "movements.html"
   };
 
+  // P1 acts as P2 (and P3): same screens, reached through personas/p2/. "@" hrefs are relative to the prototype root. The shell keeps the P1 menu on those pages (see gff-shell "actAs").
+  var P1_LIVE = { "nav.home": "@personas/p1/index.html", "nav.users": "@personas/p1/users.html" };
+  Object.keys(P2_LIVE).forEach(function (k) { P1_LIVE[k] = "@personas/p2/" + P2_LIVE[k]; });
+
   window.GFF_PERSONAS = [
     {
       id: "p1",
@@ -89,7 +93,7 @@
       accent: "#0540a1",
       rfpProfile: "P2 + L05b, L06b, L07b, L21, L12, L19, U04",
       user: { name: "Mariana Costa", badge: "148203", tent: "F107/1", tentName: "Usinagem – Prédio F107", site: "Eugênio de Melo" },
-      nav: [HOME].concat(TENT_OPERATION, [
+      nav: live([HOME].concat(TENT_OPERATION, [
         { key: "nav.admin", icon: "settings-slider", href: "#admin", children: [
           { key: "nav.loanGroups", href: "#loan-groups", cdu: "L05b, L06b" },
           { key: "nav.toolAssignment", href: "#tool-assignment", cdu: "L07b" },
@@ -99,8 +103,9 @@
           { key: "nav.changeReasons", href: "#change-reasons", cdu: "U04 (Machining Tent)" }
         ] },
         { key: "nav.reports", icon: "dashboard", href: "#reports", cdu: "REQ_FUN_07–23 (not in the Embraer deck, to confirm)" }
-      ]),
+      ]), P1_LIVE),
       pending: [
+        { key: "home.pending.newUsers", value: 4, tone: "alert", href: "users.html?tab=new" },
         { key: "home.pending.released", value: 18, tone: "info" },
         { key: "home.pending.urgent", value: 3, tone: "alert" },
         { key: "home.pending.overdueLoans", value: 4, tone: "warning" },

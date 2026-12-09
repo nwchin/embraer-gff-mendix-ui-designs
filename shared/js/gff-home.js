@@ -14,7 +14,7 @@
 
     var tiles = p.pending.map(function (x) {
       var tone = x.tone === "alert" ? " gff-kpi-alert" : x.tone === "warning" ? " gff-kpi-warning" : "";
-      return '<a href="#" class="gff-kpi' + tone + '" data-not-built>' +
+      return '<a href="' + (x.href || "#") + '" class="gff-kpi' + tone + '"' + (x.href ? "" : " data-not-built") + '>' +
         '<span class="gff-kpi-value">' + x.value + '</span>' +
         '<span class="gff-kpi-label" data-i18n="' + x.key + '"></span></a>';
     }).join("");
