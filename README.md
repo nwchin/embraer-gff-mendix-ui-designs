@@ -57,13 +57,15 @@ To change a persona, edit `persona.pX.name` / `persona.pX.summary` in `shared/i1
 
 ### P1 · Monitor (`personas/p1/`)
 
-P1 = everything in P2 (menu items open the P2 screens and keep the P1 sidebar) plus **Administração → Usuários** (`users.html`, CDU-L12). One Atlas tab container with two Data Grid 2 grids and one pop-up page.
+P1 = everything in P2 (menu items open the P2 screens and keep the P1 sidebar) plus a top-level **Usuários** item (`users.html`, CDU-L12). Nick's corrections (9 Dec 2026): users are registered **and approved in IGA with their role**, so GFF has no approval step. P1 only assigns users to tents inside P1's own permissions.
 
-- **Novos cadastros**: registrations arriving from IGA. Row opens "Revisar": read-only IGA data, then Nível (pre-filled with the IGA request), Tenda padrão and Ativo. "Aprovar e atribuir" moves the user to the full list; "Recusar" removes the registration.
-- **Todos os usuários**: search by chapa/name/login, filter by level/tent/status, row opens "Alterar usuário" (level, default tent, active). Export button = L12 A04.
-- Source: RFP **CDU-L12** (p.147–148) states chapa, name, login, level list (6 values), default tent, active flag, created/updated dates, search, edit, delete, Excel export. **Not in the RFP, from Nick:** IGA registration and role request. **Inferred:** IGA request number, e-mail, requested-on date, approve/reject step, single default tent per user, the tent list (F107/1, F107/2, FOE), and the mapping of levels to personas.
-- Open with Embraer: RFP names the actor "Gestor"; the deck names P1 "Monitor". Is the Gestor level = P1? Can a user belong to more than one tent (P2 prototype has a tent switcher)? Which attributes does IGA actually send?
-- Mendix: tab container → 2× Data Grid 2 on `User`; pop-up page with a data view; level = enumeration; tent = association; "new" vs "all" = `Status` enumeration or `Tent = empty` filter.
+- **Sem tenda** tab: users synced from IGA that have no tent yet (count badge, also a tile on P1's home). **Todos os usuários** tab: search/filter by level and tent.
+- Row opens "Atribuir tendas": IGA data read-only (chapa, name, login, level, creation date) and a **Combo box with multi selection** for tents (chips). Gestor (P1) is single-tent. Tents outside P1's permission scope stay as they are and are shown greyed.
+- Source: RFP **CDU-L12** (p.147–148, actor Gestor) for the user attributes, search, edit and Excel export. Multi-tent, IGA-as-source-of-truth and the permission scope are Nick's direction; the RFP only has one "tenda padrão". **Inferred:** P1's permitted tents (F107/1, F107/2), the tent list, status Ativo/Inativo is **read-only** in GFF (grid column, filter, and shown in the pop-up): deactivation is presumed to happen in IGA, with the status shown in Mendix. **Pending team validation** (Nick, 9 Dec).
+- Mendix: tab container → 2× Data Grid 2 on `User`; pop-up page with a data view; tents = reference-set association `User_Tent`, edited with the Combo box widget (Multi selection); permission scope = constraint on the Tent selectable objects (XPath on the P1's own tents).
+- **Persona rule:** P1 acts as P2 and P3 (menu has P2's items plus Montagem/D13, not built yet); permissions flow downward only, so P2/P3 never get Usuários. Source: `reference/persona-use-cases.md`.
+- **Future P1 scope (not built):** the Administração group was removed from the P1 menu. The deck's other P1 use cases (L05b/L06b loan groups, L07b tool assignment, L21 loan limits, L19 routes, U04 change reasons) will be added later; checked against Thais' persona HTML (`reference/persona-use-cases.md`): P1's own cases are L05, L06, L07, L12, L19, L21 and U04 (Usinagem only), which matches. Not all are in scope for the 6-week prototype.
+- Open with Embraer: is Gestor = P1 Monitor? Is deactivation done in IGA (assumed, pending team validation) or GFF? Can a Gestor hold more than one tent?
 
 ### P2 · Operador de Tenda (`personas/p2/`)
 
