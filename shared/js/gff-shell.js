@@ -87,7 +87,7 @@
   }
 
   function navLink(item, active, root, persona) {
-    var a = el("a", { href: item.built ? item.href : "#", role: "menuitem", "class": active ? "active" : "", "data-i18n-attr": "title:" + item.key },
+    var a = el("a", { href: item.built ? (item.href.charAt(0) === "@" ? root + item.href.slice(1) : item.href) : "#", role: "menuitem", "class": active ? "active" : "", "data-i18n-attr": "title:" + item.key },
       [item.icon ? icon(item.icon) : null, i18n(item.key)]);
     if (active) a.setAttribute("aria-current", "page");
     if (!item.built) {
@@ -166,6 +166,7 @@
       });
     });
     select.addEventListener("change", function () {
+      try { sessionStorage.removeItem("gff.actAs"); } catch (e) { /* ignore */ }
       window.location.href = root + "personas/" + select.value + "/index.html";
     });
     var hide = el("button", { type: "button", "class": "gff-proto-icon", "data-i18n-attr": "title:proto.bar.hide,aria-label:proto.bar.hide", text: "×" });
@@ -189,7 +190,14 @@
 
   function build() {
     var body = document.body;
-    var p = window.GFF_PERSONA(body.dataset.persona);
+    // P1 (Monitor) acts as P2: P2 screens opened from the P1 menu keep the P1 menu and user (flag cleared when another persona is picked)
+    var pid = body.dataset.persona;
+    try {
+      if (pid === "p1") sessionStorage.setItem("gff.actAs", "p1");
+      else if (pid === "p2" && sessionStorage.getItem("gff.actAs") === "p1") pid = "p1";
+      else sessionStorage.removeItem("gff.actAs");
+    } catch (e) { /* ignore */ }
+    var p = window.GFF_PERSONA(pid);
     if (!p) { console.error("Unknown persona", body.dataset.persona); return; }
     var root = body.dataset.root || "../../";
     var activeKey = body.dataset.nav || "nav.home";

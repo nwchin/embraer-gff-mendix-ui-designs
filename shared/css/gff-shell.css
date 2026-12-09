@@ -347,10 +347,10 @@ body.gff-ready .gff-shell .region-content { padding-bottom: 96px; } /* room for 
 /* Mendix pop-up page (runtime positioning the Mendix client normally does) */
 .gff-shell ~ .mx-underlay, body > .mx-underlay { position: fixed; inset: 0; background: rgba(10, 26, 92, .45); z-index: 400; }
 body > .modal-dialog.mx-dialog {
-  position: fixed; left: 0; right: 0; top: 12vh; margin: 0 auto !important; transform: none; z-index: 401;
-  width: min(640px, 92vw); max-height: 88vh; margin: 0; display: flex; flex-direction: column;
+  position: fixed; left: 0; right: 0; top: 5vh; margin: 0 auto !important; transform: none; z-index: 401;
+  width: min(640px, 92vw); max-height: 90vh; margin: 0; display: flex; flex-direction: column;
 }
-body > .modal-dialog.mx-dialog .modal-content { background: #fff; display: flex; flex-direction: column; max-height: 88vh; border-radius: var(--border-radius-lg); overflow: hidden; border: 0; box-shadow: 0 20px 48px rgba(10, 26, 92, .35); }
+body > .modal-dialog.mx-dialog .modal-content { background: #fff; display: flex; flex-direction: column; max-height: 100%; border-radius: var(--border-radius-lg); overflow: hidden; border: 0; box-shadow: 0 20px 48px rgba(10, 26, 92, .35); }
 body > .modal-dialog.mx-dialog .modal-header { padding: 20px 24px; border-bottom: 1px solid var(--border-color-default); display: flex; gap: 12px; align-items: center; }
 body > .modal-dialog.mx-dialog .modal-title { margin: 0; font-size: 22px; }
 body > .modal-dialog.mx-dialog .modal-header, body > .modal-dialog.mx-dialog .modal-body, body > .modal-dialog.mx-dialog .modal-footer { background: #fff; position: relative; }

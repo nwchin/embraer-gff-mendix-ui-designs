@@ -1,0 +1,21 @@
+// P1 Monitor · user management (CDU-L12). Reuses the P2 tab container, Data Grid 2 and pop-up styles.
+.p1-count {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 6px; margin-left: var(--spacing-xs);
+    border-radius: 10px; background: var(--brand-danger); color: var(--white, #fff); font-size: var(--font-size-small); font-weight: var(--font-weight-semibold);
+    &.is-zero { background: var(--grey-2); color: var(--font-color-detail); }
+}
+.p1-h3 { grid-column: 1 / -1; margin: 0; font-size: var(--font-size-default); font-weight: var(--font-weight-semibold); color: var(--font-color-header); }
+.p1-ro-grid {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-sm) var(--spacing-md);
+    margin: 0 0 var(--spacing-md); padding: var(--spacing-md); border-radius: var(--border-radius-md); background: var(--grey-1);
+}
+.p1-ro { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.p2-modal {
+    .modal-body h3.p1-h3 { margin: 0 0 var(--spacing-xs); padding: 0; line-height: 1.3; }
+    .modal-body .p1-ro-grid + h3.p1-h3 { margin: var(--spacing-md) 0 var(--spacing-sm); }
+    .p1-ro-grid .p1-h3 { margin: 0; }
+    .modal-body .form-group { margin-bottom: 0; min-width: 0; .form-control { width: 100%; min-width: 0; } }
+    .p2-row2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .modal-body .mx-checkbox { margin: var(--spacing-md) 0 0; .checkbox { padding-left: 0; margin: 0; } label { display: inline-flex; align-items: center; gap: var(--spacing-xs); padding-left: 0; } input[type="checkbox"] { position: static; margin: 0; } }
+    .p1-reject { margin-right: auto; color: var(--brand-danger); }
+}

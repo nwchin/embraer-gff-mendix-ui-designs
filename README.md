@@ -55,6 +55,16 @@ To change a persona, edit `persona.pX.name` / `persona.pX.summary` in `shared/i1
 
 ## Flows
 
+### P1 · Monitor (`personas/p1/`)
+
+P1 = everything in P2 (menu items open the P2 screens and keep the P1 sidebar) plus **Administração → Usuários** (`users.html`, CDU-L12). One Atlas tab container with two Data Grid 2 grids and one pop-up page.
+
+- **Novos cadastros**: registrations arriving from IGA. Row opens "Revisar": read-only IGA data, then Nível (pre-filled with the IGA request), Tenda padrão and Ativo. "Aprovar e atribuir" moves the user to the full list; "Recusar" removes the registration.
+- **Todos os usuários**: search by chapa/name/login, filter by level/tent/status, row opens "Alterar usuário" (level, default tent, active). Export button = L12 A04.
+- Source: RFP **CDU-L12** (p.147–148) states chapa, name, login, level list (6 values), default tent, active flag, created/updated dates, search, edit, delete, Excel export. **Not in the RFP, from Nick:** IGA registration and role request. **Inferred:** IGA request number, e-mail, requested-on date, approve/reject step, single default tent per user, the tent list (F107/1, F107/2, FOE), and the mapping of levels to personas.
+- Open with Embraer: RFP names the actor "Gestor"; the deck names P1 "Monitor". Is the Gestor level = P1? Can a user belong to more than one tent (P2 prototype has a tent switcher)? Which attributes does IGA actually send?
+- Mendix: tab container → 2× Data Grid 2 on `User`; pop-up page with a data view; level = enumeration; tent = association; "new" vs "all" = `Status` enumeration or `Tent = empty` filter.
+
 ### P2 · Operador de Tenda (`personas/p2/`)
 
 Desktop SaaS dashboard (collapsible Deep Blue sidebar). Sources: deck P2 use cases, RFP CDU-D01/D02/D06/D15/D16/L04/L13/L14/L18/L20, whiteboard (dashboard cards, Estoque D15 columns, "ferramenta" drill-in).
