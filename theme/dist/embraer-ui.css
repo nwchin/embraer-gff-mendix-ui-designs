@@ -8423,11 +8423,11 @@ body > .modal-dialog.mx-dialog.p2-modal .modal-body > :last-child {
 }
 
 .widget-datagrid .widget-datagrid-grid-body .tr.is-unset > .td {
-  background: color-mix(in srgb, var(--brand-danger) 8%, var(--bg-color)) !important;
+  background: color-mix(in srgb, var(--alert-warning-bg) 40%, var(--bg-color)) !important;
 }
 
 .widget-datagrid .widget-datagrid-grid-body .tr.is-unset:hover > .td {
-  background: color-mix(in srgb, var(--brand-danger) 13%, var(--bg-color)) !important;
+  background: color-mix(in srgb, var(--alert-warning-bg) 65%, var(--bg-color)) !important;
 }
 
 .p2-qe {
