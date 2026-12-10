@@ -19,7 +19,7 @@
 .p2-cols { display: grid; gap: var(--spacing-md); margin-bottom: var(--spacing-md); align-items: stretch; }
 .p2-tool-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start;
     > .p2-stack { display: contents; }
-    > .p2-card-flush { grid-column: 1 / -1; order: 3; } }
+    > .p2-card-flush { grid-column: 1 / -1; order: 1; } > .p2-stack > .p2-card { order: 2; } }
 .p2-cols-2-1 { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
 .p2-cols-1-1 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 @media (max-width: 1199px) { .p2-cols-2-1, .p2-cols-1-1 { grid-template-columns: minmax(0, 1fr); } }
@@ -364,3 +364,16 @@ body > .modal-dialog.mx-dialog.p2-modal { width: min(520px, 92vw);
 .p2-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 var(--spacing-md); .p2-span2 { grid-column: span 2; } }
 @media (max-width: 1099px) { .p2-grid3 { grid-template-columns: minmax(0, 1fr); .p2-span2 { grid-column: auto; } } }
 .p2-kitreg { max-width: 980px; }
+
+// --- Stock balance: empty min/max call to action + quick-edit toggle ---------------------------------------------
+// Mendix: Data Grid 2 column "Content: Custom"; the Min/Max cell shows text or a Number input depending on a boolean attribute of a
+// non-persistent page object (QuickEdit), the CTA is an Action button that opens a pop-up page. Input "On leave" commits the object.
+.p2-cta { border-color: var(--brand-warning); color: var(--brand-warning); }
+.p2-qe { white-space: nowrap; display: inline-flex; align-items: center; gap: var(--spacing-sm); margin-right: var(--spacing-md); cursor: pointer; font-weight: var(--font-weight-medium);
+    input { position: absolute; opacity: 0; }
+    .p2-qe-track { width: 34px; height: 18px; border-radius: 9px; background: var(--border-color-default); position: relative; transition: background .15s;
+        &::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform .15s; } }
+    input:checked + .p2-qe-track { background: var(--brand-primary); &::after { transform: translateX(16px); } }
+    input:focus-visible + .p2-qe-track { outline: 2px solid var(--brand-primary); outline-offset: 2px; } }
+.form-control.p2-qe-in { width: 72px; height: 30px; padding: 2px 8px; text-align: right; }
+.p2-slot-unset { @extend .p2-slot-ok; }
