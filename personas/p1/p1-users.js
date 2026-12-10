@@ -13,7 +13,7 @@
   var chev = '<svg class="widget-combobox-down-arrow-icon" width="16" height="16" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 23.41L4.29004 11.71L5.71004 10.29L16 20.59L26.29 10.29L27.71 11.71L16 23.41Z"></path></svg>';
   function ro(label, val) { return '<div class="p1-ro"><span class="text-eyebrow">' + label + "</span><span>" + val + "</span></div>"; }
   function chips(tents) {
-    if (!tents.length) return '<span class="gff-status gff-status-warning">' + t("p1.status.pending") + "</span>";
+    if (!tents.length) return '<span class="text-muted">' + t("p1.tents.na") + "</span>";
     return '<span class="p1-chips">' + tents.map(function (c) { return '<span class="p1-chip' + (P1.permitted.indexOf(c) < 0 ? " is-out" : "") + '">' + esc(c) + "</span>"; }).join("") + "</span>";
   }
 
@@ -72,9 +72,14 @@
       { id: "status", title: t("p1.col.status"), width: "minmax(100px, .6fr)", sort: function (r) { return r.active ? 1 : 0; }, custom: true, cell: function (r) { return statusPill(r.active); } },
       { id: "created", title: t("p1.col.created"), width: "minmax(100px, .6fr)", sort: function (r) { return r.created; }, cell: function (r) { return U.d(r.created); } },
       { id: "updated", title: t("p1.col.updated"), width: "minmax(100px, .6fr)", hidden: true, sort: function (r) { return r.updated; }, cell: function (r) { return U.d(r.updated); } },
-      { id: "act", title: "", width: "minmax(104px, .5fr)", custom: true, cell: function (r) { return U.btn(t(r.tents.length ? "p1.act.edit" : "p1.act.assign"), r.tents.length ? "btn-default" : "btn-primary", "", 'tabindex="-1"'); } }
+      { id: "act", title: "", width: "minmax(104px, .5fr)", custom: true, cell: function (r) { return U.btn(t(r.tents.length ? "p1.act.edit" : "p1.act.assign"), r.tents.length ? "btn-default" : "btn-primary", "", 'data-u="' + r.badge + '"'); } }
     ];
     return c;
+  }
+
+  // The grid ignores clicks that start on a button (row click handles the rest), so the Edit/Assign buttons open the dialog themselves
+  function bindBtns(root) {
+    $$("[data-u]", root).forEach(function (b) { b.addEventListener("click", function (e) { e.stopPropagation(); assign(P1.users().filter(function (u) { return u.badge === b.dataset.u; })[0]); }); });
   }
 
   function draw() {
@@ -91,8 +96,8 @@
     $("#u-exp", page).addEventListener("click", function () { SH.toast("p2.toast.exported", null, "success"); });
     var tentFilter = { type: "dropdown", label: t("p1.col.tents"), options: P1.tents.filter(function (x) { return P1.permitted.indexOf(x.code) >= 0; }).map(function (x) { return { value: x.code, label: x.code + " · " + x.name }; }).concat([{ value: "none", label: t("p1.noTent") }]),
       match: function (r, v) { return v === "none" ? !r.tents.length : r.tents.indexOf(v) >= 0; } };
-    GFF_GRID.mount($("#dg-new", page), { id: "p1-new", clickable: true, rows: np, rowKey: function (r) { return r.badge; }, emptyKey: "p1.empty.new", onRowClick: assign, filters: [search(), levelFilter()], columns: cols().filter(function (c) { return c.id !== "tents" && c.id !== "updated" && c.id !== "status"; }) });
-    GFF_GRID.mount($("#dg-users", page), { id: "p1-users", clickable: true, rows: users, rowKey: function (r) { return r.badge; }, emptyKey: "p1.empty.all", onRowClick: assign, filters: [search(), levelFilter(), tentFilter, { type: "dropdown", label: t("p1.col.status"), options: [{ value: "1", label: t("p1.status.active") }, { value: "0", label: t("p1.status.inactive") }], match: function (r, v) { return String(r.active ? 1 : 0) === v; } }], columns: cols() });
+    GFF_GRID.mount($("#dg-new", page), { id: "p1-new", clickable: true, rows: np, rowKey: function (r) { return r.badge; }, emptyKey: "p1.empty.new", onRowClick: assign, onRender: bindBtns, filters: [search(), levelFilter()], columns: cols().filter(function (c) { return c.id !== "tents" && c.id !== "updated" && c.id !== "status"; }) });
+    GFF_GRID.mount($("#dg-users", page), { id: "p1-users", clickable: true, rows: users, rowKey: function (r) { return r.badge; }, emptyKey: "p1.empty.all", onRowClick: assign, onRender: bindBtns, filters: [search(), levelFilter(), tentFilter, { type: "dropdown", label: t("p1.col.status"), options: [{ value: "1", label: t("p1.status.active") }, { value: "0", label: t("p1.status.inactive") }], match: function (r, v) { return String(r.active ? 1 : 0) === v; } }], columns: cols() });
     I.apply(page);
   }
 
