@@ -98,8 +98,19 @@
   };
 
   /* ------------------------------------------------------------------ Stock (D15 / D16) */
+  var qeOn = false;
+  /* Set min/max for one tool (call to action on Stock balance rows and on the tool page) */
+  function minmaxModal(it, done) {
+    U.modal({ icon: "edit", title: t("p2.qe.setTitle") + " · " + it.cemb,
+      body: '<p class="p2-modal-lead">' + esc(it.desc) + '<br><span class="text-muted">' + t("p2.qe.now", { ok: it.ok }) + '</span></p><div class="p2-row2"><div class="mx-textbox form-group no-columns"><label class="control-label" for="mm-min">' + t("p2.col.min") + ' <span class="p2-req">*</span></label><input class="form-control" id="mm-min" type="number" min="0" value="' + (it.min == null ? "" : it.min) + '"></div>' +
+        '<div class="mx-textbox form-group no-columns"><label class="control-label" for="mm-max">' + t("p2.col.max") + ' <span class="p2-req">*</span></label><input class="form-control" id="mm-max" type="number" min="0" value="' + (it.max == null ? "" : it.max) + '"></div></div>',
+      buttons: [{ label: t("action.cancel") }, { label: t("action.save"), cls: "btn-primary", icon: "checkmark", onClick: function (d) {
+        var mn = Math.max(0, parseInt($("#mm-min", d).value, 10) || 0), mx = Math.max(0, parseInt($("#mm-max", d).value, 10) || 0); if (mn > mx) mx = mn;
+        P2.setMinMax(it, mn, mx); SH.toast("p2.toast.saved", null, "success"); done();
+      } }] });
+  }
   pages.stock = function (page) {
-    var filter = qs.get("flag") || "all", q = "", kind = "all";
+    var filter = qs.get("flag") || "all", q = "", kind = "all", quick = qeOn;
     var tent = U.tent();
     page.innerHTML = U.header(t("nav.stock") + " · CDU-D15 / D16", t("nav.stockBalance"),
         U.btn(t("action.export"), "btn-default", "download-bottom", 'id="st-exp"') + U.btn(t("p2.act.print"), "btn-default", "print", 'id="st-print"') + U.btn(t("p2.act.entry"), "btn-primary", "add-circle", 'data-go="stock-entry.html"'),
@@ -115,19 +126,37 @@
       return it.flag === filter;
     }
     function chips() {
-      var cnt = { all: all.length, low: 0, over: 0, ok: 0, none: 0 };
+      var cnt = { all: all.length, low: 0, over: 0, ok: 0, unset: 0, none: 0 };
       all.forEach(function (i) { cnt[i.flag]++; if (noLoc(i)) cnt.none++; });
       cnt.alert = cnt.low + cnt.over;
-      return '<div class="p2-chips" role="group">' + [["all", "p2.f.all"], ["alert", "p2.f.alert"], ["low", "p2.flag.low"], ["over", "p2.flag.over"], ["ok", "p2.flag.ok"], ["none", "p2.f.none"]].map(function (c) {
+      return '<div class="p2-chips" role="group">' + [["all", "p2.f.all"], ["alert", "p2.f.alert"], ["low", "p2.flag.low"], ["over", "p2.flag.over"], ["ok", "p2.flag.ok"], ["unset", "p2.flag.unset"], ["none", "p2.f.none"]].map(function (c) {
         return '<button type="button" class="p2-chip p2-chip-' + c[0] + (filter === c[0] ? " is-on" : "") + '" data-f="' + c[0] + '" aria-pressed="' + (filter === c[0]) + '">' + t(c[1]) + " <b>" + cnt[c[0]] + "</b></button>";
       }).join("") + "</div>";
     }
     var zero = function (n) { return n || '<span class="text-muted">0</span>'; };
-    grid = GFF_GRID.mount($("#dg-stock", page), { id: "stock", clickable: true, rows: all.filter(byChip), rowKey: function (it) { return it.cemb; },
+    // Min/max cell: inline number input in quick-edit mode, a "Definir" call to action when empty, plain number otherwise
+    var mmCell = function (it, which) {
+      var v = it[which];
+      if (qeOn) return '<input class="form-control p2-qe-in" type="number" min="0" data-qe="' + which + '" data-k="' + esc(it.cemb) + '" value="' + (v == null ? "" : v) + '" aria-label="' + t("p2.col." + which) + '">';
+      if (v != null) return v;
+      return which === "min" ? U.btn(t("p2.qe.set"), "btn-default p2-sm p2-cta", "alert-circle", 'data-setmm="' + esc(it.cemb) + '"') : '<span class="text-muted">—</span>';
+    };
+    grid = GFF_GRID.mount($("#dg-stock", page), { id: "stock", clickable: true, rowClass: function (it) { return it.unset ? "is-unset" : ""; }, rows: all.filter(byChip), rowKey: function (it) { return it.cemb; },
       onRowClick: function (it) { location.href = "tool.html?cemb=" + it.cemb + "&tent=" + tent; },
-      topStart: chips, topEnd: U.legend,
+      topStart: chips, topEnd: function () { return '<label class="p2-qe mx-switch"><input type="checkbox" id="st-qe"' + (qeOn ? " checked" : "") + '><span class="p2-qe-track"></span> ' + t("p2.qe.toggle") + "</label>" + U.legend(); },
       onRender: function (root) {
         $$(".p2-chip", root).forEach(function (b) { b.addEventListener("click", function () { filter = b.dataset.f; grid.setRows(all.filter(byChip)); }); });
+        var qe = $("#st-qe", root); if (qe) qe.addEventListener("change", function () { qeOn = qe.checked; pages.stock(page); I.apply(page); });
+        $$("[data-setmm]", root).forEach(function (b) { b.addEventListener("click", function (e) { e.stopPropagation(); var it = P2.item(b.dataset.setmm, tent); minmaxModal(it, function () { pages.stock(page); I.apply(page); }); }); });
+        $$("input[data-qe]", root).forEach(function (inp) {
+          inp.addEventListener("click", function (e) { e.stopPropagation(); });
+          inp.addEventListener("change", function () {
+            var it = P2.item(inp.dataset.k, tent), v = inp.value === "" ? null : Math.max(0, parseInt(inp.value, 10) || 0), mn = it.min, mx = it.max;
+            if (inp.dataset.qe === "min") mn = v; else mx = v;
+            if (mn != null && mx != null && mn > mx) { if (inp.dataset.qe === "min") mx = mn; else mn = mx; }
+            P2.setMinMax(it, mn, mx); SH.toast("p2.toast.saved", null, "success"); pages.stock(page); I.apply(page);
+          });
+        });
       },
       filters: [
         { type: "text", placeholder: t("p2.stock.search"), text: function (it) { return it.cemb + " " + it.pn + " " + it.desc + " " + it.sap; } },
@@ -141,8 +170,8 @@
         { id: "locs", title: t("p2.col.locs"), width: "96px", custom: true, cell: function (it) { return '<span class="p2-addrs">' + U.locs(it, 2) + "</span>"; } },
         { id: "bal", title: t("p2.col.balance"), width: "130px", custom: true, sort: function (it) { return it.ok; },
           cell: function (it) { return '<span class="p2-bal"><b class="p2-bal-n">' + it.ok + "</b>" + U.meter(it) + "</span>"; } },
-        { id: "min", title: t("p2.col.min"), align: "right", width: "68px", sort: function (it) { return it.min; }, cell: function (it) { return it.min; } },
-        { id: "max", title: t("p2.col.max"), align: "right", width: "72px", sort: function (it) { return it.max; }, cell: function (it) { return it.max; } },
+        { id: "min", title: t("p2.col.min"), align: "right", width: "96px", custom: true, sort: function (it) { return it.min == null ? -1 : it.min; }, cell: function (it) { return mmCell(it, "min"); } },
+        { id: "max", title: t("p2.col.max"), align: "right", width: "96px", custom: true, sort: function (it) { return it.max == null ? -1 : it.max; }, cell: function (it) { return mmCell(it, "max"); } },
         { id: "loan", title: t("p2.col.loaned"), align: "right", width: "92px", sort: function (it) { return it.loaned; }, cell: function (it) { return zero(it.loaned); } },
         { id: "maint", title: t("p2.col.maint"), align: "right", width: "88px", sort: function (it) { return it.maint; }, cell: function (it) { return zero(it.maint); } },
         { id: "last", title: t("p2.col.lastLoan"), width: "132px", sort: function (it) { return it.last || ""; }, cell: function (it) { return U.d(it.last); } },
@@ -189,21 +218,18 @@
         "</div></div></div>" +
         '<div class="p2-stack">' +
           '<div class="gff-card p2-card"><h2 class="p2-h2">' + t("p2.minmax.title") + '</h2><p class="p2-sub">' + t("p2.minmax.sub") + "</p>" +
-            [["min", it.min, "p2.col.min"], ["max", it.max, "p2.col.max"]].map(function (x) {
+            (it.unset ? '<div class="p2-banner p2-banner-low">' + ic("alert-circle", true) + "<span>" + t("p2.qe.unsetBanner") + "</span></div>" + U.btn(t("p2.qe.set"), "btn-primary", "edit", 'id="tl-setmm"') : "") +
+            (it.unset ? [] : [["min", it.min, "p2.col.min"], ["max", it.max, "p2.col.max"]]).map(function (x) {
               return '<div class="p2-stepper"><span class="p2-stepper-lbl">' + t(x[2]) + '</span><button type="button" class="btn mx-button btn-default" data-st="' + x[0] + '" data-d="-1" aria-label="−">' + ic("substract") + '</button><output class="p2-stepper-n">' + x[1] +
                 '</output><button type="button" class="btn mx-button btn-default" data-st="' + x[0] + '" data-d="1" aria-label="+">' + ic("add") + "</button></div>";
             }).join("") + '<div class="p2-minmax-meter">' + U.meter(it) + '<span class="p2-sub">' + t("p2.minmax.now", { ok: it.ok }) + "</span></div></div>" +
-          '<div class="gff-card p2-card"><h2 class="p2-h2">' + t("p2.where.title") + "</h2>" +
-            (it.places.length ? '<ul class="p2-where">' + it.places.map(function (p) {
-              var cab = p.loc === P2.NO_LOC ? "" : p.loc.split("-")[0], sh = p.loc === P2.NO_LOC ? "" : p.loc.split("-")[1];
-              return '<li><a class="p2-addr' + (p.loc === P2.NO_LOC ? " is-none" : "") + '" href="map.html?cab=' + (cab || P2.NO_LOC) + (sh ? "&shelf=" + sh : "") + '">' + (p.loc === P2.NO_LOC ? t("p2.noLoc") : p.loc) + "</a><span>" + p.qty + " " + t("p2.units") + "</span>" + U.btn(t("p2.act.move"), "btn-default p2-sm", "swap", 'data-mvloc="' + p.loc + '"') + "</li>";
-            }).join("") + "</ul>" : '<p class="p2-sub">' + t("p2.where.none") + "</p>") +
-          "</div></div></section>";
+          "</div></section>";
 
     $("#tl-label", page).addEventListener("click", function () { U.printModal(U.toolLabel(it, null, null) + (it.places[0] ? U.locLabel(it.tent, it.places[0].loc) : ""), it.numbered ? 1 : Math.max(1, it.ok)); });
     $$("[data-go]", page).forEach(function (b) { b.addEventListener("click", function () { location.href = b.dataset.go; }); });
     $("#tl-tr", page).addEventListener("click", function () { location.href = "transfers.html?cemb=" + encodeURIComponent(it.cemb) + "&tent=" + encodeURIComponent(it.tent); });
     if ($("#tl-rq", page)) $("#tl-rq", page).addEventListener("click", function () { U.requestModal(it, again); });
+    if ($("#tl-setmm", page)) $("#tl-setmm", page).addEventListener("click", function () { minmaxModal(it, again); });
     $$("[data-st]", page).forEach(function (b) {
       b.addEventListener("click", function () {
         var mn = it.min, mx = it.max, d = parseInt(b.dataset.d, 10);
@@ -218,12 +244,19 @@
         var a = shown[parseInt(b.dataset.de, 10)];
         U.modal({ danger: true, icon: "alert-triangle", title: t("p2.deact.title"),
           body: "<p>" + t("p2.deact.body", { cemb: it.cemb }) + "</p>" +
-            '<div class="mx-textbox form-group no-columns p2-narrow"><label class="control-label" for="de-q">' + t("p2.qty") + '</label><input id="de-q" class="form-control" type="number" min="1" value="' + a.qty + '"></div>',
-          buttons: [{ label: t("action.cancel") }, { label: t("p2.act.deactivate"), cls: "btn-danger", onClick: function (d) {
+            '<div class="mx-textbox form-group no-columns p2-narrow"><label class="control-label" for="de-q">' + t("p2.qty") + ' <span class="p2-req">*</span></label><input id="de-q" class="form-control" type="number" min="1" max="' + a.qty + '" value="' + a.qty + '"></div>' +
+            '<div class="mx-textbox form-group no-columns"><label class="control-label" for="de-fo">' + t("p2.deact.fo") + ' <span class="p2-req">*</span></label><input id="de-fo" class="form-control gff-code" type="text" placeholder="FO-000000"><span class="p2-hint">' + t("p2.deact.foHint") + "</span></div>" +
+            '<div class="mx-dropdown form-group no-columns"><label class="control-label" for="de-why">' + t("p2.deact.reason") + ' <span class="p2-req">*</span></label><select id="de-why" class="form-control"><option value="">' + t("p2.pick") + "</option>" +
+              ["DS01", "DS02", "DS03", "DS04", "DS05"].map(function (c) { return '<option value="' + c + '">' + c + " · " + t("p2.deact.r." + c) + "</option>"; }).join("") + "</select><span class=\"p2-hint\">" + t("p2.inferred") + " · " + t("p2.deact.mock") + "</span></div>",
+          buttons: [{ label: t("action.cancel") }, { label: t("p2.act.deactivate"), cls: "btn-danger", id: "de-ok", onClick: function (d) {
             var q = Math.min(a.qty, Math.max(1, parseInt($("#de-q", d).value, 10) || 1));
             P2.takeFrom(it, a.loc, q); P2.adjustDeact(it, q); P2.log("issue", it.cemb, q, a.loc);
             SH.toast("p2.toast.deactivated", { n: q }, "success"); again();
-          } }] });
+          } }],
+          onOpen: function (d) {
+            var ok = d.querySelector(".modal-footer .btn-danger"), chk = function () { ok.disabled = !(parseInt($("#de-q", d).value, 10) >= 1 && $("#de-fo", d).value.trim() && $("#de-why", d).value); };
+            ["#de-q", "#de-fo", "#de-why"].forEach(function (x) { $(x, d).addEventListener("input", chk); $(x, d).addEventListener("change", chk); }); chk();
+          } });
       });
     });
     $$("[data-re]", root).forEach(function (b) {
@@ -485,8 +518,8 @@
       var qty = c.qty, it;
       it = P2.item(c.cemb, tent);
       if (!it) {
-        // min/max: no inputs here; set later in stock management (tool page). 2/8 are placeholder defaults
-        P2.addItem({ kind: "tool", tent: tent, cemb: c.cemb, pn: c.pn, desc: c.desc, under: c.under, sap: c.sap, min: 2, max: 8, loaned: 0, maint: 0, deact: 0, last: P2.today.toISOString().slice(0, 10), places: [], numbered: !!$("#en-assets", page).value });
+        // min/max: no inputs here; they start empty and are set in stock management (Stock balance)
+        P2.addItem({ kind: "tool", tent: tent, cemb: c.cemb, pn: c.pn, desc: c.desc, under: c.under, sap: c.sap, min: null, max: null, loaned: 0, maint: 0, deact: 0, last: P2.today.toISOString().slice(0, 10), places: [], numbered: !!$("#en-assets", page).value });
         it = P2.item(c.cemb, tent);
       }
       P2.putAt(it, c.loc, qty);

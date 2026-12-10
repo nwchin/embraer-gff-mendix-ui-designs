@@ -121,6 +121,7 @@
           last: r[10], places: r[11].map(function (p) { return { loc: p[0], slot: p[1], qty: p[2] }; }), numbered: false });
       });
     });
+    out.forEach(function (it, i) { if (it.kind === "tool" && (i % 6 === 4 || (it.tent === "L210/1" && it.cemb === "5500170"))) { it.min = null; it.max = null; } });
     return out;
   }
 
@@ -150,7 +151,8 @@
       it.key = k;
       it.ok = sum(it.places);
       it.total = it.ok + it.loaned + it.maint + it.deact;
-      it.flag = it.ok < it.min ? "low" : it.ok > it.max ? "over" : "ok";
+      it.unset = it.min == null || it.max == null;
+      it.flag = it.unset ? "unset" : it.ok < it.min ? "low" : it.ok > it.max ? "over" : "ok";
       it.requested = !!state.requested[k];
     });
     return tent ? list.filter(function (i) { return i.tent === tent; }) : list;

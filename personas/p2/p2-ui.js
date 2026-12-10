@@ -83,7 +83,7 @@
 
   /* Flag pill: shortage / excess / ok (min/max balance) */
   U.flag = function (f) {
-    var m = { low: ["danger", "p2.flag.low"], over: ["warning", "p2.flag.over"], ok: ["success", "p2.flag.ok"] }[f];
+    var m = { low: ["danger", "p2.flag.low"], over: ["warning", "p2.flag.over"], ok: ["success", "p2.flag.ok"], unset: ["neutral", "p2.flag.unset"] }[f];
     return '<span class="gff-status gff-status-' + m[0] + '">' + t(m[1]) + "</span>";
   };
   U.assetStatus = function (s) {
@@ -104,6 +104,7 @@
        </div>
      BalancePct / MinPct are calculated attributes (or nanoflow-set) on the stock row entity. */
   U.meter = function (it) {
+    if (it.unset) return '<span class="p2-sub">—</span>';
     var ceil = Math.max(it.max * 1.25, 1);
     var pct = function (v) { return Math.min(100, Math.round(v / ceil * 100)); };
     var state = { low: "below", ok: "within", over: "above" }[it.flag];
