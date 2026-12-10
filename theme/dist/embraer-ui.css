@@ -8260,6 +8260,13 @@ body > .modal-dialog.mx-dialog.p2-modal .modal-body > :last-child {
   margin-top: var(--spacing-xl);
 }
 
+.p2-stat.is-alert, .p2-stat.is-alert:hover {
+  border-color: var(--alert-warning-border-color);
+}
+.p2-stat.is-alert .p2-stat-value, .p2-stat.is-alert:hover .p2-stat-value {
+  color: var(--alert-warning-color);
+}
+
 .p2-kpis-3 {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }

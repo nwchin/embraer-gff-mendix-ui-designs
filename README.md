@@ -75,7 +75,7 @@ Min/max start empty (new tools, plus a few sample tools). Empty rows show a **De
 
 ### P1 · Monitor (`personas/p1/`)
 
-P1 = everything in P2 (menu items open the P2 screens and keep the P1 sidebar) plus a top-level **Usuários** item (`users.html`, CDU-L12). Nick's corrections (9 Dec 2026): users are registered **and approved in IGA with their role**, so GFF has no approval step. P1 only assigns users to tents inside P1's own permissions.
+P1 = everything in P2 (menu items open the P2 screens and keep the P1 sidebar) plus **Atribuição de tendas** (CDU-L12), which is now **P1's home page** (`index.html`; `users.html` redirects there; Nick, 10 Dec 2026: assigning users to tents is P1's main job). Three KPI tiles on top (users without a tent, users per tent). Nick's corrections (9 Dec 2026): users are registered **and approved in IGA with their role**, so GFF has no approval step. P1 only assigns users to tents inside P1's own permissions.
 
 - **Sem tenda** tab: users synced from IGA that have no tent yet (count badge, also a tile on P1's home). **Todos os usuários** tab: search/filter by level and tent.
 - Row opens "Atribuir tendas": IGA data read-only (chapa, name, login, level, creation date) and a **Combo box with multi selection** for tents (chips). Gestor (P1) is single-tent. Tents outside P1's permission scope stay as they are and are shown greyed.
