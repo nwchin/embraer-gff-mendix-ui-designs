@@ -75,7 +75,7 @@
         el("span", { "class": "gff-user-name", text: u.name }),
         el("span", { "class": "gff-user-meta" }, [
           i18n("app.badge"), document.createTextNode(" "), el("span", { "class": "gff-code", text: u.badge }),
-          document.createTextNode(" · "), i18n("app.tent"), document.createTextNode(" "), el("span", { "class": "gff-code", text: u.tent })
+          document.createTextNode(" · "), i18n("app.tent"), document.createTextNode(" "), el("span", { "class": "gff-code gff-user-tent", text: u.tent })
         ])
       ]),
       el("span", { "class": "gff-avatar", "aria-hidden": "true", text: initials(u.name) })
@@ -102,6 +102,7 @@
     var b = el("button", { type: "button", "class": "btn mx-button btn-default gff-logout" }, [icon("logout"), i18n("app.logout")]);
     b.addEventListener("click", function () {
       document.dispatchEvent(new CustomEvent("gff:logout"));
+      if (window.GFF_TENT) window.GFF_TENT.clear();      // the next sign-in picks its tent again
       window.location.href = (p.kiosk && p.kiosk.loginHref) || "index.html";
     });
     return b;
@@ -177,6 +178,11 @@
     var hide = el("button", { type: "button", "class": "gff-proto-icon", "data-i18n-attr": "title:proto.bar.hide,aria-label:proto.bar.hide", text: "×" });
     var extras = el("span", { "class": "gff-proto-extras" });
     (protoControls || []).forEach(function (c) { extras.appendChild(c); });
+    if (!document.body.hasAttribute("data-public")) {
+      var nl = el("button", { type: "button", "class": "gff-proto-btn", "data-i18n": "proto.p2.newLogin" });
+      nl.addEventListener("click", function () { TENT.clear(); location.reload(); });      // next page load asks for the tent again
+      extras.appendChild(nl);
+    }
     var bar = el("div", { "class": "gff-proto-bar", role: "region", "data-i18n-attr": "aria-label:proto.bar.label" }, [
       el("span", { "class": "gff-proto-tag" }, [i18n("proto.bar.label")]),
       select,
@@ -192,6 +198,111 @@
     });
     return bar;
   }
+
+
+  // --- Tent scope (all personas) ------------------------------------------
+  // A user works in ONE tent at a time. The tent is chosen once per sign-in session in a full-screen picker and can be switched
+  // from the header chip ("Trocar de tenda") without signing out. Users get only machining tents or only FOE tents.
+  // Mendix: tent list = users' assigned tents (IGA role + GFF assignment); current tent = session variable; picker = pop-up page.
+  I.extend({
+    "pt-BR": {
+      "proto.p2.profile": "Perfil", "proto.p2.newLogin": "Simular novo login",
+      "p2.tent.pickTitle": "Em qual tenda você vai operar?",
+      "p2.tent.pickSub": "Todas as telas ficam limitadas à tenda escolhida. Você pode trocar a qualquer momento, sem sair.",
+      "p2.tent.typeMach": "Tendas de Usinagem", "p2.tent.typeFoe": "Tendas FOE (Logística)",
+      "p2.tent.switch": "Trocar de tenda", "p2.tent.current": "atual", "p2.tent.cancel": "Cancelar", "p2.tent.items": "{n} itens"
+    },
+    "en": {
+      "proto.p2.profile": "Profile", "proto.p2.newLogin": "Simulate new sign-in",
+      "p2.tent.pickTitle": "Which tent are you working in?",
+      "p2.tent.pickSub": "Every screen is scoped to the tent you choose. You can switch at any time without signing out.",
+      "p2.tent.typeMach": "Machining tents", "p2.tent.typeFoe": "FOE (Logistics) tents",
+      "p2.tent.switch": "Switch tent", "p2.tent.current": "current", "p2.tent.cancel": "Cancel", "p2.tent.items": "{n} items"
+    }
+  });
+  var TENT = (function () {
+    var PKEY = "gff.p2.profile";
+    function ss(k, v) {
+      try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { /* ignore */ }
+      return null;
+    }
+    function persona() {
+      var pid = document.body.dataset.persona;
+      return pid === "p2" && ss("gff.actAs") === "p1" ? "p1" : pid;
+    }
+    function scope() { return window.GFF_TENT_SCOPE || { profiles: { machining: [], foe: [] } }; }
+    function profile() { var v = ss(PKEY); return scope().profiles[v] ? v : "machining"; }
+    function mine() {
+      var pid = persona(), sc = scope(), codes = pid === "p2" ? sc.profiles[profile()] : (sc[pid] || sc.profiles.machining);
+      return (window.GFF_TENTS || []).filter(function (x) { return codes.indexOf(x.code) >= 0; });
+    }
+    function key() { return "gff.tent." + persona(); }
+    function info(c) { return (window.GFF_TENTS || []).filter(function (x) { return x.code === c; })[0] || { code: c || "", name: "", type: "machining" }; }
+    function needsPick() { var c = ss(key()); return !mine().some(function (x) { return x.code === c; }); }
+    function current() { var c = ss(key()), m = mine(); return m.some(function (x) { return x.code === c; }) ? c : (m[0] ? m[0].code : ""); }
+    function esc(v) { return String(v == null ? "" : v).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+    function syncChip() {
+      var host = document.querySelector(".gff-topbar-tent"), c = current();
+      if (host && c && !document.body.hasAttribute("data-public")) {
+        var x = info(c);
+        host.innerHTML = '<span class="gff-code">' + esc(x.code) + "</span> · " + esc(x.name) +
+          ' <button type="button" class="btn mx-button btn-default p2-tent-switch" title="' + esc(t("p2.tent.switch")) + '">' + icon("swap").outerHTML + "<span>" + esc(t("p2.tent.switch")) + "</span></button>";
+        host.querySelector(".p2-tent-switch").addEventListener("click", function () { open({}); });
+      }
+      var u = document.querySelector(".gff-user-tent"); if (u && c) u.textContent = c;
+    }
+    function set(c) {
+      ss(key(), c);
+      if (persona() === "p1") ss(PKEY, info(c).type);   // P1 holds one tent of each kind: the tent decides the P2 profile
+      syncChip();
+      document.dispatchEvent(new CustomEvent("gff:tentchange", { detail: { tent: c } }));
+    }
+
+    // Full-screen "Choose your tent" picker. opts.first: sign-in step (no cancel); opts.done: callback after choosing.
+    function open(opts) {
+      opts = opts || {};
+      var prev = document.querySelector(".p2-tent-picker"); if (prev) prev.parentNode.removeChild(prev);
+      var cur = ss(key()), list = mine(), foe = list[0] && list[0].type === "foe", mixed = list.some(function (x) { return x.type !== (list[0] || {}).type; });
+      var host = document.createElement("div");
+      host.className = "p2-tent-picker"; host.setAttribute("role", "dialog"); host.setAttribute("aria-modal", "true"); host.setAttribute("aria-labelledby", "p2-tp-title");
+      var onKey = function (e) { if (e.key === "Escape" && !opts.first) close(); };
+      var close = function () { if (host.parentNode) host.parentNode.removeChild(host); document.removeEventListener("keydown", onKey); };
+      var draw = function () {
+        host.innerHTML = '<div class="p2-tp-inner"><img class="p2-tp-logo" alt="Embraer" src="' + (document.body.dataset.root || "../../") + 'shared/img/embraer-logo-blue.svg">' +
+          (mixed ? "" : '<span class="text-eyebrow">' + t(foe ? "p2.tent.typeFoe" : "p2.tent.typeMach") + "</span>") +
+          '<h1 id="p2-tp-title" class="mx-title">' + t("p2.tent.pickTitle") + '</h1><p class="text-muted">' + t("p2.tent.pickSub") + "</p>" +
+          '<div class="p2-tp-grid" role="list">' + list.map(function (x) {
+            var meta = (window.P2 && window.P2.items ? t("p2.tent.items", { n: window.P2.items(x.code).length }) : (mixed ? t(x.type === "foe" ? "p2.tent.typeFoe" : "p2.tent.typeMach") : ""));
+            if (x.code === cur) meta += (meta ? " · " : "") + t("p2.tent.current");
+            return '<button type="button" role="listitem" class="p2-tp-tile' + (x.code === cur ? " is-current" : "") + '" data-code="' + esc(x.code) + '">' +
+              '<span class="p2-tp-avatar">' + esc(x.code) + "</span>" +
+              '<span class="p2-tp-name">' + esc(x.name) + "</span>" +
+              '<span class="p2-tp-meta text-muted">' + meta + "</span></button>";
+          }).join("") + "</div>" +
+          (opts.first ? "" : '<div class="p2-tp-actions"><button type="button" class="btn mx-button btn-default" id="p2-tp-cancel"><span>' + t("p2.tent.cancel") + "</span></button></div>") + "</div>";
+        Array.prototype.forEach.call(host.querySelectorAll(".p2-tp-tile"), function (b) {
+          b.addEventListener("click", function () {
+            var changed = b.dataset.code !== cur;
+            set(b.dataset.code); close();
+            if (opts.done) opts.done();
+            else if (changed && document.body.dataset.p2) location.href = "index.html";   // P2 screens land on the new tent's dashboard
+          });
+        });
+        var cb = host.querySelector("#p2-tp-cancel"); if (cb) cb.addEventListener("click", close);
+        var f = host.querySelector(".p2-tp-tile.is-current") || host.querySelector(".p2-tp-tile"); if (f) f.focus();
+      };
+      document.addEventListener("keydown", onKey);
+      document.body.appendChild(host); draw(); I.onChange(function () { if (host.isConnected) draw(); });
+    }
+
+    return {
+      persona: persona, profile: profile, mine: mine, info: info, current: current, needsPick: needsPick, open: open, set: set, syncChip: syncChip,
+      setProfile: function (v) { ss(PKEY, v); ss(key(), null); },
+      clear: function () { ss(key(), null); }
+    };
+  })();
+  window.GFF_TENT = TENT;
 
   function build() {
     var body = document.body;
@@ -276,6 +387,12 @@
     document.title = t(activeKey) + " · " + t("app.name") + " · " + p.code;
     I.onChange(function () { document.title = t(activeKey) + " · " + t("app.name") + " · " + p.code; });
     I.apply(document);
+
+    // Tent switching for every persona (kiosk login screen excluded: nobody is signed in yet)
+    if (!isPublic) {
+      TENT.syncChip(); I.onChange(TENT.syncChip);
+      if (TENT.needsPick() && !body.dataset.p2) TENT.open({ first: true });   // P2 screens open it from their own boot (they render data after the choice)
+    }
   }
 
   // Pages can add prototype-only controls (scenario switches, demo reset) before DOMContentLoaded

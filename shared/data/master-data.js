@@ -23,7 +23,6 @@ window.GFF_DATA = {
   // tipo: usinagem (machining: assembly + preset), prontaEntrega (ready delivery), kitSetor (sector kit control)
   tents: [
     { code: "F107/1", name: "Usinagem – Prédio F107", site: "EDM", tipo: "usinagem", presetters: 2 },
-    { code: "F107/2", name: "Usinagem – Prédio F107 (2º turno)", site: "EDM", tipo: "usinagem", presetters: 1 },
     { code: "F055/1", name: "Usinagem – Prédio F55", site: "SJK", tipo: "usinagem", presetters: 2 },
     { code: "L210/1", name: "Logística – Pronta entrega", site: "EDM", tipo: "prontaEntrega", presetters: 0 },
     { code: "K330/1", name: "Kits do setor – Montagem estrutural", site: "GPX", tipo: "kitSetor", presetters: 0 }
@@ -33,7 +32,7 @@ window.GFF_DATA = {
   workCenters: [
     { ct: "0025", name: "Célula CCT 0025", cr: ["4410", "4412"], validacaoCodigoT: true, tent: "F107/1" },
     { ct: "0031", name: "Gantry 5 eixos 0031", cr: ["4415"], validacaoCodigoT: true, tent: "F107/1" },
-    { ct: "0108", name: "Torno CNC 0108", cr: ["4420"], validacaoCodigoT: false, tent: "F107/2" }
+    { ct: "0108", name: "Torno CNC 0108", cr: ["4420"], validacaoCodigoT: false, tent: "F107/1" }
   ],
 
   // T03 — Máquinas (with magazine size: 120 or 60 pots, D13 rules)

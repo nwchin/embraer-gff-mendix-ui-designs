@@ -213,3 +213,17 @@
 window.GFF_PERSONA = function (id) {
   return (window.GFF_PERSONAS || []).filter(function (p) { return p.id === id; })[0];
 };
+
+/* Tent catalog shared by every persona (tent switching, P2 data). type: "machining" (Usinagem) or "foe" (Logística / Tenda FOE).
+   Codes other than F107/x and L210/1 are INFERRED sample tents (RFP lists no codes). */
+window.GFF_TENTS = [
+  { code: "F107/1", name: "Usinagem – Prédio F107", type: "machining" },
+  { code: "F055/1", name: "Usinagem – Prédio F55", type: "machining" },
+  { code: "L210/1", name: "Tenda FOE – Hangar F55", type: "foe" },
+  { code: "K330/1", name: "Kits do setor – Montagem estrutural", type: "foe" }
+];
+/* Demo tent scope per persona. P1 holds one tent of each kind; P2–P5 get machining tents; P6 (kiosk) FOE tents; P2 follows the prototype Profile switch. */
+window.GFF_TENT_SCOPE = {
+  p1: ["F107/1", "L210/1"], p3: ["F107/1", "F055/1"], p4: ["F107/1", "F055/1"], p5: ["F107/1", "F055/1"], p6: ["L210/1", "K330/1"],
+  profiles: { machining: ["F107/1", "F055/1"], foe: ["L210/1", "K330/1"] }
+};
