@@ -13,7 +13,7 @@
   var chev = '<svg class="widget-combobox-down-arrow-icon" width="16" height="16" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 23.41L4.29004 11.71L5.71004 10.29L16 20.59L26.29 10.29L27.71 11.71L16 23.41Z"></path></svg>';
   function ro(label, val) { return '<div class="p1-ro"><span class="text-eyebrow">' + label + "</span><span>" + val + "</span></div>"; }
   function chips(tents) {
-    if (!tents.length) return '<span class="gff-status gff-status-warning">' + t("p1.status.pending") + "</span>";
+    if (!tents.length) return '<span class="text-muted">' + t("p1.tents.na") + "</span>";
     return '<span class="p1-chips">' + tents.map(function (c) { return '<span class="p1-chip' + (P1.permitted.indexOf(c) < 0 ? " is-out" : "") + '">' + esc(c) + "</span>"; }).join("") + "</span>";
   }
 

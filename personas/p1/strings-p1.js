@@ -13,7 +13,7 @@
     "p1.col.badge": ["Chapa", "Badge"], "p1.col.name": ["Nome do usuário", "User name"], "p1.col.login": ["Login", "Login"],
     "p1.col.level": ["Nível (IGA)", "Level (IGA)"], "p1.col.tents": ["Tendas", "Tents"],
     "p1.col.status": ["Situação (IGA)", "Status (IGA)"], "p1.status.active": ["Ativo", "Active"], "p1.status.inactive": ["Inativo", "Inactive"], "p1.col.created": ["Criação", "Created"], "p1.col.updated": ["Atualização", "Updated"],
-    "p1.noTent": ["Sem tenda", "No tent"], "p1.status.pending": ["Aguardando tenda", "Awaiting tent"],
+    "p1.noTent": ["Sem tenda", "No tent"], "p1.tents.na": ["N/D", "N/A"], "p1.status.pending": ["Aguardando tenda", "Awaiting tent"],
     "p1.f.search": ["Chapa, nome ou login", "Badge, name or login"],
     "p1.empty.new": ["Todos os usuários já têm tenda.", "All users already have a tent."],
     "p1.empty.all": ["Nenhum usuário encontrado.", "No users found."],
