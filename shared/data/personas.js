@@ -76,7 +76,7 @@
   }
   var P2_LIVE = {
     "nav.locations": "locations.html", "nav.locationMap": "map.html", "nav.labels": "labels.html",
-    "nav.toolRegistration": "stock-entry.html", "nav.kitRegistration": "stock-entry.html?type=kit",
+    "nav.toolRegistration": "stock-entry.html", "nav.kitRegistration": "kit-registration.html",
     "nav.loans": "requests.html", "nav.resharpening": "requests.html?tab=sharp", "nav.stockBalance": "stock.html", "nav.transfers": "transfers.html", "nav.movements": "movements.html"
   };
 

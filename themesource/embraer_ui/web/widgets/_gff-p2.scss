@@ -355,3 +355,12 @@ body > .modal-dialog.mx-dialog.p2-modal { width: min(520px, 92vw);
     .p2-div-act { display: flex; gap: var(--spacing-xs); }
     .p2-div-body { padding: 0; }
 }
+
+// --- Tool registration: "code OR SAP" pattern, kit registration form ---------------------------------------------
+.p2-idhint { margin: 0 0 var(--spacing-sm); }
+.p2-or { display: flex; align-items: center; gap: var(--spacing-md); margin: 0 0 var(--spacing-md); color: var(--font-color-detail); text-transform: uppercase; font-size: var(--font-size-small); letter-spacing: .06em;
+    &::before, &::after { content: ""; flex: 1; border-top: 1px solid var(--border-color-default); } }
+.form-control.is-autofill { background: var(--deep-blue-080); border-color: var(--brand-primary); }
+.p2-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 var(--spacing-md); .p2-span2 { grid-column: span 2; } }
+@media (max-width: 1099px) { .p2-grid3 { grid-template-columns: minmax(0, 1fr); .p2-span2 { grid-column: auto; } } }
+.p2-kitreg { max-width: 980px; }
