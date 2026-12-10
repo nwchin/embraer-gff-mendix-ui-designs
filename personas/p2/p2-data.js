@@ -190,7 +190,9 @@
 
   /* --- Locations --------------------------------------------------------- */
   P2.cabinets = function (tent) {
-    return P2.baseCabinets.concat(state.cabs).filter(function (c) { return !tent || c.tent === tent; });
+    return P2.baseCabinets.concat(state.cabs).filter(function (c) { return (!tent || c.tent === tent) && (state.cabDel || []).indexOf(c.tent + "|" + c.id) < 0; }).map(function (c) {
+      var e = (state.cabEdit || {})[c.tent + "|" + c.id]; return e ? Object.assign({}, c, { pt: e.desc, en: e.desc, type: e.type }) : c;
+    });
   };
   P2.cabinet = function (id, tent) { return P2.cabinets(tent).filter(function (c) { return c.id === id; })[0]; };
   P2.shelvesOf = function (cab) {
@@ -217,6 +219,8 @@
       type: ed.type || added.type || (c ? c.type : "B") };
   };
   P2.editLoc = function (tent, addr, desc, type) { state.locEdit[tent + "|" + addr] = { desc: desc, type: type }; save(); };
+  P2.editCabinet = function (tent, id, desc, type) { state.cabEdit = state.cabEdit || {}; state.cabEdit[tent + "|" + id] = { desc: desc, type: type }; save(); };
+  P2.delCabinet = function (tent, id) { state.cabDel = state.cabDel || []; state.cabDel.push(tent + "|" + id); save(); };
   P2.addCabinet = function (c) { state.cabs.push(c); save(); };
   P2.addShelf = function (tent, cab, shelf, desc, type) { state.shelves.push({ tent: tent, cab: cab, shelf: shelf, desc: desc, type: type }); save(); };
   P2.delLoc = function (tent, addr) { state.locDel.push(tent + "|" + addr); save(); };

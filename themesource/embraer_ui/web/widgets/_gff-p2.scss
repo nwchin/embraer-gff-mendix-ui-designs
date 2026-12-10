@@ -326,32 +326,27 @@ body > .modal-dialog.mx-dialog.p2-modal { width: min(520px, 92vw);
 
 // --- Locations page: tighter spacing, aligned shelf form, divisions accordion (Nick, 9 Dec 2026) --------------
 .p2-loc-compact {
-    gap: var(--spacing-sm);
-    .p2-card { padding: var(--spacing-md); }
-    .p2-card-head { margin-bottom: var(--spacing-sm); gap: var(--spacing-sm); }
-    .p2-card-head-sub { margin: var(--spacing-md) 0 var(--spacing-xs); }
-    .p2-tree { margin-top: var(--spacing-xs); }
-    .p2-tree-tg { height: 28px; }
-    .p2-tree-lbl { min-height: 28px; padding: 2px 8px; }
-    .p2-meta { margin-top: var(--spacing-sm); }
-    .widget-datagrid .td, .widget-datagrid .th { padding-top: 4px; padding-bottom: 4px; }
-    .pagination-bar { margin: 0 var(--spacing-sm); .paging-status { padding: 2px 0 !important; } }
-    .widget-datagrid-header { margin: var(--spacing-xs) 0; }
-    .p2-tree-card .p2-card-head { margin-bottom: 0; }
-    .p2-h2 { font-size: var(--font-size-lg, 18px); }
-    .text-eyebrow { display: block; margin-bottom: 0; line-height: 1.2; }
-    .p2-card-head > div > .p2-h2 { margin-top: 0; }
-    .p2-sub, .p2-hint { margin-top: 0; }
+    gap: var(--spacing-md);
+    .p2-card { padding: var(--spacing-lg) var(--spacing-md); }
+    .p2-card-head { margin-bottom: var(--spacing-md); gap: var(--spacing-sm); }
+    .p2-card-head-sub { margin: var(--spacing-lg) 0 var(--spacing-sm); }
+    .p2-tree { margin-top: var(--spacing-sm); }
+    .p2-tree-tg { height: 32px; }
+    .p2-tree-lbl { min-height: 32px; padding: 4px 10px; }
+    .p2-meta { margin-top: var(--spacing-md); }
+    .widget-datagrid .td, .widget-datagrid .th { padding-top: 8px; padding-bottom: 8px; }
+    .pagination-bar { margin: var(--spacing-sm); }
+    .p2-hint-row { margin-top: var(--spacing-sm); }
 }
 .p2-locform {
-    display: grid; grid-template-columns: minmax(120px, 0.6fr) minmax(220px, 2fr) minmax(180px, 1fr) auto; gap: var(--spacing-sm) var(--spacing-md); align-items: end;
+    display: grid; grid-template-columns: minmax(120px, 0.6fr) minmax(220px, 2fr) minmax(180px, 1fr) auto; gap: var(--spacing-md); align-items: end; margin-bottom: var(--spacing-xs);
     .form-group { margin: 0; min-width: 0; }
     .form-control { height: 36px; }
     .p2-locform-act { display: flex; }
 }
 @media (max-width: 1299px) { .p2-locform { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); } }
 .p2-hint-row { margin: var(--spacing-xs) 0 0; }
-.p2-divs { display: flex; flex-direction: column; gap: var(--spacing-xs); }
+.p2-divs { display: flex; flex-direction: column; gap: var(--spacing-sm); }
 .p2-div {
     border: 1px solid var(--border-color-default); border-radius: var(--border-radius-m);
     > .mx-groupbox-header { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-sm); padding: 2px var(--spacing-sm); border: 0; border-radius: var(--border-radius-m); background: var(--bg-color-secondary); }

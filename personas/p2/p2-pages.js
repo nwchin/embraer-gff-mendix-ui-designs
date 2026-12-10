@@ -559,7 +559,7 @@
     var detail = "";
     if (isCab) {
       var c = P2.cabinet(locSel.slice(4), tent);
-      detail = '<div class="p2-card-head"><div><span class="text-eyebrow">' + t("p2.cabinet") + '</span><h2 class="p2-h2"><span class="gff-code">' + c.id + "</span> · " + esc(U.lang(c)) + '</h2></div><div class="gff-page-header-actions">' + U.btn(t("p2.loc.addShelf"), "btn-primary p2-sm", "add", 'id="lc-addshelf"') + "</div></div>" +
+      detail = '<div class="p2-card-head"><div><span class="text-eyebrow">' + t("p2.cabinet") + '</span><h2 class="p2-h2"><span class="gff-code">' + c.id + "</span> · " + esc(U.lang(c)) + '</h2></div><div class="gff-page-header-actions">' + U.btn(t("p2.cab.edit"), "btn-default p2-sm", "pencil", 'id="lc-editcab"') + U.btn(t("action.delete"), "btn-default p2-sm", "trash-can", 'id="lc-delcab"') + U.btn(t("p2.loc.addShelf"), "btn-primary p2-sm", "add", 'id="lc-addshelf"') + "</div></div>" +
         '<div id="dg-shelves"></div>';
     } else {
       var addr = locSel, li = P2.locInfo(tent, addr), pl = P2.placementsAt(tent, addr), isNone = addr === P2.NO_LOC;
@@ -643,6 +643,22 @@
     $$("[data-tg]", page).forEach(function (b) { b.addEventListener("click", function () { openCabs[b.dataset.tg] = !openCabs[b.dataset.tg]; again(); }); });
     $$("[data-go]", page).forEach(function (b) { b.addEventListener("click", function () { location.href = b.dataset.go; }); });
     $("#lc-addcab", page).addEventListener("click", function () { addModal(tent, "", again, "cab"); });
+    if ($("#lc-editcab", page)) {
+      var cid = locSel.slice(4);
+      $("#lc-editcab", page).addEventListener("click", function () {
+        var c0 = P2.cabinet(cid, tent);
+        U.modal({ icon: "pencil", title: t("p2.cab.edit") + " · " + cid,
+          body: '<div class="p2-row2"><div class="mx-textbox form-group no-columns"><label class="control-label">' + t("p2.loc.id") + '</label><input class="form-control gff-code" value="' + esc(cid) + '" disabled></div>' +
+            '<div class="mx-dropdown form-group no-columns"><label class="control-label" for="ce-type">' + t("p2.locType") + '</label><select class="form-control" id="ce-type">' + Object.keys(P2.locTypes).map(function (k) { return '<option value="' + k + '"' + (k === c0.type ? " selected" : "") + ">" + k + " · " + P2.locTypes[k] + "</option>"; }).join("") + "</select></div></div>" +
+            '<div class="mx-textbox form-group no-columns"><label class="control-label" for="ce-desc">' + t("p2.col.desc") + '</label><input class="form-control" id="ce-desc" maxlength="50" value="' + esc(U.lang(c0)) + '"></div>',
+          buttons: [{ label: t("action.cancel") }, { label: t("action.save"), cls: "btn-primary", icon: "checkmark", onClick: function (dlg) { P2.editCabinet(tent, cid, $("#ce-desc", dlg).value.trim() || cid, $("#ce-type", dlg).value); SH.toast("p2.toast.saved", null, "success"); again(); } }] });
+      });
+      $("#lc-delcab", page).addEventListener("click", function () {
+        var n = P2.shelvesOf(P2.cabinet(cid, tent)).reduce(function (a, sh) { return a + P2.placementsAt(tent, cid + "-" + sh).reduce(function (x, p) { return x + p.qty; }, 0); }, 0);
+        if (n > 0) U.modal({ danger: true, icon: "alert-triangle", title: t("p2.loc.delBlockedT"), body: "<p>" + t("p2.cab.delBlocked", { n: n }) + "</p>", buttons: [{ label: t("action.cancel") }] });
+        else U.modal({ danger: true, icon: "alert-triangle", title: t("p2.cab.delT"), body: "<p>" + t("p2.cab.del") + "</p>", buttons: [{ label: t("action.cancel") }, { label: t("action.delete"), cls: "btn-danger", onClick: function () { P2.delCabinet(tent, cid); locSel = null; SH.toast("p2.toast.deleted", null, "success"); again(); } }] });
+      });
+    }
     if ($("#lc-addshelf", page)) $("#lc-addshelf", page).addEventListener("click", function () { addModal(tent, locSel.slice(4), again, "shelf"); });
     if (!isCab) {
       var addr = locSel;

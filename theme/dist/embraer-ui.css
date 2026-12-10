@@ -8262,67 +8262,48 @@ body > .modal-dialog.mx-dialog.p2-modal .modal-body > :last-child {
 }
 
 .p2-loc-compact {
-  gap: var(--spacing-sm);
+  gap: var(--spacing-md);
 }
 .p2-loc-compact .p2-card {
-  padding: var(--spacing-md);
+  padding: var(--spacing-lg) var(--spacing-md);
 }
 .p2-loc-compact .p2-card-head {
-  margin-bottom: var(--spacing-sm);
+  margin-bottom: var(--spacing-md);
   gap: var(--spacing-sm);
 }
 .p2-loc-compact .p2-card-head-sub {
-  margin: var(--spacing-md) 0 var(--spacing-xs);
+  margin: var(--spacing-lg) 0 var(--spacing-sm);
 }
 .p2-loc-compact .p2-tree {
-  margin-top: var(--spacing-xs);
-}
-.p2-loc-compact .p2-tree-tg {
-  height: 28px;
-}
-.p2-loc-compact .p2-tree-lbl {
-  min-height: 28px;
-  padding: 2px 8px;
-}
-.p2-loc-compact .p2-meta {
   margin-top: var(--spacing-sm);
 }
+.p2-loc-compact .p2-tree-tg {
+  height: 32px;
+}
+.p2-loc-compact .p2-tree-lbl {
+  min-height: 32px;
+  padding: 4px 10px;
+}
+.p2-loc-compact .p2-meta {
+  margin-top: var(--spacing-md);
+}
 .p2-loc-compact .widget-datagrid .td, .p2-loc-compact .widget-datagrid .th {
-  padding-top: 4px;
-  padding-bottom: 4px;
+  padding-top: 8px;
+  padding-bottom: 8px;
 }
 .p2-loc-compact .pagination-bar {
-  margin: 0 var(--spacing-sm);
+  margin: var(--spacing-sm);
 }
-.p2-loc-compact .pagination-bar .paging-status {
-  padding: 2px 0 !important;
-}
-.p2-loc-compact .widget-datagrid-header {
-  margin: var(--spacing-xs) 0;
-}
-.p2-loc-compact .p2-tree-card .p2-card-head {
-  margin-bottom: 0;
-}
-.p2-loc-compact .p2-h2 {
-  font-size: var(--font-size-lg, 18px);
-}
-.p2-loc-compact .text-eyebrow {
-  display: block;
-  margin-bottom: 0;
-  line-height: 1.2;
-}
-.p2-loc-compact .p2-card-head > div > .p2-h2 {
-  margin-top: 0;
-}
-.p2-loc-compact .p2-sub, .p2-loc-compact .p2-hint {
-  margin-top: 0;
+.p2-loc-compact .p2-hint-row {
+  margin-top: var(--spacing-sm);
 }
 
 .p2-locform {
   display: grid;
   grid-template-columns: minmax(120px, 0.6fr) minmax(220px, 2fr) minmax(180px, 1fr) auto;
-  gap: var(--spacing-sm) var(--spacing-md);
+  gap: var(--spacing-md);
   align-items: end;
+  margin-bottom: var(--spacing-xs);
 }
 .p2-locform .form-group {
   margin: 0;
@@ -8347,7 +8328,7 @@ body > .modal-dialog.mx-dialog.p2-modal .modal-body > :last-child {
 .p2-divs {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-xs);
+  gap: var(--spacing-sm);
 }
 
 .p2-div {
