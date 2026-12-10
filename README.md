@@ -64,6 +64,9 @@ One worklist covers CDU-L07/L08 (new request, status filter, overdue) and D08–
 ### P2 · Locations (Nick, 9 Dec 2026)
 Hierarchy is now Tent › Cabinet › Shelf › **Division**. "Add cabinet" sits next to the tent name; "Add shelf" stays on the cabinet view (the combined "New location" button is gone). A shelf starts with no divisions; P2 adds divisions (code, description, type) from the shelf view, which groups the shelf's contents in an accordion by division ("Sem divisão" holds the rest) with no extra pages. Each division can print a label and items can be moved between divisions. INFERRED (not in the RFP): division code is 3 digits appended to the shelf's 6-digit code (9-digit label barcode). To confirm with Embraer.
 
+### P2 · Tool and kit registration (Nick, 10 Dec 2026)
+Tool registration (`stock-entry.html`) is tool-only: identify by the unique Embraer code OR the SAP code (stacked with an "ou" divider; a SAP lookup fills description and quantity automatically). Min/max inputs moved out (set on the tool page, stock management). Kit registration is its own screen (`kit-registration.html`) following Thais' CDU-L04 prototype and the RFP's legacy kit screens: kit code, kit type (work / storage), description, PN/application, tent (from scope), status, owners, kit tools, and a storage location for storage kits. Inferred: the type/status values come from the two legacy tabs (kits de trabalho / armazenamento).
+
 ### P1 · Monitor (`personas/p1/`)
 
 P1 = everything in P2 (menu items open the P2 screens and keep the P1 sidebar) plus a top-level **Usuários** item (`users.html`, CDU-L12). Nick's corrections (9 Dec 2026): users are registered **and approved in IGA with their role**, so GFF has no approval step. P1 only assigns users to tents inside P1's own permissions.
