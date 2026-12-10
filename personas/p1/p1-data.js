@@ -18,11 +18,10 @@
   P1.levels = ["logistics", "manager", "machining", "process", "management", "focal"];
   P1.tents = [
     { code: "F107/1", name: "Usinagem – Prédio F107" },
-    { code: "F107/2", name: "Usinagem – Prédio F107 (2º turno)" },
-    { code: "FOE", name: "Tenda FOE" }
+    { code: "L210/1", name: "Tenda FOE – Hangar F55" }
   ];
   // Tents this P1 may assign users to (guess: scope comes from the P1's own tent assignment)
-  P1.permitted = ["F107/1", "F107/2"];
+  P1.permitted = ["F107/1", "L210/1"];
   P1.singleTent = function (level) { return level === "manager"; };
 
   function U(badge, name, login, level, tents, created, updated, active) { return { badge: badge, name: name, login: login, level: level, tents: tents, created: created, updated: updated, active: active !== false }; }
@@ -36,13 +35,13 @@
       U("152877", "Rafael Oliveira", "rafael.oliveira", "logistics", ["F107/1"], "2024-05-20", "2026-10-14"),
       U("153410", "Thiago Martins", "thiago.martins", "machining", ["F107/1"], "2024-06-03", "2026-09-30"),
       U("267623", "Carlos Souza", "carlos.souza", "machining", ["F107/1"], "2024-06-03", "2026-08-19"),
-      U("154996", "Patrícia Gomes", "patricia.gomes", "logistics", ["F107/1", "F107/2"], "2025-01-15", "2026-11-21"),
-      U("155318", "Eduardo Barros", "eduardo.barros", "logistics", ["FOE"], "2025-02-24", "2026-07-08"),
+      U("154996", "Patrícia Gomes", "patricia.gomes", "logistics", ["F107/1"], "2025-01-15", "2026-11-21"),
+      U("155318", "Eduardo Barros", "eduardo.barros", "logistics", ["L210/1"], "2025-02-24", "2026-07-08"),
       U("149775", "Luciana Prado", "luciana.prado", "process", ["F107/1"], "2024-04-09", "2026-06-12"),
-      U("146550", "Ricardo Menezes", "ricardo.menezes", "management", ["F107/1", "F107/2"], "2024-03-11", "2026-03-30"),
-      U("150488", "Aline Duarte", "aline.duarte", "focal", ["F107/2", "FOE"], "2024-09-02", "2026-10-27"),
-      U("151092", "Marcos Vieira", "marcos.vieira", "logistics", ["F107/2"], "2024-08-12", "2026-11-30", false),
-      U("147310", "Sandra Pereira", "sandra.pereira", "machining", ["F107/2"], "2024-03-18", "2026-05-04", false)
+      U("146550", "Ricardo Menezes", "ricardo.menezes", "management", ["F107/1"], "2024-03-11", "2026-03-30"),
+      U("150488", "Aline Duarte", "aline.duarte", "focal", ["L210/1"], "2024-09-02", "2026-10-27"),
+      U("151092", "Marcos Vieira", "marcos.vieira", "logistics", ["L210/1"], "2024-08-12", "2026-11-30", false),
+      U("147310", "Sandra Pereira", "sandra.pereira", "machining", ["F107/1"], "2024-03-18", "2026-05-04", false)
     ] };
   }
   var state;
