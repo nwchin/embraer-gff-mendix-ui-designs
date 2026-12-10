@@ -7,7 +7,7 @@
 (function () {
   var I = window.GFF_I18N, t = function (k, v) { return I.t(k, v); }, P2 = window.P2, U = P2.ui, P1 = window.P1, SH = window.GFF_SHELL;
   var $ = U.$, $$ = U.$$, esc = U.esc;
-  var tab = new URLSearchParams(location.search).get("tab") || "new";
+  var tab = new URLSearchParams(location.search).get("tab") || (window.P1.users().some(function (u) { return !u.tents.length; }) ? "new" : "all");
   var page;
 
   var chev = '<svg class="widget-combobox-down-arrow-icon" width="16" height="16" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 23.41L4.29004 11.71L5.71004 10.29L16 20.59L26.29 10.29L27.71 11.71L16 23.41Z"></path></svg>';
@@ -84,7 +84,12 @@
 
   function draw() {
     var users = P1.users(), np = users.filter(function (u) { return !u.tents.length; });
-    page.innerHTML = U.header(t("nav.users") + " · CDU-L12", t("p1.users.title"), U.btn(t("action.export"), "btn-default", "download-bottom", 'id="u-exp"'), t("p1.users.sub")) +
+
+    var inT = function (c) { return users.filter(function (u) { return u.active && u.tents.indexOf(c) >= 0; }).length; };
+    var kpis = [[t("p1.kpi.none"), np.length, np.length ? "is-alert" : ""]].concat(P1.tents.map(function (x) { return [t("p1.kpi.inTent", { t: '<span class="gff-code">' + x.code + "</span>" }), inT(x.code), ""]; }));
+    page.innerHTML = U.header(t("nav.tentAssign") + " · CDU-L12", t("p1.home.title"), U.btn(t("action.export"), "btn-default", "download-bottom", 'id="u-exp"'), t("p1.users.sub")) +
+      '<section class="p2-kpis p2-kpis-3" aria-label="KPI">' + kpis.map(function (k) {
+        return '<div class="p2-stat ' + k[2] + '"><div class="p2-stat-head"><span>' + k[0] + '</span></div><div class="p2-stat-value p2-stat-n">' + k[1] + "</div></div>"; }).join("") + "</section>" +
       '<div class="gff-card p2-card p2-card-flush"><div class="mx-tabcontainer p2-tabs"><ul class="mx-tabcontainer-tabs nav nav-tabs" role="tablist">' +
         [["new", t("p1.tab.new") + ' <span class="p1-count' + (np.length ? "" : " is-zero") + '">' + np.length + "</span>"], ["all", t("p1.tab.all")]].map(function (x) {
           return '<li role="presentation" class="' + (tab === x[0] ? "active" : "") + '"><a href="#" role="tab" aria-selected="' + (tab === x[0]) + '" data-tab="' + x[0] + '">' + x[1] + "</a></li>";

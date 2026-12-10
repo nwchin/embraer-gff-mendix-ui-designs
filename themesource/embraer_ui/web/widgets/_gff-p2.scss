@@ -322,6 +322,7 @@ body > .modal-dialog.mx-dialog.p2-modal { width: min(520px, 92vw);
 }
 .p2-tp-name { font-weight: var(--font-weight-medium, 500); }
 .p2-tp-actions { margin-top: var(--spacing-xl); }
+.p2-stat.is-alert, .p2-stat.is-alert:hover { border-color: var(--alert-warning-border-color); .p2-stat-value { color: var(--alert-warning-color); } }   // P1 home: users still waiting for a tent
 .p2-kpis-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
 // --- Locations page: tighter spacing, aligned shelf form, divisions accordion (Nick, 9 Dec 2026) --------------

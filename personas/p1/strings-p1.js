@@ -4,6 +4,8 @@
     "proto.p1.reset": ["Reiniciar dados", "Reset data"],
     "home.pending.newUsers": ["Usuários sem tenda", "Users without a tent"],
 
+    "p1.home.title": ["Atribuição de tendas", "Tent assignment"],
+    "p1.kpi.none": ["Sem tenda", "No tent"], "p1.kpi.total": ["Usuários ativos", "Active users"], "p1.kpi.inTent": ["Usuários em {t}", "Users in {t}"],
     "p1.users.title": ["Usuários", "Users"],
     "p1.users.sub": ["Usuários chegam do IGA já aprovados e com o nível definido. Atribua cada um a uma ou mais tendas.", "Users arrive from IGA already approved, with their level set. Assign each one to one or more tents."],
     "p1.tab.new": ["Sem tenda", "No tent"], "p1.tab.all": ["Todos os usuários", "All users"],
