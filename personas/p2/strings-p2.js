@@ -10,7 +10,7 @@
     "p2.tent.items": ["{n} itens", "{n} items"],
     "nav.team": ["Equipe da tenda", "Tent team"], "nav.setupLocations": ["Locais", "Locations"], "nav.setupTools": ["Ferramentas", "Tools"],
     "nav.toolRegistration": ["Cadastro de ferramentas", "Tool registration"], "nav.setupKits": ["Kits", "Kits"], "nav.kitRegistration": ["Cadastro de kits", "Kit registration"],
-    "nav.requestMgmt": ["Gestão de solicitações", "Request management"], "nav.stockConsult": ["Estoque e consultas", "Stock and queries"],
+    "nav.requestMgmt": ["Gestão de solicitações", "Request management"], "nav.stockConsult": ["Estoque", "Stock"],
     "p2.rq.tab.requests": ["Solicitações", "Requests"], "p2.rq.tab.sharp": ["Reafiação", "Resharpening"],
     "p2.rq.sub": ["Solicite, libere, retire e devolva ferramentas da tenda atual.", "Request, release, check out and return tools of the current tent."],
     "p2.rq.new": ["Nova solicitação", "New request"], "p2.rq.items": ["Ferramentas", "Tools"], "p2.rq.date": ["Data", "Date"], "p2.rq.empty": ["Nenhuma solicitação.", "No requests."],

@@ -54,7 +54,6 @@
       // D07 Saída de Ferramenta no Estoque: on hold until Embraer confirms the stock-removal workflow (README)
       { key: "nav.movements", href: "#movements", cdu: "D18 / L09" },
       { key: "nav.transfers", href: "#transfers", cdu: "L13" },
-      { key: "nav.inventory", href: "#inventory", cdu: "L11" },
       { key: "nav.toolsByPn", href: "#tools-by-pn", cdu: "D14", env: "machining" },
       { key: "nav.replenishment", href: "#replenishment", cdu: "D17", env: "machining" }
     ] }
