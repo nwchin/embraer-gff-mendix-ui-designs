@@ -1,12 +1,6 @@
 /* P2 · Operador de Tenda — flow strings. Format: key: [pt-BR, en]. Terms follow the RFP glossary. */
 (function () {
   var S = {
-    "proto.p2.profile": ["Perfil", "Profile"], "proto.p2.newLogin": ["Simular novo login", "Simulate new sign-in"],
-    "p2.tent.pickTitle": ["Em qual tenda você vai operar?", "Which tent are you working in?"],
-    "p2.tent.pickSub": ["Todas as telas ficam limitadas à tenda escolhida. Você pode trocar a qualquer momento, sem sair.", "Every screen is scoped to the tent you choose. You can switch at any time without signing out."],
-    "p2.tent.typeMach": ["Tendas de Usinagem", "Machining tents"], "p2.tent.typeFoe": ["Tendas FOE (Logística)", "FOE (Logistics) tents"],
-    "p2.tent.switch": ["Trocar de tenda", "Switch tent"], "p2.tent.current": ["atual", "current"], "p2.tent.cancel": ["Cancelar", "Cancel"],
-    "p2.tent.items": ["{n} itens", "{n} items"],
     "p2.rq.tab.requests": ["Solicitações", "Requests"], "p2.rq.tab.sharp": ["Reafiação", "Resharpening"],
     "p2.rq.sub": ["Solicite, libere, retire e devolva ferramentas da tenda atual.", "Request, release, check out and return tools of the current tent."],
     "p2.rq.new": ["Nova solicitação", "New request"], "p2.rq.items": ["Ferramentas", "Tools"], "p2.rq.date": ["Data", "Date"], "p2.rq.empty": ["Nenhuma solicitação.", "No requests."],

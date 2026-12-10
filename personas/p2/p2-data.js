@@ -23,22 +23,13 @@
   P2.today = TODAY;
 
   /* --- Tents the operator is responsible for ----------------------------- */
-  // Every tent in the sample. type: "machining" (Usinagem) or "foe" (Logística / Tenda FOE).
-  // Codes other than F107/x and L210/1 are INFERRED sample tents (RFP lists no codes).
-  P2.catalog = [
-    { code: "F107/1", name: "Usinagem – Prédio F107", type: "machining" },
-    { code: "F107/2", name: "Usinagem – Prédio F107 (2º turno)", type: "machining" },
-    { code: "F055/1", name: "Usinagem – Prédio F55", type: "machining" },
-    { code: "L210/1", name: "Tenda FOE – Hangar F55", type: "foe" },
-    { code: "L210/2", name: "Tenda FOE – Hangar F55 (2º turno)", type: "foe" },
-    { code: "K330/1", name: "Kits do setor – Montagem estrutural", type: "foe" }
-  ];
-  // Demo user profiles (IGA/GFF assign tents; a user gets ONLY machining tents or ONLY FOE tents, never both)
-  P2.profiles = { machining: ["F107/1", "F107/2"], foe: ["L210/1", "L210/2"] };
-  P2.profile = function () { var v = sessionStorage.getItem("gff.p2.profile"); return P2.profiles[v] ? v : "machining"; };
-  P2.setProfile = function (v) { sessionStorage.setItem("gff.p2.profile", v); sessionStorage.removeItem("gff.p2.tent"); };
-  /** Tents the signed-in operator may work in (one type only). */
-  P2.myTents = function () { var a = P2.profiles[P2.profile()]; return P2.catalog.filter(function (x) { return a.indexOf(x.code) >= 0; }); };
+  // Tent catalog and scope live in shared/data/personas.js + the shell (GFF_TENT), so every persona switches tents the same way.
+  P2.catalog = window.GFF_TENTS;
+  P2.profiles = window.GFF_TENT_SCOPE.profiles;
+  P2.profile = function () { return window.GFF_TENT.profile(); };
+  P2.setProfile = function (v) { window.GFF_TENT.setProfile(v); };
+  /** Tents the signed-in user may work in. */
+  P2.myTents = function () { return window.GFF_TENT.mine(); };
   P2.tents = P2.myTents();
   P2.locTypes = { B: "BOA", C: "CEGA", O: "OBSOLETO", K: "KIT DE ARMAZENAMENTO", M: "MONTADO", N: "NUMERADO" };
   P2.SLOTS = 6;     // positions per shelf (seat-map columns)
