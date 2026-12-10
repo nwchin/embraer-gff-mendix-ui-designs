@@ -42,10 +42,10 @@
     { id: "A03", tent: "F107/1", pt: "Alargadores e machos", en: "Reamers and taps", shelves: 4, type: "B" },
     { id: "A04", tent: "F107/1", pt: "Kits de ferramentas", en: "Tool kits", shelves: 3, type: "K" },
     { id: "A05", tent: "F107/1", pt: "Insertos e porta-ferramentas", en: "Inserts and holders", shelves: 4, type: "B" },
-    { id: "B01", tent: "F107/2", pt: "Fresas e brocas", en: "Mills and drills", shelves: 4, type: "B" },
-    { id: "B02", tent: "F107/2", pt: "Porta-ferramentas", en: "Tool holders", shelves: 3, type: "B" },
+    { id: "B01", tent: "F055/1", pt: "Fresas e brocas", en: "Mills and drills", shelves: 4, type: "B" },
+    { id: "B02", tent: "F055/1", pt: "Porta-ferramentas", en: "Tool holders", shelves: 3, type: "B" },
     { id: "L01", tent: "L210/1", pt: "Ferramentas de linha", en: "Line tools", shelves: 3, type: "B" },
-    { id: "M01", tent: "L210/2", pt: "Ferramentas gerais", en: "General tools", shelves: 2, type: "B" }
+    { id: "M01", tent: "K330/1", pt: "Ferramentas gerais", en: "General tools", shelves: 2, type: "B" }
   ];
 
   /* --- Tools & kits (tent F107/1 unless noted) --------------------------- */
@@ -97,14 +97,14 @@
      ["8600157", "F1133-003", "Broca metal duro Ø5,1 mm", "", "1000398812", 4, 10, 2, 0, 0, "2026-12-04", [["B01-P02", 1, 14]]],
      ["5500170", "F8201-040", "Porta-ferramenta HSK63A", "", "1000733400", 2, 6, 1, 0, 0, "2026-12-02", [["B02-P01", 1, 1]]]
     ].forEach(function (r) {
-      out.push({ kind: "tool", tent: "F107/2", cemb: r[0], pn: r[1], desc: r[2], under: r[3], sap: r[4], min: r[5], max: r[6], loaned: r[7], maint: r[8], deact: r[9],
+      out.push({ kind: "tool", tent: "F055/1", cemb: r[0], pn: r[1], desc: r[2], under: r[3], sap: r[4], min: r[5], max: r[6], loaned: r[7], maint: r[8], deact: r[9],
         last: r[10], places: r[11].map(function (p) { return { loc: p[0], slot: p[1], qty: p[2] }; }), numbered: false });
     });
     // FOE (Logística) sample tents
     [["L210/1", [["9100412", "F6401-094-00,5", "Fresa topo inteiriça Ø9,5 mm", "A B", "1000456123", 2, 8, 1, 0, 0, "2026-12-05", [["L01-P01", 1, 4]]],
                  ["5500170", "F8201-040", "Porta-ferramenta HSK63A", "", "1000733400", 1, 4, 0, 0, 0, "2026-12-03", [["L01-P02", 1, 2]]],
                  ["8600157", "F1133-003", "Broca metal duro Ø5,1 mm", "", "1000398812", 3, 9, 2, 0, 0, "2026-12-04", [["L01-P02", 2, 1]]]]],
-     ["L210/2", [["8600157", "F1133-003", "Broca metal duro Ø5,1 mm", "", "1000398812", 2, 6, 0, 0, 0, "2026-12-02", [["M01-P01", 1, 5]]],
+     ["K330/1", [["8600157", "F1133-003", "Broca metal duro Ø5,1 mm", "", "1000398812", 2, 6, 0, 0, 0, "2026-12-02", [["M01-P01", 1, 5]]],
                  ["9100412", "F6401-094-00,5", "Fresa topo inteiriça Ø9,5 mm", "A B", "1000456123", 2, 6, 1, 0, 0, "2026-12-01", [["M01-P01", 2, 3]]]]]
     ].forEach(function (g) {
       g[1].forEach(function (r) {
@@ -363,7 +363,7 @@
      E Entregue (on loan), D Devolvida. Sample data is generated from the tent's own tools and kits. */
   P2.requests = function (tent) {
     var items = P2.items(tent), tools = items.filter(function (i) { return i.kind === "tool"; }), kits = items.filter(function (i) { return i.kind === "kit"; });
-    var seed = tent === "F107/1" ? 5 : tent === "F107/2" ? 9 : 13, ops = P2.operators, base = [];
+    var seed = tent === "F107/1" ? 5 : tent === "F055/1" ? 9 : 13, ops = P2.operators, base = [];
     var sts = ["S", "L", "L", "E", "E", "E", "D", "D", "D", "D", "E", "L"], kinds = ["common", "internal", "common", "external", "common", "maint", "common", "internal", "common", "common", "kit", "common"];
     var z = function (n) { return (n < 10 ? "0" : "") + n; };
     for (var i = 0; i < Math.min(12, Math.max(4, items.length * 2)); i++) {
