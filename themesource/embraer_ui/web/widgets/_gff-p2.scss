@@ -368,7 +368,8 @@ body > .modal-dialog.mx-dialog.p2-modal { width: min(520px, 92vw);
 // --- Stock balance: empty min/max call to action + quick-edit toggle ---------------------------------------------
 // Mendix: Data Grid 2 column "Content: Custom"; the Min/Max cell shows text or a Number input depending on a boolean attribute of a
 // non-persistent page object (QuickEdit), the CTA is an Action button that opens a pop-up page. Input "On leave" commits the object.
-.p2-cta { border-color: var(--brand-warning); color: var(--brand-warning); }
+.widget-datagrid .widget-datagrid-grid-body .tr.is-unset > .td { background: color-mix(in srgb, var(--brand-danger) 8%, var(--bg-color)) !important; }
+.widget-datagrid .widget-datagrid-grid-body .tr.is-unset:hover > .td { background: color-mix(in srgb, var(--brand-danger) 13%, var(--bg-color)) !important; }
 .p2-qe { white-space: nowrap; display: inline-flex; align-items: center; gap: var(--spacing-sm); margin-right: var(--spacing-md); cursor: pointer; font-weight: var(--font-weight-medium);
     input { position: absolute; opacity: 0; }
     .p2-qe-track { width: 34px; height: 18px; border-radius: 9px; background: var(--border-color-default); position: relative; transition: background .15s;

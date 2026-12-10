@@ -138,7 +138,7 @@
       if (!rows.length) return mock + '<div class="gff-dg-empty">' + t(cfg.emptyKey || "app.empty") + "</div>";
       return mock + rows.map(function (r, ri) {
         var key = cfg.rowKey ? cfg.rowKey(r) : ri, sel = !!st.selected[key];
-        return '<div class="tr" role="row"' + (cfg.selectable ? ' aria-selected="' + sel + '"' : "") + ' data-key="' + esc(key) + '"' + (cfg.clickable ? ' tabindex="0"' : "") + ">" + cols.map(function (c, ci) {
+        return '<div class="tr' + (cfg.rowClass ? " " + (cfg.rowClass(r) || "") : "") + '" role="row"' + (cfg.selectable ? ' aria-selected="' + sel + '"' : "") + ' data-key="' + esc(key) + '"' + (cfg.clickable ? ' tabindex="0"' : "") + ">" + cols.map(function (c, ci) {
           var inner = c.custom ? '<div class="td-custom-content">' + c.cell(r) + "</div>" : '<span class="td-text">' + c.cell(r) + "</span>";
           return '<div class="td' + (ri === 0 ? " td-borders" : "") + (cfg.selectable || cfg.clickable ? " clickable" : "") + " align-column-" + (c.align || "left") + (c.wrap ? " wrap-text" : "") + '" role="gridcell" tabindex="' + (ri === 0 && ci === 0 ? 0 : -1) + '" data-position="' + ci + "," + ri + '">' + inner + "</div>";
         }).join("") + '<div class="td' + (cfg.selectable || cfg.clickable ? " clickable" : "") + ' column-selector" role="gridcell" tabindex="-1"></div></div>';

@@ -8422,9 +8422,12 @@ body > .modal-dialog.mx-dialog.p2-modal .modal-body > :last-child {
   max-width: 980px;
 }
 
-.p2-cta {
-  border-color: var(--brand-warning);
-  color: var(--brand-warning);
+.widget-datagrid .widget-datagrid-grid-body .tr.is-unset > .td {
+  background: color-mix(in srgb, var(--brand-danger) 8%, var(--bg-color)) !important;
+}
+
+.widget-datagrid .widget-datagrid-grid-body .tr.is-unset:hover > .td {
+  background: color-mix(in srgb, var(--brand-danger) 13%, var(--bg-color)) !important;
 }
 
 .p2-qe {
