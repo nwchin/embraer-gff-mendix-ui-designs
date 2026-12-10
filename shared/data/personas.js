@@ -37,13 +37,9 @@
       { key: "nav.locationMap", href: "#location-map", cdu: "D15 by location (inferred, not in the deck)" },
       { key: "nav.labels", href: "#labels", cdu: "D03 / L18 (location labels), L14–L17 (other labels)" }
     ] },
+    // Tools group trimmed to Tool registration for now (Nick, 10 Dec). Removed, to come back: L01 identification, L02 numbering, D21 suppliers, L20 activate/deactivate, D04/D05 tool holders.
     { key: "nav.setupTools", icon: "wrench", href: "#tools", children: [
-      { key: "nav.toolId", href: "#tool-id", cdu: "L01" },
-      { key: "nav.toolRegistration", href: "#tool-registration", cdu: "D02 / L05a, D06 / L06a" },
-      { key: "nav.toolNumbering", href: "#numbering", cdu: "L02, L08b" },
-      { key: "nav.suppliers", href: "#suppliers", cdu: "D21" },
-      { key: "nav.toolStatus", href: "#tool-status", cdu: "L20" },
-      { key: "nav.toolHolders", href: "#holders", cdu: "D04, D05", env: "machining" }
+      { key: "nav.toolRegistration", href: "#tool-registration", cdu: "D02 / L05a, D06 / L06a" }
     ] },
     { key: "nav.setupKits", icon: "blocks", href: "#kits", children: [
       { key: "nav.kitRegistration", href: "#kit-registration", cdu: "L04" },
