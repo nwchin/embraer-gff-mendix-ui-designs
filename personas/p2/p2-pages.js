@@ -139,7 +139,7 @@
       var v = it[which];
       if (qeOn) return '<input class="form-control p2-qe-in" type="number" min="0" data-qe="' + which + '" data-k="' + esc(it.cemb) + '" value="' + (v == null ? "" : v) + '" aria-label="' + t("p2.col." + which) + '">';
       if (v != null) return v;
-      return which === "min" ? U.btn(t("p2.qe.set"), "btn-danger p2-sm p2-cta", "alert-circle", 'data-setmm="' + esc(it.cemb) + '"') : '<span class="text-muted">—</span>';
+      return which === "min" ? U.btn(t("p2.qe.set"), "btn-default p2-sm p2-cta", "alert-circle", 'data-setmm="' + esc(it.cemb) + '"') : '<span class="text-muted">—</span>';
     };
     grid = GFF_GRID.mount($("#dg-stock", page), { id: "stock", clickable: true, rowClass: function (it) { return it.unset ? "is-unset" : ""; }, rows: all.filter(byChip), rowKey: function (it) { return it.cemb; },
       onRowClick: function (it) { location.href = "tool.html?cemb=" + it.cemb + "&tent=" + tent; },
