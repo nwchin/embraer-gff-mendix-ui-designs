@@ -23,16 +23,23 @@
   P2.today = TODAY;
 
   /* --- Tents the operator is responsible for ----------------------------- */
-  P2.tents = [
-    { code: "F107/1", name: "Usinagem – Prédio F107" },
-    { code: "F107/2", name: "Usinagem – Prédio F107 (2º turno)" }
+  // Every tent in the sample. type: "machining" (Usinagem) or "foe" (Logística / Tenda FOE).
+  // Codes other than F107/x and L210/1 are INFERRED sample tents (RFP lists no codes).
+  P2.catalog = [
+    { code: "F107/1", name: "Usinagem – Prédio F107", type: "machining" },
+    { code: "F107/2", name: "Usinagem – Prédio F107 (2º turno)", type: "machining" },
+    { code: "F055/1", name: "Usinagem – Prédio F55", type: "machining" },
+    { code: "L210/1", name: "Tenda FOE – Hangar F55", type: "foe" },
+    { code: "L210/2", name: "Tenda FOE – Hangar F55 (2º turno)", type: "foe" },
+    { code: "K330/1", name: "Kits do setor – Montagem estrutural", type: "foe" }
   ];
-  // Other tents stock can be reallocated to (L13)
-  P2.otherTents = [
-    { code: "F055/1", name: "Usinagem – Prédio F55" },
-    { code: "L210/1", name: "Logística – Pronta entrega" },
-    { code: "K330/1", name: "Kits do setor – Montagem estrutural" }
-  ];
+  // Demo user profiles (IGA/GFF assign tents; a user gets ONLY machining tents or ONLY FOE tents, never both)
+  P2.profiles = { machining: ["F107/1", "F107/2"], foe: ["L210/1", "L210/2"] };
+  P2.profile = function () { var v = sessionStorage.getItem("gff.p2.profile"); return P2.profiles[v] ? v : "machining"; };
+  P2.setProfile = function (v) { sessionStorage.setItem("gff.p2.profile", v); sessionStorage.removeItem("gff.p2.tent"); };
+  /** Tents the signed-in operator may work in (one type only). */
+  P2.myTents = function () { var a = P2.profiles[P2.profile()]; return P2.catalog.filter(function (x) { return a.indexOf(x.code) >= 0; }); };
+  P2.tents = P2.myTents();
   P2.locTypes = { B: "BOA", C: "CEGA", O: "OBSOLETO", K: "KIT DE ARMAZENAMENTO", M: "MONTADO", N: "NUMERADO" };
   P2.SLOTS = 6;     // positions per shelf (seat-map columns)
   P2.NO_LOC = "SEM"; // RFP D01: every tent must have a "Sem Local" location
@@ -45,7 +52,9 @@
     { id: "A04", tent: "F107/1", pt: "Kits de ferramentas", en: "Tool kits", shelves: 3, type: "K" },
     { id: "A05", tent: "F107/1", pt: "Insertos e porta-ferramentas", en: "Inserts and holders", shelves: 4, type: "B" },
     { id: "B01", tent: "F107/2", pt: "Fresas e brocas", en: "Mills and drills", shelves: 4, type: "B" },
-    { id: "B02", tent: "F107/2", pt: "Porta-ferramentas", en: "Tool holders", shelves: 3, type: "B" }
+    { id: "B02", tent: "F107/2", pt: "Porta-ferramentas", en: "Tool holders", shelves: 3, type: "B" },
+    { id: "L01", tent: "L210/1", pt: "Ferramentas de linha", en: "Line tools", shelves: 3, type: "B" },
+    { id: "M01", tent: "L210/2", pt: "Ferramentas gerais", en: "General tools", shelves: 2, type: "B" }
   ];
 
   /* --- Tools & kits (tent F107/1 unless noted) --------------------------- */
@@ -99,6 +108,18 @@
     ].forEach(function (r) {
       out.push({ kind: "tool", tent: "F107/2", cemb: r[0], pn: r[1], desc: r[2], under: r[3], sap: r[4], min: r[5], max: r[6], loaned: r[7], maint: r[8], deact: r[9],
         last: r[10], places: r[11].map(function (p) { return { loc: p[0], slot: p[1], qty: p[2] }; }), numbered: false });
+    });
+    // FOE (Logística) sample tents
+    [["L210/1", [["9100412", "F6401-094-00,5", "Fresa topo inteiriça Ø9,5 mm", "A B", "1000456123", 2, 8, 1, 0, 0, "2026-12-05", [["L01-P01", 1, 4]]],
+                 ["5500170", "F8201-040", "Porta-ferramenta HSK63A", "", "1000733400", 1, 4, 0, 0, 0, "2026-12-03", [["L01-P02", 1, 2]]],
+                 ["8600157", "F1133-003", "Broca metal duro Ø5,1 mm", "", "1000398812", 3, 9, 2, 0, 0, "2026-12-04", [["L01-P02", 2, 1]]]]],
+     ["L210/2", [["8600157", "F1133-003", "Broca metal duro Ø5,1 mm", "", "1000398812", 2, 6, 0, 0, 0, "2026-12-02", [["M01-P01", 1, 5]]],
+                 ["9100412", "F6401-094-00,5", "Fresa topo inteiriça Ø9,5 mm", "A B", "1000456123", 2, 6, 1, 0, 0, "2026-12-01", [["M01-P01", 2, 3]]]]]
+    ].forEach(function (g) {
+      g[1].forEach(function (r) {
+        out.push({ kind: "tool", tent: g[0], cemb: r[0], pn: r[1], desc: r[2], under: r[3], sap: r[4], min: r[5], max: r[6], loaned: r[7], maint: r[8], deact: r[9],
+          last: r[10], places: r[11].map(function (p) { return { loc: p[0], slot: p[1], qty: p[2] }; }), numbered: false });
+      });
     });
     return out;
   }
@@ -169,7 +190,9 @@
 
   /* --- Locations --------------------------------------------------------- */
   P2.cabinets = function (tent) {
-    return P2.baseCabinets.concat(state.cabs).filter(function (c) { return !tent || c.tent === tent; });
+    return P2.baseCabinets.concat(state.cabs).filter(function (c) { return (!tent || c.tent === tent) && (state.cabDel || []).indexOf(c.tent + "|" + c.id) < 0; }).map(function (c) {
+      var e = (state.cabEdit || {})[c.tent + "|" + c.id]; return e ? Object.assign({}, c, { pt: e.desc, en: e.desc, type: e.type }) : c;
+    });
   };
   P2.cabinet = function (id, tent) { return P2.cabinets(tent).filter(function (c) { return c.id === id; })[0]; };
   P2.shelvesOf = function (cab) {
@@ -196,9 +219,28 @@
       type: ed.type || added.type || (c ? c.type : "B") };
   };
   P2.editLoc = function (tent, addr, desc, type) { state.locEdit[tent + "|" + addr] = { desc: desc, type: type }; save(); };
+  P2.editCabinet = function (tent, id, desc, type) { state.cabEdit = state.cabEdit || {}; state.cabEdit[tent + "|" + id] = { desc: desc, type: type }; save(); };
+  P2.delCabinet = function (tent, id) { state.cabDel = state.cabDel || []; state.cabDel.push(tent + "|" + id); save(); };
   P2.addCabinet = function (c) { state.cabs.push(c); save(); };
   P2.addShelf = function (tent, cab, shelf, desc, type) { state.shelves.push({ tent: tent, cab: cab, shelf: shelf, desc: desc, type: type }); save(); };
   P2.delLoc = function (tent, addr) { state.locDel.push(tent + "|" + addr); save(); };
+  /* Divisions: third location level inside a shelf (Nick, 9 Dec 2026). A shelf starts with none; a division has code, description and type,
+     and groups the shelf's contents. INFERRED (not in the RFP): code = 3 digits appended to the shelf's 6-digit code. */
+  P2.divisions = function (tent, addr) { return (state.divs || []).filter(function (d) { return d.tent === tent && d.addr === addr; }); };
+  P2.divCode = function (addr, d) { return P2.code(addr) + d.code; };
+  P2.addDivision = function (d) { state.divs = state.divs || []; state.divs.push(d); save(); };
+  P2.editDivision = function (tent, addr, code, desc, type) { (state.divs || []).forEach(function (d) { if (d.tent === tent && d.addr === addr && d.code === code) { d.desc = desc; d.type = type; } }); save(); };
+  P2.delDivision = function (tent, addr, code) {
+    state.divs = (state.divs || []).filter(function (d) { return !(d.tent === tent && d.addr === addr && d.code === code); });
+    Object.keys(state.divMap || {}).forEach(function (k) { if (state.divMap[k] === code && k.indexOf(tent + "|" + addr + "|") === 0) delete state.divMap[k]; });
+    save();
+  };
+  P2.divOf = function (tent, addr, p) { return (state.divMap || {})[tent + "|" + addr + "|" + p.item.cemb + "|" + p.slot] || ""; };
+  P2.setDiv = function (tent, addr, list, code) {
+    state.divMap = state.divMap || {};
+    list.forEach(function (p) { var k = tent + "|" + addr + "|" + p.item.cemb + "|" + p.slot; if (code) state.divMap[k] = code; else delete state.divMap[k]; });
+    save();
+  };
   P2.placementsAt = function (tent, addr) {
     var out = [];
     P2.items(tent).forEach(function (it) { it.places.forEach(function (p) { if (p.loc === addr) out.push({ item: it, slot: p.slot, qty: p.qty }); }); });
@@ -239,7 +281,7 @@
     lines.forEach(function (l) {
       var it = P2.item(l.cemb, from); if (!it) return;
       P2.takeFrom(it, l.loc, l.qty);
-      if (P2.tents.some(function (x) { return x.code === to; })) {           // one of this operator's tents: show it arriving
+      if (P2.catalog.some(function (x) { return x.code === to; })) {           // one of this operator's tents: show it arriving
         var dst = P2.item(l.cemb, to);
         if (!dst) { var c = JSON.parse(JSON.stringify(it)); c.tent = to; c.places = []; c.loaned = 0; c.maint = 0; c.deact = 0; P2.addItem(c); dst = P2.item(l.cemb, to); }
         P2.putAt(dst, P2.NO_LOC, l.qty);
@@ -298,7 +340,7 @@
      Transação per D18 RN03 is ENTRADA / SAIDA; "move" (reorganização between locations) is shown as its own value. */
   P2.MV_DIR = { entry: "in", return: "in", loan: "out", issue: "out", transfer: "out", move: "move" };
   P2.stockMovements = function (tent) {
-    var items = P2.items(tent), cabs = P2.cabinets(tent), seed = tent === "F107/1" ? 11 : 29, rows = [];
+    var others = P2.catalog.filter(function (x) { return x.code !== tent; }), items = P2.items(tent), cabs = P2.cabinets(tent), seed = tent === "F107/1" ? 11 : 29, rows = [];
     var rnd = function () { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
     var users = ["152877"].concat((P2.operators || []).map(function (o) { return o[0]; }));
     var pickLoc = function () { var c = cabs[Math.floor(rnd() * cabs.length)]; return c ? c.id + "-P0" + (1 + Math.floor(rnd() * c.shelves)) : P2.NO_LOC; };
@@ -313,16 +355,55 @@
         var loc = it.places[0] ? it.places[0].loc : pickLoc(), h = 6 + Math.floor(rnd() * 11), m = Math.floor(rnd() * 60);
         rows.push({ at: d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()) + "T" + z(h) + ":" + z(m), type: ty, cemb: it.cemb, item: it,
           qty: it.numbered || it.kind === "kit" ? 1 : 1 + Math.floor(rnd() * (ty === "entry" ? 8 : 3)), loc: loc,
-          dest: ty === "move" ? pickLoc() : ty === "transfer" ? P2.otherTents[Math.floor(rnd() * P2.otherTents.length)].code : "",
+          dest: ty === "move" ? pickLoc() : ty === "transfer" ? others[Math.floor(rnd() * others.length)].code : "",
           user: ty === "loan" || ty === "return" ? users[Math.floor(rnd() * users.length)] : "152877" });
       }
     }
-    var recent = P2.movements().filter(function () { return tent === P2.tents[0].code; }).map(function (r) {
+    var recent = P2.movements().filter(function () { return tent === "F107/1"; }).map(function (r) {
       var it = P2.item(r.cemb, tent) || P2.item(r.cemb);
-      return { at: String(r.at).slice(0, 16), type: r.type, cemb: r.cemb, item: it, qty: r.qty, loc: r.loc, dest: r.dest || (r.type === "transfer" ? P2.otherTents[0].code : ""), user: r.user };
+      return { at: String(r.at).slice(0, 16), type: r.type, cemb: r.cemb, item: it, qty: r.qty, loc: r.loc, dest: r.dest || (r.type === "transfer" ? others[0].code : ""), user: r.user };
     });
     return recent.concat(rows).filter(function (r) { return r.item; });
   };
+  /* --- Requests worklist (L07 solicitar · L08 consultar · D08/D10 retirar · D09/D11 devolver) ----------------
+     INFERRED statuses (RFP shows only "E-Emprestado" and a truncated "L-…"): S Solicitada, L Liberada (ready to withdraw),
+     E Entregue (on loan), D Devolvida. Sample data is generated from the tent's own tools and kits. */
+  P2.requests = function (tent) {
+    var items = P2.items(tent), tools = items.filter(function (i) { return i.kind === "tool"; }), kits = items.filter(function (i) { return i.kind === "kit"; });
+    var seed = tent === "F107/1" ? 5 : tent === "F107/2" ? 9 : 13, ops = P2.operators, base = [];
+    var sts = ["S", "L", "L", "E", "E", "E", "D", "D", "D", "D", "E", "L"], kinds = ["common", "internal", "common", "external", "common", "maint", "common", "internal", "common", "common", "kit", "common"];
+    var z = function (n) { return (n < 10 ? "0" : "") + n; };
+    for (var i = 0; i < Math.min(12, Math.max(4, items.length * 2)); i++) {
+      var o = ops[(seed + i) % ops.length], st = sts[i % sts.length], kind = kinds[i % kinds.length];
+      var lines = [];
+      if (kind === "kit" && kits.length) { var k = kits[i % kits.length]; lines.push({ cemb: k.cemb, desc: k.desc, qty: 1, asset: "—" }); }
+      else {
+        for (var j = 0; j < 1 + (i + seed) % 2 && tools.length; j++) { var t0 = tools[(i + j * 3) % tools.length]; lines.push({ cemb: t0.cemb, desc: t0.desc, qty: 1 + (i + j) % 3, asset: "—" }); }
+      }
+      if (!lines.length) continue;
+      var d = new Date(P2.today.getTime() - (st === "D" ? 4 + i * 3 : st === "E" ? i % 4 : 0) * 86400000);
+      base.push({ id: String(6480700 - i * 11 - seed), kind: kind === "kit" ? "common" : kind, tent: tent, op: o, doc: "OP", docNo: "10" + String(41000000 + seed * 733 + i * 1291).slice(0, 8),
+        status: st, at: d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()), lines: lines, assembled: (i + seed) % 5 === 0 });
+    }
+    (state.reqAdded || []).filter(function (r) { return r.tent === tent; }).forEach(function (r) { base.unshift(r); });
+    base.forEach(function (r) { if ((state.reqEdit || {})[r.id]) r.status = state.reqEdit[r.id]; r.late = r.status === "E" && (P2.today - new Date(r.at)) / 86400000 >= 2 ? Math.floor((P2.today - new Date(r.at)) / 86400000) - 1 : 0; });
+    return base;
+  };
+  P2.setRequestStatus = function (id, st) { state.reqEdit = state.reqEdit || {}; state.reqEdit[id] = st; save(); };
+  P2.addRequest = function (r) {
+    state.reqAdded = state.reqAdded || [];
+    r.id = String(6480800 + state.reqAdded.length + 1); r.status = "S"; r.at = P2.today.toISOString().slice(0, 10); r.late = 0; state.reqAdded.push(r); save(); return r.id;
+  };
+  /* Resharpening (D19 solicitar · D20 itens de reafiação): machining tents only */
+  P2.sharpItems = ["Reafiação de gume", "Recobrimento", "Troca de inserto", "Retífica de haste"];
+  P2.sharpening = function (tent) {
+    var items = P2.items(tent).filter(function (i) { return i.kind === "tool"; }), out = [];
+    items.slice(0, 3).forEach(function (it, i) {
+      out.push({ id: "RF-" + String(230 + i), cemb: it.cemb, desc: it.desc, qty: 1 + i, what: P2.sharpItems[i % 4], at: "2026-12-0" + (2 + i), status: i === 2 ? "D" : "P" });
+    });
+    return (state.sharp || []).filter(function (r) { return r.tent === tent; }).concat(out);
+  };
+  P2.addSharpening = function (r) { state.sharp = state.sharp || []; r.id = "RF-" + (240 + state.sharp.length); r.at = P2.today.toISOString().slice(0, 10); r.status = "P"; state.sharp.unshift(r); save(); return r.id; };
   P2.userName = function (chapa) {
     if (chapa === "152877") return "Rafael Oliveira";
     var o = (P2.operators || []).filter(function (x) { return x[0] === chapa; })[0];

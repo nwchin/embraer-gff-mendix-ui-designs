@@ -109,10 +109,15 @@
 
   // --- Sidebar layout (Atlas_Default) -------------------------------------
   // Groups with children are accordions: the group holding the current page starts open, others closed.
+  // Items tagged env:"machining" only show for operators whose tents are machining tents (prototype profile, see personas/p2/p2-data.js)
+  function envOk(item) {
+    var prof = "machining"; try { prof = sessionStorage.getItem("gff.p2.profile") || "machining"; } catch (e) { /* ignore */ }
+    return !item.env || item.env === prof;
+  }
   function buildSidebar(p, root, activeKey) {
     var ul = el("ul", { role: "menu" });
-    p.nav.forEach(function (item) {
-      var hasActiveChild = (item.children || []).some(function (c) { return c.key === activeKey; });
+    p.nav.filter(envOk).forEach(function (item) {
+      var hasActiveChild = (item.children || []).filter(envOk).some(function (c) { return c.key === activeKey; });
       var isActive = item.key === activeKey;
       var li = el("li", { role: "none", "class": (isActive || hasActiveChild ? "active" : "") }, []);
       if (item.children) {
@@ -122,7 +127,7 @@
           "data-i18n-attr": "title:" + item.key },
           [item.icon ? icon(item.icon) : null, i18n(item.key), el("span", { "class": "gff-nav-caret" }, [icon("chevron-down")])]);
         var sub = el("ul", { role: "menu", id: id, "class": "gff-subnav" + (open ? " is-open" : "") });
-        item.children.forEach(function (c) { sub.appendChild(el("li", { role: "none" }, [navLink(c, c.key === activeKey, root, p)])); });
+        item.children.filter(envOk).forEach(function (c) { sub.appendChild(el("li", { role: "none" }, [navLink(c, c.key === activeKey, root, p)])); });
         head.addEventListener("click", function () {
           var shell = document.querySelector(".gff-shell");
           if (shell.classList.contains("gff-sidebar-collapsed")) shell.classList.remove("gff-sidebar-collapsed");   // rail: expand first

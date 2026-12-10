@@ -28,40 +28,39 @@
    ========================================================================== */
 (function () {
   /* P2's operation, shared with P1 (deck: "Acesso P2 + administração e parametrização") */
+  /* Nav follows how a tent is set up (Nick, 9 Dec 2026): locations → tools → kits → requests, then stock consults.
+     (1 "who works in this tent" is P1-only, added to P1's menu below.) env:"machining" items only show when the signed-in
+     operator's tents are machining tents; there is no separate "Machining Tent" menu (a user has only machining OR only FOE tents). */
   var TENT_OPERATION = [
-    { key: "nav.kitsLoans", icon: "user-neutral-sync", href: "#loans", children: [
-      { key: "nav.loans", href: "#loans", cdu: "L07a, L08a" },
-      { key: "nav.kits", href: "#kits", cdu: "L04, L10" }
-    ] },
-    { key: "nav.stock", icon: "shipment-box", href: "#stock", children: [
-      { key: "nav.stockEntry", href: "#stock-entry", cdu: "D06 / L06a" },
-      // D07 Saída de Ferramenta no Estoque: on hold until Embraer confirms the stock-removal workflow (README)
-      { key: "nav.stockBalance", href: "#stock-balance", cdu: "D15, D16" },
+    { key: "nav.setupLocations", icon: "map-location-pin", href: "#locations", children: [
+      { key: "nav.locations", href: "#locations", cdu: "D01 / L03, D02 / L05a" },
       { key: "nav.locationMap", href: "#location-map", cdu: "D15 by location (inferred, not in the deck)" },
-      { key: "nav.movements", href: "#movements", cdu: "D18 / L09" },
-      { key: "nav.transfers", href: "#transfers", cdu: "L13" }
+      { key: "nav.labels", href: "#labels", cdu: "D03 / L18 (location labels), L14–L17 (other labels)" }
     ] },
-    { key: "nav.identification", icon: "map-location-pin", href: "#identification", children: [
+    { key: "nav.setupTools", icon: "wrench", href: "#tools", children: [
       { key: "nav.toolId", href: "#tool-id", cdu: "L01" },
+      { key: "nav.toolRegistration", href: "#tool-registration", cdu: "D02 / L05a, D06 / L06a" },
       { key: "nav.toolNumbering", href: "#numbering", cdu: "L02, L08b" },
-      { key: "nav.locations", href: "#locations", cdu: "D01 / L03, D02 / L05a, D03 / L18" }
-    ] },
-    { key: "nav.masterData", icon: "list-bullets", href: "#master-data", children: [
-      { key: "nav.inventory", href: "#inventory", cdu: "L11" },
       { key: "nav.suppliers", href: "#suppliers", cdu: "D21" },
-      { key: "nav.toolStatus", href: "#tool-status", cdu: "L20" }
+      { key: "nav.toolStatus", href: "#tool-status", cdu: "L20" },
+      { key: "nav.toolHolders", href: "#holders", cdu: "D04, D05", env: "machining" }
     ] },
-    { key: "nav.labels", icon: "print", href: "#labels", cdu: "L14–L17" },
-    /* Machining Tent only (deck: "Adicional na Tenda de Usinagem") */
-    { key: "nav.machiningTent", icon: "wrench", href: "#machining", children: [
-      { key: "nav.machiningRequests", href: "#requests", cdu: "U01 queue (to confirm)" },
-      { key: "nav.checkout", href: "#checkout", cdu: "D08, D10" },
-      { key: "nav.return", href: "#return", cdu: "D09, D11" },
-      { key: "nav.toolHolders", href: "#holders", cdu: "D04, D05" },
-      { key: "nav.usedTools", href: "#used-tools", cdu: "D12" },
-      { key: "nav.toolsByPn", href: "#tools-by-pn", cdu: "D14" },
-      { key: "nav.replenishment", href: "#replenishment", cdu: "D17" },
-      { key: "nav.resharpening", href: "#resharpening", cdu: "D19, D20" }
+    { key: "nav.setupKits", icon: "blocks", href: "#kits", children: [
+      { key: "nav.kitRegistration", href: "#kit-registration", cdu: "L04" },
+      { key: "nav.kits", href: "#kits", cdu: "L10" }
+    ] },
+    { key: "nav.requestMgmt", icon: "user-neutral-sync", href: "#requests", children: [
+      { key: "nav.loans", href: "#loans", cdu: "L07a, L08a, D08–D11, D12 (tab on tool page), U01 queue (to confirm)" },
+      { key: "nav.resharpening", href: "#resharpening", cdu: "D19, D20", env: "machining" }
+    ] },
+    { key: "nav.stockConsult", icon: "shipment-box", href: "#stock", children: [
+      { key: "nav.stockBalance", href: "#stock-balance", cdu: "D15, D16" },
+      // D07 Saída de Ferramenta no Estoque: on hold until Embraer confirms the stock-removal workflow (README)
+      { key: "nav.movements", href: "#movements", cdu: "D18 / L09" },
+      { key: "nav.transfers", href: "#transfers", cdu: "L13" },
+      { key: "nav.inventory", href: "#inventory", cdu: "L11" },
+      { key: "nav.toolsByPn", href: "#tools-by-pn", cdu: "D14", env: "machining" },
+      { key: "nav.replenishment", href: "#replenishment", cdu: "D17", env: "machining" }
     ] }
   ];
   var HOME = { key: "nav.home", icon: "home", href: "index.html", built: true };
@@ -76,8 +75,9 @@
     });
   }
   var P2_LIVE = {
-    "nav.stock": "stock.html", "nav.stockBalance": "stock.html", "nav.locationMap": "map.html", "nav.stockEntry": "stock-entry.html",
-    "nav.identification": "locations.html", "nav.locations": "locations.html", "nav.labels": "labels.html", "nav.transfers": "transfers.html", "nav.movements": "movements.html"
+    "nav.locations": "locations.html", "nav.locationMap": "map.html", "nav.labels": "labels.html",
+    "nav.toolRegistration": "stock-entry.html", "nav.kitRegistration": "stock-entry.html?type=kit",
+    "nav.loans": "requests.html", "nav.resharpening": "requests.html?tab=sharp", "nav.stockBalance": "stock.html", "nav.transfers": "transfers.html", "nav.movements": "movements.html"
   };
 
   // P1 acts as P2 (and P3): same screens, reached through personas/p2/. "@" hrefs are relative to the prototype root. The shell keeps the P1 menu on those pages (see gff-shell "actAs").
@@ -93,9 +93,8 @@
       accent: "#0540a1",
       rfpProfile: "P2 + P3 (D13) + L05b, L06b, L07b, L21, L12, L19, U04",
       user: { name: "Mariana Costa", badge: "148203", tent: "F107/1", tentName: "Usinagem – Prédio F107", site: "Eugênio de Melo" },
-      nav: live([HOME].concat(TENT_OPERATION, [
+      nav: live([HOME, { key: "nav.team", icon: "user-pair", href: "#users", children: [{ key: "nav.users", href: "#users", cdu: "L12 (P1 only)" }] }].concat(TENT_OPERATION, [
         { key: "nav.assembly", icon: "wrench", href: "#assembly", cdu: "D13 (P3, P1 acts as P3)" },
-        { key: "nav.users", icon: "user-pair", href: "#users", cdu: "L12" },
         { key: "nav.reports", icon: "dashboard", href: "#reports", cdu: "REQ_FUN_07–23 (not in the Embraer deck, to confirm)" }
       ]), P1_LIVE),
       pending: [

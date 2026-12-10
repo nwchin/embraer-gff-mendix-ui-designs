@@ -55,6 +55,15 @@ To change a persona, edit `persona.pX.name` / `persona.pX.summary` in `shared/i1
 
 ## Flows
 
+### P2 · Tent scope (Nick, 9 Dec 2026)
+P2 screens no longer have a tent dropdown. On the first P2 screen of each sign-in session a full-screen **"Which tent are you working in?"** picker (profile-style tiles) sets the tent scope; every page then works inside it. The header shows the current tent with a **Trocar de tenda / Switch tent** button that reopens the picker (no sign-out; switching lands on the dashboard). A user is assigned **only** machining tents or **only** FOE tents, so the picker lists one type. The prototype bar has a *Profile* switch (Machining / FOE) and *Simulate new sign-in*. P1 acting as P2 uses the same picker. Inferred: sample FOE tents L210/1 and L210/2 with sample stock; the transfer "From" field is read-only (current tent) and the destination stays a form field.
+
+### P2 · Request management (`personas/p2/requests.html`, 9 Dec 2026)
+One worklist covers CDU-L07/L08 (new request, status filter, overdue) and D08–D11 (check out and return as dialogs from the row; machining tents label loose vs assembled), plus a Reafiação tab (D19/D20, machining tents only). Statuses S/L/E/D are inferred (RFP shows only "E-Emprestado" and a truncated "L-…"). The U01 machining-request queue is assumed to be this list (to confirm). Request history stays on the tool page (D12).
+
+### P2 · Locations (Nick, 9 Dec 2026)
+Hierarchy is now Tent › Cabinet › Shelf › **Division**. "Add cabinet" sits next to the tent name; "Add shelf" stays on the cabinet view (the combined "New location" button is gone). A shelf starts with no divisions; P2 adds divisions (code, description, type) from the shelf view, which groups the shelf's contents in an accordion by division ("Sem divisão" holds the rest) with no extra pages. Each division can print a label and items can be moved between divisions. INFERRED (not in the RFP): division code is 3 digits appended to the shelf's 6-digit code (9-digit label barcode). To confirm with Embraer.
+
 ### P1 · Monitor (`personas/p1/`)
 
 P1 = everything in P2 (menu items open the P2 screens and keep the P1 sidebar) plus a top-level **Usuários** item (`users.html`, CDU-L12). Nick's corrections (9 Dec 2026): users are registered **and approved in IGA with their role**, so GFF has no approval step. P1 only assigns users to tents inside P1's own permissions.

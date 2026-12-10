@@ -260,7 +260,9 @@ body > .modal-dialog.mx-dialog.p2-modal { width: min(520px, 92vw);
     .p2-modal-x { min-height: 32px; width: 32px; padding: 0; justify-content: center; border-color: transparent; }
     .p2-modal-lead { margin: 0 0 var(--spacing-md); }
     .p2-seg { margin-bottom: var(--spacing-md); }
-    .p2-row2 { margin-bottom: 0; } }
+    .p2-row2 { margin-bottom: 0; }
+    .modal-body .form-group { margin-bottom: var(--spacing-md); }
+    .modal-body > :last-child { margin-bottom: 0; } }
 .p2-nowrap { white-space: nowrap; }
 
 // --- Transfers (CDU-L13) ------------------------------------------------------------------
@@ -294,4 +296,62 @@ body > .modal-dialog.mx-dialog.p2-modal { width: min(520px, 92vw);
     font-size: var(--font-size-small); color: var(--font-color-detail);
     dt { margin: 0; } dd { margin: 0; line-height: 1.3; }
     .p2-occ-bar-lg { display: block; width: 40px; margin: 0; }
+}
+
+// --- Tent scope: header switch + full-screen "Choose your tent" picker (Netflix-style profile screen) -----
+// Mendix: full page "Tent_Select" with a List view (one tile per assigned tent); the current tent is a session variable.
+.p2-tent-switch { margin-left: var(--spacing-sm); padding: 2px var(--spacing-sm); height: 28px; font-size: 12px; }
+.p2-tent-picker {
+    position: fixed; inset: 0; z-index: 2000; overflow: auto;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--bg-color, #fff); padding: var(--spacing-xl);
+}
+.p2-tp-inner { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--spacing-sm); max-width: 880px; width: 100%; }
+.p2-tp-logo { height: 28px; margin-bottom: var(--spacing-lg); }
+.p2-tp-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--spacing-lg); margin-top: var(--spacing-lg); }
+.p2-tp-tile {
+    display: flex; flex-direction: column; align-items: center; gap: var(--spacing-xs);
+    width: 200px; padding: var(--spacing-md); background: transparent; border: 2px solid transparent; border-radius: var(--border-radius-l);
+    cursor: pointer; color: inherit; font: inherit;
+    &:hover, &:focus-visible { border-color: var(--brand-primary); outline: none; }
+    &.is-current { border-color: var(--border-color-default); }
+}
+.p2-tp-avatar {
+    display: flex; align-items: center; justify-content: center; width: 140px; height: 140px; border-radius: var(--border-radius-l);
+    background: var(--brand-primary); color: var(--font-color-contrast); font-size: 28px; font-weight: var(--font-weight-medium, 500);
+}
+.p2-tp-name { font-weight: var(--font-weight-medium, 500); }
+.p2-tp-actions { margin-top: var(--spacing-xl); }
+.p2-kpis-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+// --- Locations page: tighter spacing, aligned shelf form, divisions accordion (Nick, 9 Dec 2026) --------------
+.p2-loc-compact {
+    gap: var(--spacing-md);
+    .p2-card { padding: var(--spacing-lg) var(--spacing-md); }
+    .p2-card-head { margin-bottom: var(--spacing-md); gap: var(--spacing-sm); }
+    .p2-card-head-sub { margin: var(--spacing-lg) 0 var(--spacing-sm); }
+    .p2-tree { margin-top: var(--spacing-sm); }
+    .p2-tree-tg { height: 32px; }
+    .p2-tree-lbl { min-height: 32px; padding: 4px 10px; }
+    .p2-meta { margin-top: var(--spacing-md); }
+    .widget-datagrid .td, .widget-datagrid .th { padding-top: 8px; padding-bottom: 8px; }
+    .pagination-bar { margin: var(--spacing-sm); }
+    .p2-hint-row { margin-top: var(--spacing-sm); }
+}
+.p2-locform {
+    display: grid; grid-template-columns: minmax(120px, 0.6fr) minmax(220px, 2fr) minmax(180px, 1fr) auto; gap: var(--spacing-md); align-items: end; margin-bottom: var(--spacing-xs);
+    .form-group { margin: 0; min-width: 0; }
+    .form-control { height: 36px; }
+    .p2-locform-act { display: flex; }
+}
+@media (max-width: 1299px) { .p2-locform { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); } }
+.p2-hint-row { margin: var(--spacing-xs) 0 0; }
+.p2-divs { display: flex; flex-direction: column; gap: var(--spacing-sm); }
+.p2-div {
+    border: 1px solid var(--border-color-default); border-radius: var(--border-radius-m);
+    > .mx-groupbox-header { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-sm); padding: 2px var(--spacing-sm); border: 0; border-radius: var(--border-radius-m); background: var(--bg-color-secondary); }
+    &:not(.is-closed) > .mx-groupbox-header { border-bottom: 1px solid var(--border-color-default); border-radius: var(--border-radius-m) var(--border-radius-m) 0 0; }
+    .p2-div-tg { display: flex; align-items: center; gap: var(--spacing-sm); flex: 1; min-height: 32px; border: 0; background: transparent; font: inherit; color: inherit; text-align: left; cursor: pointer; .p2-div-n { margin-left: auto; } }
+    .p2-div-act { display: flex; gap: var(--spacing-xs); }
+    .p2-div-body { padding: 0; }
 }
