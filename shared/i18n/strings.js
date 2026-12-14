@@ -80,6 +80,7 @@ window.GFF_STRINGS = {
     "nav.reports": "Relatórios",
     "nav.users": "Usuários",
     "nav.tentAssign": "Atribuição de tendas",
+    "nav.tents": "Tendas",
     "nav.settings": "Configurações",
     "nav.changeReasons": "Motivos de troca",
     "nav.machiningRequests": "Solicitações de usinagem",
@@ -106,6 +107,8 @@ window.GFF_STRINGS = {
     "nav.drawings": "Desenhos das ferramentas",
 
     /* --- Personas -------------------------------------------------------- */
+    "persona.p0.name": "Administrador (lite)",
+    "persona.p0.summary": "Cria e cadastra as tendas no GFF e faz a gestão delas: atributos, Monitores (P1) atribuídos, desativação e trilha de auditoria. Persona vinda de conversas presenciais, fora do RFP.",
     "persona.p1.name": "Monitor",
     "persona.p1.summary": "Acompanha a execução, monitora o fluxo e oferece suporte à operação. Administra as duas tendas: tem o acesso do Operador de Tenda mais administração e parametrização.",
     "persona.p2.name": "Operador de Tenda",
@@ -346,6 +349,7 @@ window.GFF_STRINGS = {
     "nav.reports": "Reports",
     "nav.users": "Users",
     "nav.tentAssign": "Tent assignment",
+    "nav.tents": "Tents",
     "nav.settings": "Settings",
     "nav.changeReasons": "Change reasons",
     "nav.machiningRequests": "Machining requests",
@@ -371,6 +375,8 @@ window.GFF_STRINGS = {
     "nav.cncTestTools": "CNC tools for testing",
     "nav.drawings": "Tool drawings",
 
+    "persona.p0.name": "Admin (lite)",
+    "persona.p0.summary": "Creates and registers the tents in GFF and manages them: attributes, assigned Monitors (P1), deactivation and audit trail. Persona from in-person conversations, not in the RFP.",
     "persona.p1.name": "Monitor",
     "persona.p1.summary": "Follows execution, monitors the flow and supports the operation. Administers both tents: has the Tent Operator's access plus administration and configuration.",
     "persona.p2.name": "Tent Operator",

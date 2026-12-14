@@ -81,6 +81,21 @@
 
   window.GFF_PERSONAS = [
     {
+      id: "p0",
+      code: "P0",
+      status: "placeholder",             // not in the RFP or the Embraer deck: comes from in-person conversations (Nick, 14 Dec 2026)
+      layout: "sidebar",
+      accent: "#2f2c3a",
+      noTent: true,                      // lite admin: sees every tent, so no tent chip / picker in the shell
+      rfpProfile: "Not in the RFP · REQ_FUN_91 (site list)",
+      user: { name: "Helena Duarte", badge: "140512", tent: "—", tentName: "Todas as tendas", site: "—" },
+      nav: [
+        { key: "nav.tents", icon: "map-location-pin", href: "index.html", built: true }
+      ],
+      pending: [],
+      flows: []
+    },
+    {
       id: "p1",
       code: "P1",
       status: "confirmed",
