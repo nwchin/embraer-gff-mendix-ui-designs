@@ -7,9 +7,9 @@
     "proto.p0.dup.on": ["Falha: código duplicado (ligada)", "Failure: duplicate code (on)"],
 
     "p0.title": ["Gestão de tendas", "Tent management"],
-    "p0.sub": ["Cadastre tendas, ajuste seus atributos, atribua Monitores (P1) e desative quando necessário. Toda alteração é registrada na trilha de auditoria.", "Register tents, adjust their attributes, assign Monitors (P1) and deactivate when needed. Every change is recorded in the audit trail."],
+    "p0.sub": ["Cadastre tendas e selecione uma para ajustar atributos, atribuir Monitores (P1) ou desativar. Toda alteração é registrada na trilha de auditoria.", "Register tents and select one to adjust its attributes, assign Monitors (P1) or deactivate it. Every change is recorded in the audit trail."],
     "p0.new": ["Nova tenda", "New tent"],
-    "p0.list": ["Tendas", "Tents"],
+    "p0.list": ["Tendas", "Tents"], "p0.back": ["Todas as tendas", "All tents"], "p0.sec.attrs": ["Atributos da tenda", "Tent attributes"],
 
     "p0.col.code": ["Código", "Code"], "p0.col.name": ["Nome", "Name"], "p0.col.site": ["Site", "Site"], "p0.col.type": ["Tipo", "Type"],
     "p0.col.status": ["Situação", "Status"], "p0.col.location": ["Localização", "Location"], "p0.col.presetters": ["Presetters", "Presetters"],

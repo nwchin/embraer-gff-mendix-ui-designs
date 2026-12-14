@@ -11,7 +11,7 @@
 (function () {
   var I = window.GFF_I18N, t = function (k, v) { return I.t(k, v); }, P2 = window.P2, U = P2.ui, P0 = window.P0, SH = window.GFF_SHELL;
   var $ = U.$, $$ = U.$$, esc = U.esc;
-  var page, sel = new URLSearchParams(location.search).get("tent") || "", dtab = "data";
+  var page, sel = new URLSearchParams(location.search).get("tent") || "", dtab = "data", MODE = document.body.dataset.p0Page || "list";
 
   var chev = '<svg class="widget-combobox-down-arrow-icon" width="16" height="16" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 23.41L4.29004 11.71L5.71004 10.29L16 20.59L26.29 10.29L27.71 11.71L16 23.41Z"></path></svg>';
   function pill(tone, label) { return '<span class="gff-status gff-status-' + tone + '">' + label + "</span>"; }
@@ -80,7 +80,7 @@
         var d = readFields(dlg, "nw"); d.monitors = get();
         var r = P0.create(d);
         if (!r.ok) { $("#nw-codeerr", dlg).hidden = false; $("#nw-code", dlg).focus(); return false; }   // failure state: unique Code (prototype-bar switch)
-        sel = r.tent.code; dtab = "data"; SH.toast("p0.toast.created", { code: r.tent.code }, "success"); draw();
+        SH.toast("p0.toast.created", { code: r.tent.code }, "success"); location.href = "tent.html?tent=" + encodeURIComponent(r.tent.code);
       } }],
       onOpen: function (dlg) { bindType(dlg, "nw"); get = bindCombo(dlg, []); } });
   }
@@ -117,49 +117,55 @@
   }
   var EV = { create: "success", change: "info", assign: "brand", unassign: "neutral", deactivate: "danger", reactivate: "success" };
 
-  /* ---- Master list ---- */
+  /* ---- Overview: all tents ---- */
   function drawList() {
     var tents = P0.tents();
-    GFF_GRID.mount($("#dg-tents", page), { id: "p0-tents", selectable: "click", clickable: true, rows: tents, rowKey: function (r) { return r.code; }, selectedKeys: sel ? [sel] : [], emptyKey: "p0.empty",
-      onRowClick: function (r) { sel = r.code; dtab = "data"; drawDetail(); },
+    page.innerHTML = U.header(t("persona.p0.name") + " · P0", t("p0.title"), U.btn(t("p0.new"), "btn-primary", "add-circle", 'id="p0-new"'), t("p0.sub")) +
+      '<section class="gff-card p2-card p2-card-flush" aria-label="' + t("p0.list") + '"><div id="dg-tents"></div></section>';
+    $("#p0-new", page).addEventListener("click", createDlg);
+    GFF_GRID.mount($("#dg-tents", page), { id: "p0-tents", clickable: true, rows: tents, rowKey: function (r) { return r.code; }, emptyKey: "p0.empty",
+      onRowClick: function (r) { location.href = "tent.html?tent=" + encodeURIComponent(r.code); },
       filters: [
-        { type: "text", placeholder: t("p0.f.search"), text: function (r) { return [r.code, r.name].join(" "); } },
+        { type: "text", placeholder: t("p0.f.search"), text: function (r) { return [r.code, r.name, r.location].join(" "); } },
         { type: "dropdown", label: t("p0.col.type"), options: P0.types.map(function (ty) { return { value: ty, label: t("p0.type." + ty) }; }), match: function (r, v) { return r.type === v; } },
+        { type: "dropdown", label: t("p0.col.site"), options: P0.sites().map(function (x) { return { value: x.code, label: x.code + " · " + x.name }; }), match: function (r, v) { return r.site === v; } },
         { type: "dropdown", label: t("p0.col.status"), options: [{ value: "1", label: t("p0.status.active") }, { value: "0", label: t("p0.status.inactive") }], match: function (r, v) { return String(r.active ? 1 : 0) === v; } }
       ],
       columns: [
-        { id: "code", title: t("p0.col.code"), width: "76px", sort: function (r) { return r.code; }, custom: true, cell: function (r) { return '<span class="gff-code">' + esc(r.code) + "</span>"; } },
-        { id: "name", title: t("p0.col.name"), width: "minmax(110px, 1fr)", sort: function (r) { return r.name; }, cell: function (r) { return esc(r.name); } },
-        { id: "site", title: t("p0.col.site"), width: "60px", sort: function (r) { return r.site; }, custom: true, cell: function (r) { return '<span class="gff-code">' + esc(r.site) + "</span>"; } },
-        { id: "type", title: t("p0.col.type"), width: "minmax(120px, .9fr)", hidden: true, sort: function (r) { return r.type; }, custom: true, cell: function (r) { return typePill(r.type); } },
-        { id: "status", title: t("p0.col.status"), width: "92px", sort: function (r) { return r.active ? 1 : 0; }, custom: true, cell: function (r) { return statusPill(r.active); } }
+        { id: "code", title: t("p0.col.code"), width: "minmax(90px, .5fr)", sort: function (r) { return r.code; }, custom: true, cell: function (r) { return '<span class="gff-code">' + esc(r.code) + "</span>"; } },
+        { id: "name", title: t("p0.col.name"), width: "minmax(220px, 1.8fr)", sort: function (r) { return r.name; }, cell: function (r) { return esc(r.name); } },
+        { id: "location", title: t("p0.col.location"), width: "minmax(130px, 1fr)", sort: function (r) { return r.location; }, cell: function (r) { return esc(r.location); } },
+        { id: "site", title: t("p0.col.site"), width: "minmax(160px, 1.1fr)", sort: function (r) { return r.site; }, custom: true, cell: function (r) { return siteLabel(r.site); } },
+        { id: "type", title: t("p0.col.type"), width: "minmax(150px, 1fr)", sort: function (r) { return r.type; }, custom: true, cell: function (r) { return typePill(r.type); } },
+        { id: "presetters", title: t("p0.col.presetters"), width: "minmax(90px, .5fr)", align: "right", hidden: true, sort: function (r) { return r.presetters; }, cell: function (r) { return r.type === "foe" ? "—" : r.presetters; } },
+        { id: "monitors", title: t("p0.col.monitors"), width: "minmax(110px, .6fr)", align: "right", sort: function (r) { return r.monitors.length; }, cell: function (r) { return r.monitors.length; } },
+        { id: "status", title: t("p0.col.status"), width: "minmax(100px, .6fr)", sort: function (r) { return r.active ? 1 : 0; }, custom: true, cell: function (r) { return statusPill(r.active); } }
       ] });
-    I.apply($("#dg-tents", page));
+    I.apply(page);
   }
 
-  /* ---- Detail ---- */
+  /* ---- Details ---- */
   function drawDetail() {
-    var host = $("#p0-detail", page), x = P0.tent(sel);
-    if (!x) {
-      host.innerHTML = '<div class="p0-empty"><span class="mx-icon-lined mx-icon-map-location-pin" aria-hidden="true"></span><h2 class="p0-empty-title">' + t("p0.pick.title") + '</h2><p class="text-muted">' + t("p0.pick.body") + "</p></div>";
-      return;
-    }
+    var x = P0.tent(sel), host = page;
+    if (!x) { location.replace("index.html"); return; }
     var ro = !x.active, ev = P0.audit(x.code);
     host.innerHTML =
-      '<div class="p0-dhead"><div class="p0-dtitle"><span class="text-eyebrow">' + t("p0.col.code") + ' <span class="gff-code">' + esc(x.code) + "</span></span><h2 class=\"p0-dname\">" + esc(x.name) + "</h2>" +
-        '<div class="p0-dpills">' + statusPill(x.active) + typePill(x.type) + "<span class=\"text-muted\">" + siteLabel(x.site) + "</span></div></div>" +
+      '<nav class="p0-crumb" aria-label="breadcrumb"><a href="index.html">' + U.ic("chevron-left") + "<span>" + t("p0.back") + "</span></a></nav>" +
+      '<div class="gff-page-header"><div><span class="text-eyebrow">' + t("p0.col.code") + ' <span class="gff-code">' + esc(x.code) + '</span></span><h1 class="mx-title">' + esc(x.name) + "</h1>" +
+        '<div class="gff-page-header-context p0-dpills">' + statusPill(x.active) + typePill(x.type) + "<span>" + siteLabel(x.site) + "</span></div></div>" +
         '<div class="gff-page-header-actions">' + (x.active ? U.btn(t("p0.act.deactivate"), "btn-default p0-danger", "close-circle", 'id="d-act"') : U.btn(t("p0.act.reactivate"), "btn-primary", "refresh", 'id="d-act"')) + "</div></div>" +
-      '<div class="mx-tabcontainer p2-tabs"><ul class="mx-tabcontainer-tabs nav nav-tabs" role="tablist">' +
-        [["data", t("p0.tab.data")], ["mon", t("p0.tab.monitors") + ' <span class="p1-count is-zero">' + x.monitors.length + "</span>"], ["audit", t("p0.tab.audit") + ' <span class="p1-count is-zero">' + ev.length + "</span>"]].map(function (k) {
+      '<div class="gff-card p2-card p2-card-flush"><div class="mx-tabcontainer p2-tabs"><ul class="mx-tabcontainer-tabs nav nav-tabs" role="tablist">' +
+        [["data", t("p0.tab.data")], ["audit", t("p0.tab.audit") + ' <span class="p1-count is-zero">' + ev.length + "</span>"]].map(function (k) {
           return '<li role="presentation" class="' + (dtab === k[0] ? "active" : "") + '"><a href="#" role="tab" aria-selected="' + (dtab === k[0]) + '" data-tab="' + k[0] + '">' + k[1] + "</a></li>"; }).join("") +
       '</ul><div class="mx-tabcontainer-content tab-content">' +
         '<div class="tab-pane mx-tabcontainer-pane' + (dtab === "data" ? " active" : "") + '" role="tabpanel"><div class="p2-pad p0-form">' +
-          (ro ? '<div class="alert alert-warning" role="note">' + t("p0.inactive.note") + "</div>" : "") + fields(x, "ed", "locked", ro) +
-          (ro ? "" : '<div class="p2-form-actions">' + U.btn(t("p0.f.discard"), "btn-default", "", 'id="ed-discard"') + U.btn(t("p0.f.save"), "btn-primary", "checkmark", 'id="ed-save"') + "</div>") + "</div></div>" +
-        '<div class="tab-pane mx-tabcontainer-pane' + (dtab === "mon" ? " active" : "") + '" role="tabpanel"><div class="p0-toolbar p2-pad"><p class="p2-sub">' + t("p0.mon.note") + "</p>" +
-          (ro ? "" : U.btn(t("p0.mon.assign"), "btn-primary", "add-circle", 'id="mon-add"')) + '</div><div id="dg-mon"></div></div>' +
+          (ro ? '<div class="alert alert-warning" role="note">' + t("p0.inactive.note") + "</div>" : "") +
+          '<h3 class="p0-h3">' + t("p0.sec.attrs") + "</h3>" + fields(x, "ed", "locked", ro) +
+          (ro ? "" : '<div class="p2-form-actions">' + U.btn(t("p0.f.discard"), "btn-default", "", 'id="ed-discard"') + U.btn(t("p0.f.save"), "btn-primary", "checkmark", 'id="ed-save"') + "</div>") + "</div>" +
+          '<div class="p0-section"><div class="p0-toolbar p2-pad"><div><h3 class="p0-h3">' + t("p0.mon.title") + ' <span class="p1-count is-zero">' + x.monitors.length + '</span></h3><p class="p2-sub">' + t("p0.mon.note") + "</p></div>" +
+          (ro ? "" : U.btn(t("p0.mon.assign"), "btn-primary", "add-circle", 'id="mon-add"')) + '</div><div id="dg-mon"></div></div></div>' +
         '<div class="tab-pane mx-tabcontainer-pane' + (dtab === "audit" ? " active" : "") + '" role="tabpanel"><p class="p2-sub p2-pad p2-hist-note">' + t("p0.audit.note") + '</p><div id="dg-audit"></div></div>' +
-      "</div></div>";
+      "</div></div></div>";
     $$("[data-tab]", host).forEach(function (a) { a.addEventListener("click", function (e) { e.preventDefault(); dtab = a.dataset.tab; drawDetail(); }); });
     $("#d-act", host).addEventListener("click", function () { activeDlg(x, !x.active); });
     bindType(host, "ed");
@@ -169,7 +175,7 @@
       sv.addEventListener("click", function () {
         var n = P0.update(x.code, readFields(host, "ed"));
         if (!n) { SH.toast("p0.toast.nochange", null, "info"); return; }
-        SH.toast("p0.toast.saved", { code: x.code }, "success"); drawList(); drawDetail();
+        SH.toast("p0.toast.saved", { code: x.code }, "success"); drawDetail();
       });
     }
     var add = $("#mon-add", host); if (add) add.addEventListener("click", function () { assignDlg(x); });
@@ -203,13 +209,8 @@
     I.apply(host);
   }
 
-  function draw() {
-    page.innerHTML = U.header(t("persona.p0.name") + " · P0", t("p0.title"), U.btn(t("p0.new"), "btn-primary", "add-circle", 'id="p0-new"'), t("p0.sub")) +
-      '<div class="p0-split"><section class="gff-card p2-card p2-card-flush p0-master" aria-label="' + t("p0.list") + '"><div id="dg-tents"></div></section>' +
-      '<section class="gff-card p2-card p2-card-flush p0-detail" id="p0-detail" aria-live="polite"></section></div>';
-    $("#p0-new", page).addEventListener("click", createDlg);
-    drawList(); drawDetail(); I.apply(page);
-  }
+
+  function draw() { if (MODE === "detail") drawDetail(); else drawList(); }
 
   // Prototype-bar controls must be registered before the shell builds the bar (on DOMContentLoaded)
   var reset = document.createElement("button"); reset.type = "button"; reset.className = "gff-proto-btn"; reset.setAttribute("data-i18n", "proto.p0.reset");
@@ -220,7 +221,6 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     page = document.getElementById("gff-page");
-    if (!sel && P0.tents().length) sel = P0.tents()[0].code;
     draw(); lbl();
     I.onChange(function () { draw(); });
   });
