@@ -8695,6 +8695,21 @@ body > .modal-dialog.mx-dialog.p2-modal .modal-body > :last-child {
   margin: 0 0 var(--spacing-sm);
 }
 
+.p1-actions {
+  display: inline-flex;
+  gap: var(--spacing-xs);
+  align-items: center;
+  white-space: nowrap;
+}
+
+.p1-reject-btn {
+  color: var(--brand-danger);
+  border-color: var(--brand-danger);
+}
+.p1-reject-btn:hover {
+  background: var(--interactive-red);
+}
+
 .gff-topbar-scope {
   font-weight: var(--font-weight-medium);
   color: var(--font-color-header);

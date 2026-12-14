@@ -38,3 +38,6 @@
 }
 .p2-modal .modal-body:has(.gff-combobox.is-open) { padding-bottom: 168px; }
 .p2-modal .p1-hint { display: block; margin: 0 0 var(--spacing-sm); }
+
+.p1-actions { display: inline-flex; gap: var(--spacing-xs); align-items: center; white-space: nowrap; }
+.p1-reject-btn { color: var(--brand-danger); border-color: var(--brand-danger); &:hover { background: var(--interactive-red); } }

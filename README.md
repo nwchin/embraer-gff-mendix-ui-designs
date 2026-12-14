@@ -183,3 +183,6 @@ Token sources and the changes made to the starter are in `reference/embraer-bran
 - **Sample data is fictional** (names, badge numbers, codes). Formats follow the RFP and the current GFF screens.
 - `vendor/atlas/` is Mendix's Atlas CSS (from the Atlas Design System site, Poppins font-face removed) so widgets render like a Mendix 11 app. It's there for prototyping only.
 - Sources: RFP GFF Rev B.1 (PT and EN), onsite whiteboards Batches 1–3 (3 Dec 2026), Embraer deck Personas_e_Locais_GFF 2 (Dec 2026), GFF Personas.html.
+
+### P1 access requests: Reject (14 Dec 2026)
+Until the integration with Embraer's AD is ready, P1 manages access requests in GFF. Each row of the "Solicitações de acesso" list has **Atribuir** (assign tents) and **Recusar** (confirmation dialog, then the request leaves the queue; modelled on RFP CDU-L12 A03 "Excluir"). This partly reverses the earlier assumption that users arrive from IGA already approved; the approve/reject step now lives in GFF for the interim. Assumptions: reject needs no reason text, and a rejected request is simply removed (no "rejected" status or history).
