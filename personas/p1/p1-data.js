@@ -54,6 +54,8 @@
     return state.users.filter(function (u) { return !u.tents.length || u.tents.some(function (c) { return P1.permitted.indexOf(c) >= 0; }); });
   };
   P1.tentName = function (c) { var x = P1.tents.filter(function (t) { return t.code === c; })[0]; return x ? x.name : ""; };
+  // Reject an access request: removes it from the queue (RFP CDU-L12 A03 "Excluir" applied to a request; confirmation dialog in the UI)
+  P1.reject = function (badge) { state.users = state.users.filter(function (u) { return !(u.badge === badge && !u.tents.length); }); save(); };
   // Save the tents chosen in the combo box; tents outside P1's permissions stay as they were
   P1.assign = function (badge, chosen) {
     state.users.forEach(function (u) {
