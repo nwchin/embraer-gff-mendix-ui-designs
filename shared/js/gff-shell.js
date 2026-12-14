@@ -75,7 +75,7 @@
         el("span", { "class": "gff-user-name", text: u.name }),
         el("span", { "class": "gff-user-meta" }, [
           i18n("app.badge"), document.createTextNode(" "), el("span", { "class": "gff-code", text: u.badge }),
-          document.createTextNode(" · "), i18n("app.tent"), document.createTextNode(" "), el("span", { "class": "gff-code gff-user-tent", text: u.tent })
+          p.noTent ? null : document.createTextNode(" · "), p.noTent ? null : i18n("app.tent"), p.noTent ? null : document.createTextNode(" "), p.noTent ? null : el("span", { "class": "gff-code gff-user-tent", text: u.tent })
         ])
       ]),
       el("span", { "class": "gff-avatar", "aria-hidden": "true", text: initials(u.name) })
@@ -326,6 +326,10 @@
       el("span", { "class": "text-eyebrow" }, [i18n("app.fullName")]),
       el("span", { "class": "gff-topbar-tent" }, [el("span", { "class": "gff-code", text: p.user.tent }), document.createTextNode(" · " + p.user.tentName)])
     ]);
+    if (p.noTent) context = el("div", { "class": "gff-topbar-context" }, [          // P0 admin: not scoped to one tent
+      el("span", { "class": "text-eyebrow" }, [i18n("app.fullName")]),
+      el("span", { "class": "gff-topbar-scope", "data-i18n": "p0.scope" })
+    ]);
     var kiosk = p.layout === "kiosk";
     var isPublic = body.hasAttribute("data-public");   // e.g. kiosk login: nobody signed in yet
     if (kiosk && p.kiosk) {
@@ -389,9 +393,9 @@
     I.apply(document);
 
     // Tent switching for every persona (kiosk login screen excluded: nobody is signed in yet)
-    if (!isPublic) {
+    if (!isPublic && !p.noTent) {
       TENT.syncChip(); I.onChange(TENT.syncChip);
-      if (TENT.needsPick() && !body.dataset.p2) TENT.open({ first: true });   // P2 screens open it from their own boot (they render data after the choice)
+      if (!p.noTent && TENT.needsPick() && !body.dataset.p2) TENT.open({ first: true });   // P2 screens open it from their own boot (they render data after the choice)
     }
   }
 
