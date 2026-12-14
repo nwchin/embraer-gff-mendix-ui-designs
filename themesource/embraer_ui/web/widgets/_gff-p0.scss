@@ -20,3 +20,7 @@
 .p0-mon-field { margin-top: var(--spacing-md); }
 .p2-modal .modal-body:has(.p0-combo.is-open) { padding-bottom: var(--spacing-md); }
 .p2-modal .p0-combo .widget-combobox-placeholder-text { display: inline-flex; align-items: center; opacity: 1; visibility: visible; }
+// Monitor pop-ups open tall enough to show the list; on short screens the pop-up body scrolls
+.p2-modal .modal-body:has(.p0-combo) { min-height: min(420px, 60vh); }
+.p2-modal .modal-body .gff-combobox.p0-combo .widget-combobox-menu,
+.p2-modal .modal-body .gff-combobox.p0-combo .widget-combobox-menu-list { max-height: none !important; overflow: visible !important; }

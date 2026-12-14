@@ -8806,6 +8806,16 @@ body > .modal-dialog.mx-dialog.p2-modal .modal-body > :last-child {
   visibility: visible;
 }
 
+.p2-modal .modal-body:has(.p0-combo) {
+  min-height: min(420px, 60vh);
+}
+
+.p2-modal .modal-body .gff-combobox.p0-combo .widget-combobox-menu,
+.p2-modal .modal-body .gff-combobox.p0-combo .widget-combobox-menu-list {
+  max-height: none !important;
+  overflow: visible !important;
+}
+
 /* Screen Reader */
 .sr-only,
 .label-sr-only label {
