@@ -8697,6 +8697,7 @@ body > .modal-dialog.mx-dialog.p2-modal .modal-body > :last-child {
 
 .p1-actions {
   display: inline-flex;
+  flex-wrap: nowrap;
   gap: var(--spacing-xs);
   align-items: center;
   white-space: nowrap;

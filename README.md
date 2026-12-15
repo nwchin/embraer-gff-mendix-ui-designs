@@ -186,3 +186,9 @@ Token sources and the changes made to the starter are in `reference/embraer-bran
 
 ### P1 access requests: Reject (14 Dec 2026)
 Until the integration with Embraer's AD is ready, P1 manages access requests in GFF. Each row of the "Solicitações de acesso" list has **Atribuir** (assign tents) and **Recusar** (confirmation dialog, then the request leaves the queue; modelled on RFP CDU-L12 A03 "Excluir"). This partly reverses the earlier assumption that users arrive from IGA already approved; the approve/reject step now lives in GFF for the interim. Assumptions: reject needs no reason text, and a rejected request is simply removed (no "rejected" status or history).
+
+### P1 governance: all users, pull into my tents (15 Dec 2026)
+Real scenario (Nick): P2–P6 users report to different tents over time, and a tent can have several P1s. Instead of users requesting access to tents, each P1 sees **all users** on "Todos os usuários" and pulls them into their own tents. Assignments to other P1s' tents are shown (grey chips, "Outras tendas") but never changed.
+- Columns: **Minhas tendas** (this P1's tents, editable) and **Outras tendas** (read-only, tooltip names the other Monitor). Filters: vínculo with the current tent (in / not in), tent (all tents), level, status.
+- One-click **Adicionar a {tenda atual}** uses the shell's current tent; **Alterar** opens the combo box, which only lists this P1's tents. Saving never touches the other tents.
+- Assumptions to confirm: a P1 may add any user to their tents without that user's request or another P1's approval; removing a user from "my" tent is allowed in the combo box; a Gestor-level user stays single-tent; the P1's tents are F107/1 and L210/1 (sample other-P1 tents F055/1, K330/1). Mendix: Data Grid 2 on `User` with `User_Tent` reference set; "Other tents" = same association filtered by XPath to tents not in the P1's own tent set; the add button is a microflow that adds one Tent to the association.

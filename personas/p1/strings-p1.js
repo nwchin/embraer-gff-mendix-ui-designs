@@ -10,7 +10,11 @@
     "p1.users.sub": ["As solicitações chegam do IGA com o nível já definido. Atribua cada usuário a uma ou mais tendas ou recuse a solicitação.", "Requests arrive from IGA with the level already set. Assign each user to one or more tents, or reject the request."],
     "p1.tab.new": ["Solicitações de acesso", "Access requests"], "p1.tab.all": ["Todos os usuários", "All users"],
     "p1.note.new": ["Solicitações de usuários novos que ainda não estão em nenhuma tenda. Atribua tendas para liberar o acesso ou recuse a solicitação. Por enquanto a gestão é feita no GFF, até a integração com o AD da Embraer ficar pronta.", "Requests from new users who are not in any tent yet. Assign tents to grant access, or reject the request. For now this is managed in GFF until the Embraer AD integration is ready."],
-    "p1.note.all": ["Pesquise por chapa, nome ou login. Selecione um usuário para alterar as tendas.", "Search by badge, name or login. Select a user to change their tents."],
+    "p1.note.all": ["Todos os usuários do sistema. Puxe usuários para as suas tendas sem alterar as atribuições de outros Monitores: as outras tendas aparecem em cinza e não são afetadas.", "All users in the system. Pull users into your tents without changing other Monitors' assignments: other tents are shown in grey and stay untouched."],
+    "p1.col.mine": ["Minhas tendas", "My tents"], "p1.col.others": ["Outras tendas", "Other tents"], "p1.act.addTo": ["Adicionar a {t}", "Add to {t}"],
+    "p1.f.link": ["Vínculo com {t}", "Link to {t}"], "p1.f.in": ["Já está em {t}", "Already in {t}"], "p1.f.out": ["Fora de {t}", "Not in {t}"],
+    "p1.toast.added": ["{name} adicionado(a) a {tent}. As outras tendas não foram alteradas.", "{name} added to {tent}. Other tents were not changed."],
+    "p1.other.tip": ["Monitor: {m}", "Monitor: {m}"],
 
     "p1.col.badge": ["Chapa", "Badge"], "p1.col.name": ["Nome do usuário", "User name"], "p1.col.login": ["Login", "Login"],
     "p1.col.level": ["Nível (IGA)", "Level (IGA)"], "p1.col.tents": ["Tendas", "Tents"],
@@ -29,7 +33,7 @@
     "p1.assign.access": ["Tendas do usuário", "User's tents"],
     "p1.assign.hint": ["Você pode atribuir apenas às tendas sob sua permissão. Selecione uma ou mais.", "You can only assign tents within your permissions. Select one or more."],
     "p1.assign.hintOne": ["Este nível pertence a uma única tenda.", "This level belongs to a single tent."],
-    "p1.assign.other": ["Fora da sua permissão (mantida): {t}", "Outside your permissions (kept): {t}"],
+    "p1.assign.other": ["Outras tendas (de outros Monitores, não serão alteradas): {t}", "Other tents (other Monitors' tents, will not be changed): {t}"],
     "p1.cb.placeholder": ["Selecione as tendas…", "Select tents…"], "p1.cb.remove": ["Remover", "Remove"],
 
     "p1.reject.title": ["Recusar solicitação", "Reject request"], "p1.reject.q": ["Deseja recusar a solicitação de acesso de {name} (chapa {badge})? A solicitação sai da fila.", "Do you want to reject the access request from {name} (badge {badge})? The request leaves the queue."],
