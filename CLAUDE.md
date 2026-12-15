@@ -28,4 +28,4 @@ For functional and business requirements, the RFP document shared by Embraer is 
 ## Workflow (Nick, 9 Dec 2026)
 
 - No screenshots to send: push the branch and give Nick the exact `git fetch origin <branch>` / `git checkout <branch>` commands so he can validate locally. Ask before merging into main.
-- IGA (separate system) registers and approves users and defines their role; GFF only assigns them to tents.
+- How users get registered/approved (IGA/AD integration) is still under discussion with Embraer and earlier assumptions were inaccurate: **don't mention IGA or AD in prototype UI text**; treat users as accounts that exist in GFF with a level.

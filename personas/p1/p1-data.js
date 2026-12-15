@@ -1,12 +1,12 @@
 /* ============================================================================
    P1 · Monitor — tent-assignment sample data + in-memory store (prototype only)
    ----------------------------------------------------------------------------
-   Decided with Nick (9 Dec 2026): users are registered AND approved in IGA, with their role (nível).
-   GFF only receives them. P1 assigns each user to the tents inside P1's own permission scope.
+   Users are registered accounts with a level (nível). How accounts are registered/approved upstream is still under
+   discussion with Embraer, so the UI shows no source system. P1 assigns users to the tents inside P1's own scope.
    P2–P6 users can belong to one or more tents (multi-select combo box); a Gestor (P1) keeps one.
    STATED in the RFP (CDU-L12, p.147–148): chapa, name, login, level list, default tent, dates, search/edit/export.
    INFERRED: tents are a list per user (RFP has one "tenda padrão"), P1's permitted tents, the tent list,
-   the "no tent yet" state for users just synced from IGA, and status (Ativo/Inativo) is READ-ONLY: deactivation is assumed to happen in IGA (Nick, 9 Dec, pending team validation).
+   the "no tent yet" state for new users, and status (Ativo/Inativo) is READ-ONLY here (where deactivation happens is pending team validation).
    Fictional data. State lives in sessionStorage; "Reiniciar dados" clears it.
    ========================================================================== */
 (function () {
@@ -14,7 +14,7 @@
   var KEY = "gff.p1.state.v4";
   P1.today = "2026-12-09";
 
-  // RFP CDU-L12 RN01 · Lista de Níveis (set in IGA, read-only in GFF)
+  // RFP CDU-L12 RN01 · Lista de Níveis (read-only here)
   P1.levels = ["logistics", "manager", "machining", "process", "management", "focal"];
   // All tents in the system. "monitor" = another P1 that governs that tent (only P1's own tents are editable by this P1).
   P1.tents = [
@@ -50,7 +50,7 @@
       U("149775", "Luciana Prado", "luciana.prado", "process", ["F107/1"], "2024-04-09", "2026-06-12"),
       U("146550", "Ricardo Menezes", "ricardo.menezes", "management", ["F107/1"], "2024-03-11", "2026-03-30"),
       U("147310", "Sandra Pereira", "sandra.pereira", "machining", ["F107/1"], "2024-03-18", "2026-05-04", false),
-      // New IGA users with no tent yet (the "Solicitações de acesso" list)
+      // New users with no tent yet (the "Solicitações de acesso" list)
       U("158340", "Bruno Almeida Ferreira", "bruno.ferreira", "logistics", [], "2026-12-09", "2026-12-09"),
       U("159102", "Camila Ribeiro Santos", "camila.santos", "machining", [], "2026-12-08", "2026-12-08"),
       U("157764", "Diego Nascimento Lopes", "diego.lopes", "process", [], "2026-12-08", "2026-12-08"),

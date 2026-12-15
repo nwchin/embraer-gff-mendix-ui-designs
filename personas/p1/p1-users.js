@@ -1,7 +1,7 @@
 /* ============================================================================
    P1 · Monitor · Users (CDU-L12). in one Atlas tab container:
-     1. "Sem tenda"  — users synced from IGA (already approved, role set) that still have no tent
-     2. "Todos os usuários" — search + change tents (RFP L12 A01/A02, adapted: level comes from IGA)
+     1. "Sem tenda"  — users with no tent yet (access requests)
+     2. "Todos os usuários" — search + change tents (RFP L12 A01/A02, adapted: level and identity are read-only)
    Mendix mapping: tab container → 2× Data Grid 2 (entity User) + one pop-up page (data view on User).
    ========================================================================== */
 (function () {
@@ -48,14 +48,15 @@
     return function () { return cur; };
   }
 
-  /* Assign / edit tents. RFP L12 A02 (edit user) adapted: level and identity come from IGA, only tents change. */
+  /* Assign / edit tents. RFP L12 A02 (edit user) adapted: identity and level are read-only, only P1's own tents change; other tents are shown read-only. */
   function assign(u, preadd) {
     var multi = !P1.singleTent(u.level), mine = P1.mine(u), other = P1.others(u), get;
     if (preadd && mine.indexOf(cur()) < 0) mine = multi ? mine.concat([cur()]) : [cur()];
     U.modal({ icon: "user-pair", wide: true, title: t("p1.assign.title") + " · " + esc(u.name),
       body: '<h3 class="p1-h3">' + t("p1.assign.iga") + '</h3><div class="p1-ro-grid">' + ro(t("p1.col.badge"), '<span class="gff-code">' + u.badge + "</span>") + ro(t("p1.col.name"), esc(u.name)) +
           ro(t("p1.col.login"), '<span class="gff-code">' + esc(u.login) + "</span>") + ro(t("p1.col.level"), t("p1.level." + u.level)) + ro(t("p1.col.status"), statusPill(u.active)) + ro(t("p1.col.created"), U.d(u.created)) + "</div>" +
-        '<h3 class="p1-h3">' + t("p1.assign.access") + '</h3><div class="form-group no-columns"><span class="p2-hint p1-hint">' + t("p1.assign.hint") + (multi ? "" : " " + t("p1.assign.hintOne")) + (other.length ? "<br>" + t("p1.assign.other", { t: other.join(", ") }) : "") + "</span>" + comboBox(mine, multi) + "</div>",
+        '<h3 class="p1-h3">' + t("p1.assign.access") + '</h3><div class="form-group no-columns"><span class="p2-hint p1-hint">' + t("p1.assign.hint") + (multi ? "" : " " + t("p1.assign.hintOne")) + "</span>" + comboBox(mine, multi) + "</div>" +
+        (other.length ? '<div class="p1-readonly">' + U.ic("lock") + '<div><span class="text-eyebrow">' + t("p1.assign.other") + "</span>" + chips(other) + '<span class="p2-hint">' + t("p1.assign.otherHint") + "</span></div></div>" : ""),
       buttons: [{ label: t("action.cancel") }, { label: t("action.save"), cls: "btn-primary", onClick: function () {
         P1.assign(u.badge, get()); SH.toast("p1.toast.saved", { name: u.name }, "success"); draw();
       } }],
@@ -78,7 +79,7 @@
       { id: "login", title: t("p1.col.login"), width: "minmax(130px, .9fr)", sort: function (r) { return r.login; }, custom: true, cell: function (r) { return '<span class="gff-code">' + esc(r.login) + "</span>"; } },
       { id: "level", title: t("p1.col.level"), width: "minmax(150px, 1fr)", sort: function (r) { return r.level; }, cell: function (r) { return t("p1.level." + r.level); } },
       { id: "tents", title: t("p1.col.mine"), width: "minmax(130px, .9fr)", sort: function (r) { return P1.mine(r).join(); }, custom: true, cell: function (r) { return chips(P1.mine(r)); } },
-      { id: "others", title: t("p1.col.others"), width: "minmax(130px, .9fr)", sort: function (r) { return P1.others(r).join(); }, custom: true, cell: function (r) { return chips(P1.others(r)); } },
+      { id: "others", title: t("p1.col.others"), width: "minmax(170px, 1fr)", sort: function (r) { return P1.others(r).join(); }, custom: true, cell: function (r) { return chips(P1.others(r)); } },
       { id: "status", title: t("p1.col.status"), width: "minmax(100px, .6fr)", sort: function (r) { return r.active ? 1 : 0; }, custom: true, cell: function (r) { return statusPill(r.active); } },
       { id: "created", title: t("p1.col.created"), width: "minmax(100px, .6fr)", hidden: true, sort: function (r) { return r.created; }, cell: function (r) { return U.d(r.created); } },
       { id: "updated", title: t("p1.col.updated"), width: "minmax(100px, .6fr)", hidden: true, sort: function (r) { return r.updated; }, cell: function (r) { return U.d(r.updated); } },
@@ -123,7 +124,7 @@
     var tentFilter = { type: "dropdown", label: t("p1.col.tents"), options: P1.tents.map(function (x) { return { value: x.code, label: x.code + " · " + x.name }; }).concat([{ value: "none", label: t("p1.noTent") }]),
       match: function (r, v) { return v === "none" ? !r.tents.length : r.tents.indexOf(v) >= 0; } };
     GFF_GRID.mount($("#dg-new", page), { id: "p1-new", clickable: true, rows: np, rowKey: function (r) { return r.badge; }, emptyKey: "p1.empty.new", onRowClick: function (r) { assign(r, true); }, onRender: function (r) { bindBtns(r); bindReject(r); }, filters: [search(), levelFilter()], columns: cols(true).filter(function (c) { return c.id !== "tents" && c.id !== "others" && c.id !== "updated" && c.id !== "status"; }) });
-    GFF_GRID.mount($("#dg-users", page), { id: "p1-users", clickable: true, rows: users, rowKey: function (r) { return r.badge; }, emptyKey: "p1.empty.all", onRowClick: function (r) { var inCur = r.tents.indexOf(cur()) >= 0; if (inCur || r.active) assign(r, !inCur); }, onRender: bindBtns, filters: [search(), levelFilter(), linkFilter, tentFilter, { type: "dropdown", label: t("p1.col.status"), options: [{ value: "1", label: t("p1.status.active") }, { value: "0", label: t("p1.status.inactive") }], match: function (r, v) { return String(r.active ? 1 : 0) === v; } }], columns: cols() });
+    GFF_GRID.mount($("#dg-users", page), { id: "p1-users", clickable: true, rows: users.filter(function (u) { return u.tents.length; }), rowKey: function (r) { return r.badge; }, emptyKey: "p1.empty.all", onRowClick: function (r) { var inCur = r.tents.indexOf(cur()) >= 0; if (inCur || r.active) assign(r, !inCur); }, onRender: bindBtns, filters: [search(), levelFilter(), linkFilter, tentFilter, { type: "dropdown", label: t("p1.col.status"), options: [{ value: "1", label: t("p1.status.active") }, { value: "0", label: t("p1.status.inactive") }], match: function (r, v) { return String(r.active ? 1 : 0) === v; } }], columns: cols() });
     I.apply(page);
   }
 
