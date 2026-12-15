@@ -1,7 +1,7 @@
 /* ============================================================================
    P1 · Monitor · Users (CDU-L12). in one Atlas tab container:
-     1. "Sem tenda"  — users synced from IGA (already approved, role set) that still have no tent
-     2. "Todos os usuários" — search + change tents (RFP L12 A01/A02, adapted: level comes from IGA)
+     1. "Sem tenda"  — users with no tent yet (access requests)
+     2. "Todos os usuários" — search + change tents (RFP L12 A01/A02, adapted: level and identity are read-only)
    Mendix mapping: tab container → 2× Data Grid 2 (entity User) + one pop-up page (data view on User).
    ========================================================================== */
 (function () {
@@ -9,12 +9,14 @@
   var $ = U.$, $$ = U.$$, esc = U.esc;
   var tab = new URLSearchParams(location.search).get("tab") || (window.P1.users().some(function (u) { return !u.tents.length; }) ? "new" : "all");
   var page;
+  function cur() { var c = U.tent(); return P1.permitted.indexOf(c) >= 0 ? c : P1.permitted[0]; }
 
   var chev = '<svg class="widget-combobox-down-arrow-icon" width="16" height="16" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 23.41L4.29004 11.71L5.71004 10.29L16 20.59L26.29 10.29L27.71 11.71L16 23.41Z"></path></svg>';
   function ro(label, val) { return '<div class="p1-ro"><span class="text-eyebrow">' + label + "</span><span>" + val + "</span></div>"; }
+  function tentTip(c) { var x = P1.tents.filter(function (y) { return y.code === c; })[0]; return x && x.monitor ? ' title="' + esc(t("p1.other.tip", { m: x.monitor })) + '"' : ""; }
   function chips(tents) {
     if (!tents.length) return '<span class="text-muted">' + t("p1.tents.na") + "</span>";
-    return '<span class="p1-chips">' + tents.map(function (c) { return '<span class="p1-chip' + (P1.permitted.indexOf(c) < 0 ? " is-out" : "") + '">' + esc(c) + "</span>"; }).join("") + "</span>";
+    return '<span class="p1-chips">' + tents.map(function (c) { return '<span class="p1-chip' + (P1.permitted.indexOf(c) < 0 ? " is-out" : "") + '"' + (P1.permitted.indexOf(c) < 0 ? tentTip(c) : "") + ">" + esc(c) + "</span>"; }).join("") + "</span>";
   }
 
   /* Tent combo box. Mendix: Marketplace/Atlas "Combo box" widget, selection = Multi selection (association User_Tent, reference set),
@@ -46,13 +48,15 @@
     return function () { return cur; };
   }
 
-  /* Assign / edit tents. RFP L12 A02 (edit user) adapted: level and identity come from IGA, only tents change. */
-  function assign(u) {
-    var multi = !P1.singleTent(u.level), mine = u.tents.filter(function (c) { return P1.permitted.indexOf(c) >= 0; }), other = u.tents.filter(function (c) { return P1.permitted.indexOf(c) < 0; }), get;
+  /* Assign / edit tents. RFP L12 A02 (edit user) adapted: identity and level are read-only, only P1's own tents change; other tents are shown read-only. */
+  function assign(u, preadd) {
+    var multi = !P1.singleTent(u.level), mine = P1.mine(u), other = P1.others(u), get;
+    if (preadd && mine.indexOf(cur()) < 0) mine = multi ? mine.concat([cur()]) : [cur()];
     U.modal({ icon: "user-pair", wide: true, title: t("p1.assign.title") + " · " + esc(u.name),
       body: '<h3 class="p1-h3">' + t("p1.assign.iga") + '</h3><div class="p1-ro-grid">' + ro(t("p1.col.badge"), '<span class="gff-code">' + u.badge + "</span>") + ro(t("p1.col.name"), esc(u.name)) +
           ro(t("p1.col.login"), '<span class="gff-code">' + esc(u.login) + "</span>") + ro(t("p1.col.level"), t("p1.level." + u.level)) + ro(t("p1.col.status"), statusPill(u.active)) + ro(t("p1.col.created"), U.d(u.created)) + "</div>" +
-        '<h3 class="p1-h3">' + t("p1.assign.access") + '</h3><div class="form-group no-columns"><span class="p2-hint p1-hint">' + t("p1.assign.hint") + (multi ? "" : " " + t("p1.assign.hintOne")) + (other.length ? "<br>" + t("p1.assign.other", { t: other.join(", ") }) : "") + "</span>" + comboBox(mine, multi) + "</div>",
+        '<h3 class="p1-h3">' + t("p1.assign.access") + '</h3><div class="form-group no-columns"><span class="p2-hint p1-hint">' + t("p1.assign.hint") + (multi ? "" : " " + t("p1.assign.hintOne")) + "</span>" + comboBox(mine, multi) + "</div>" +
+        (other.length ? '<div class="p1-readonly">' + U.ic("lock") + '<div><span class="text-eyebrow">' + t("p1.assign.other") + "</span>" + chips(other) + '<span class="p2-hint">' + t("p1.assign.otherHint") + "</span></div></div>" : ""),
       buttons: [{ label: t("action.cancel") }, { label: t("action.save"), cls: "btn-primary", onClick: function () {
         P1.assign(u.badge, get()); SH.toast("p1.toast.saved", { name: u.name }, "success"); draw();
       } }],
@@ -74,20 +78,24 @@
       { id: "name", title: t("p1.col.name"), width: "minmax(170px, 1.3fr)", sort: function (r) { return r.name; }, cell: function (r) { return esc(r.name); } },
       { id: "login", title: t("p1.col.login"), width: "minmax(130px, .9fr)", sort: function (r) { return r.login; }, custom: true, cell: function (r) { return '<span class="gff-code">' + esc(r.login) + "</span>"; } },
       { id: "level", title: t("p1.col.level"), width: "minmax(150px, 1fr)", sort: function (r) { return r.level; }, cell: function (r) { return t("p1.level." + r.level); } },
-      { id: "tents", title: t("p1.col.tents"), width: "minmax(150px, 1fr)", sort: function (r) { return r.tents.join(); }, custom: true, cell: function (r) { return chips(r.tents); } },
+      { id: "tents", title: t("p1.col.mine"), width: "minmax(130px, .9fr)", sort: function (r) { return P1.mine(r).join(); }, custom: true, cell: function (r) { return chips(P1.mine(r)); } },
+      { id: "others", title: t("p1.col.others"), width: "minmax(170px, 1fr)", sort: function (r) { return P1.others(r).join(); }, custom: true, cell: function (r) { return chips(P1.others(r)); } },
       { id: "status", title: t("p1.col.status"), width: "minmax(100px, .6fr)", sort: function (r) { return r.active ? 1 : 0; }, custom: true, cell: function (r) { return statusPill(r.active); } },
-      { id: "created", title: t("p1.col.created"), width: "minmax(100px, .6fr)", sort: function (r) { return r.created; }, cell: function (r) { return U.d(r.created); } },
+      { id: "created", title: t("p1.col.created"), width: "minmax(100px, .6fr)", hidden: true, sort: function (r) { return r.created; }, cell: function (r) { return U.d(r.created); } },
       { id: "updated", title: t("p1.col.updated"), width: "minmax(100px, .6fr)", hidden: true, sort: function (r) { return r.updated; }, cell: function (r) { return U.d(r.updated); } },
-      { id: "act", title: "", width: isRequests ? "minmax(210px, .9fr)" : "minmax(104px, .5fr)", custom: true, cell: function (r) {
-        return '<span class="p1-actions">' + U.btn(t(r.tents.length ? "p1.act.edit" : "p1.act.assign"), r.tents.length ? "btn-default" : "btn-primary", "", 'data-u="' + r.badge + '"') +
-          (isRequests ? U.btn(t("p1.act.reject"), "btn-default p1-reject-btn", "remove-circle", 'data-rej="' + r.badge + '"') : "") + "</span>"; } }
+      { id: "act", title: "", width: isRequests ? "minmax(210px, .9fr)" : "minmax(130px, .6fr)", custom: true, cell: function (r) {
+        if (isRequests) return '<span class="p1-actions">' + U.btn(t("p1.act.assign"), "btn-primary", "", 'data-u="' + r.badge + '" data-pre="1"') + U.btn(t("p1.act.reject"), "btn-default p1-reject-btn", "remove-circle", 'data-rej="' + r.badge + '"') + "</span>";
+        // One primary action per row: Edit if already in the current tent, Assign if not; nothing for inactive users outside it
+        var inCur = r.tents.indexOf(cur()) >= 0;
+        if (!inCur && !r.active) return '<span class="text-muted">' + t("p1.act.inactive") + "</span>";
+        return U.btn(t(inCur ? "p1.act.edit" : "p1.act.assign"), inCur ? "btn-default" : "btn-primary", "", 'data-u="' + r.badge + '"' + (inCur ? "" : ' data-pre="1"')); } }
     ];
     return c;
   }
 
   // The grid ignores clicks that start on a button (row click handles the rest), so the Edit/Assign buttons open the dialog themselves
   function bindBtns(root) {
-    $$("[data-u]", root).forEach(function (b) { b.addEventListener("click", function (e) { e.stopPropagation(); assign(P1.users().filter(function (u) { return u.badge === b.dataset.u; })[0]); }); });
+    $$("[data-u]", root).forEach(function (b) { b.addEventListener("click", function (e) { e.stopPropagation(); assign(P1.users().filter(function (u) { return u.badge === b.dataset.u; })[0], !!b.dataset.pre); }); });
   }
 
   function bindReject(root) {
@@ -98,7 +106,7 @@
     var users = P1.users(), np = users.filter(function (u) { return !u.tents.length; });
 
     var inT = function (c) { return users.filter(function (u) { return u.active && u.tents.indexOf(c) >= 0; }).length; };
-    var kpis = [[t("p1.kpi.none"), np.length, np.length ? "is-alert" : ""]].concat(P1.tents.map(function (x) { return [t("p1.kpi.inTent", { t: '<span class="gff-code">' + x.code + "</span>" }), inT(x.code), ""]; }));
+    var kpis = [[t("p1.kpi.none"), np.length, np.length ? "is-alert" : ""]].concat(P1.tents.filter(function (x) { return P1.permitted.indexOf(x.code) >= 0; }).map(function (x) { return [t("p1.kpi.inTent", { t: '<span class="gff-code">' + x.code + "</span>" }), inT(x.code), ""]; }));
     page.innerHTML = U.header(t("nav.tentAssign") + " · CDU-L12", t("p1.home.title"), U.btn(t("action.export"), "btn-default", "download-bottom", 'id="u-exp"'), t("p1.users.sub")) +
       '<section class="p2-kpis p2-kpis-3" aria-label="KPI">' + kpis.map(function (k) {
         return '<div class="p2-stat ' + k[2] + '"><div class="p2-stat-head"><span>' + k[0] + '</span></div><div class="p2-stat-value p2-stat-n">' + k[1] + "</div></div>"; }).join("") + "</section>" +
@@ -111,10 +119,12 @@
       "</div></div></div>";
     $$("[data-tab]", page).forEach(function (a) { a.addEventListener("click", function (e) { e.preventDefault(); tab = a.dataset.tab; draw(); I.apply(page); }); });
     $("#u-exp", page).addEventListener("click", function () { SH.toast("p2.toast.exported", null, "success"); });
-    var tentFilter = { type: "dropdown", label: t("p1.col.tents"), options: P1.tents.filter(function (x) { return P1.permitted.indexOf(x.code) >= 0; }).map(function (x) { return { value: x.code, label: x.code + " · " + x.name }; }).concat([{ value: "none", label: t("p1.noTent") }]),
+    var linkFilter = { type: "dropdown", label: t("p1.f.link", { t: cur() }), options: [{ value: "in", label: t("p1.f.in", { t: cur() }) }, { value: "out", label: t("p1.f.out", { t: cur() }) }],
+      match: function (r, v) { return (r.tents.indexOf(cur()) >= 0) === (v === "in"); } };
+    var tentFilter = { type: "dropdown", label: t("p1.col.tents"), options: P1.tents.map(function (x) { return { value: x.code, label: x.code + " · " + x.name }; }).concat([{ value: "none", label: t("p1.noTent") }]),
       match: function (r, v) { return v === "none" ? !r.tents.length : r.tents.indexOf(v) >= 0; } };
-    GFF_GRID.mount($("#dg-new", page), { id: "p1-new", clickable: true, rows: np, rowKey: function (r) { return r.badge; }, emptyKey: "p1.empty.new", onRowClick: assign, onRender: function (r) { bindBtns(r); bindReject(r); }, filters: [search(), levelFilter()], columns: cols(true).filter(function (c) { return c.id !== "tents" && c.id !== "updated" && c.id !== "status"; }) });
-    GFF_GRID.mount($("#dg-users", page), { id: "p1-users", clickable: true, rows: users, rowKey: function (r) { return r.badge; }, emptyKey: "p1.empty.all", onRowClick: assign, onRender: bindBtns, filters: [search(), levelFilter(), tentFilter, { type: "dropdown", label: t("p1.col.status"), options: [{ value: "1", label: t("p1.status.active") }, { value: "0", label: t("p1.status.inactive") }], match: function (r, v) { return String(r.active ? 1 : 0) === v; } }], columns: cols() });
+    GFF_GRID.mount($("#dg-new", page), { id: "p1-new", clickable: true, rows: np, rowKey: function (r) { return r.badge; }, emptyKey: "p1.empty.new", onRowClick: function (r) { assign(r, true); }, onRender: function (r) { bindBtns(r); bindReject(r); }, filters: [search(), levelFilter()], columns: cols(true).filter(function (c) { return c.id !== "tents" && c.id !== "others" && c.id !== "updated" && c.id !== "status"; }) });
+    GFF_GRID.mount($("#dg-users", page), { id: "p1-users", clickable: true, rows: users.filter(function (u) { return u.tents.length; }), rowKey: function (r) { return r.badge; }, emptyKey: "p1.empty.all", onRowClick: function (r) { var inCur = r.tents.indexOf(cur()) >= 0; if (inCur || r.active) assign(r, !inCur); }, onRender: bindBtns, filters: [search(), levelFilter(), linkFilter, tentFilter, { type: "dropdown", label: t("p1.col.status"), options: [{ value: "1", label: t("p1.status.active") }, { value: "0", label: t("p1.status.inactive") }], match: function (r, v) { return String(r.active ? 1 : 0) === v; } }], columns: cols() });
     I.apply(page);
   }
 
@@ -124,5 +134,6 @@
     b.addEventListener("click", function () { P1.reset(); location.reload(); }); SH.addProtoControl(b);
     draw();
     I.onChange(function () { draw(); });
+    document.addEventListener("gff:tentchange", function () { draw(); I.apply(page); });
   });
 })();

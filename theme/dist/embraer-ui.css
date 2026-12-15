@@ -8697,6 +8697,7 @@ body > .modal-dialog.mx-dialog.p2-modal .modal-body > :last-child {
 
 .p1-actions {
   display: inline-flex;
+  flex-wrap: nowrap;
   gap: var(--spacing-xs);
   align-items: center;
   white-space: nowrap;
@@ -8708,6 +8709,26 @@ body > .modal-dialog.mx-dialog.p2-modal .modal-body > :last-child {
 }
 .p1-reject-btn:hover {
   background: var(--interactive-red);
+}
+
+.p2-modal .p1-readonly {
+  display: flex;
+  gap: var(--spacing-sm);
+  align-items: flex-start;
+  margin-top: var(--spacing-md);
+  padding: var(--spacing-md);
+  border-radius: var(--border-radius-md);
+  background: var(--grey-1);
+  color: var(--font-color-detail);
+}
+.p2-modal .p1-readonly > [class*=mx-icon-] {
+  font-size: 20px;
+  margin-top: 2px;
+}
+.p2-modal .p1-readonly > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
 }
 
 .gff-topbar-scope {
