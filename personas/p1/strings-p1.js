@@ -12,7 +12,7 @@
     "p1.note.new": ["Solicitações de usuários novos que ainda não estão em nenhuma tenda. Atribua tendas para liberar o acesso ou recuse a solicitação. Por enquanto a gestão é feita no GFF, até a integração com o AD da Embraer ficar pronta.", "Requests from new users who are not in any tent yet. Assign tents to grant access, or reject the request. For now this is managed in GFF until the Embraer AD integration is ready."],
     "p1.note.all": ["Todos os usuários do sistema. Puxe usuários para as suas tendas sem alterar as atribuições de outros Monitores: as outras tendas aparecem em cinza e não são afetadas.", "All users in the system. Pull users into your tents without changing other Monitors' assignments: other tents are shown in grey and stay untouched."],
     "p1.col.mine": ["Minhas tendas", "My tents"], "p1.col.others": ["Outras tendas", "Other tents"], "p1.act.addTo": ["Adicionar a {t}", "Add to {t}"],
-    "p1.f.link": ["Vínculo com {t}", "Link to {t}"], "p1.f.in": ["Já está em {t}", "Already in {t}"], "p1.f.out": ["Fora de {t}", "Not in {t}"],
+    "p1.act.inactive": ["Inativo no IGA", "Inactive in IGA"], "p1.f.link": ["Vínculo com {t}", "Link to {t}"], "p1.f.in": ["Já está em {t}", "Already in {t}"], "p1.f.out": ["Fora de {t}", "Not in {t}"],
     "p1.toast.added": ["{name} adicionado(a) a {tent}. As outras tendas não foram alteradas.", "{name} added to {tent}. Other tents were not changed."],
     "p1.other.tip": ["Monitor: {m}", "Monitor: {m}"],
 
