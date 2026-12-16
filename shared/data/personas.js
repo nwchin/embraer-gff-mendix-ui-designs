@@ -235,10 +235,29 @@ window.GFF_TENTS = [
   { code: "F107/1", name: "Usinagem – Prédio F107", type: "machining" },
   { code: "F055/1", name: "Usinagem – Prédio F55", type: "machining" },
   { code: "L210/1", name: "Tenda FOE – Hangar F55", type: "foe" },
-  { code: "K330/1", name: "Kits do setor – Montagem estrutural", type: "foe" }
+  { code: "K330/1", name: "Kits do setor – Montagem estrutural", type: "foe" },
+  // Sample tents so the switcher can be tried with a long list (INFERRED, not from the RFP)
+  { code: "F107/2", name: "Usinagem – Prédio F107 (célula 2)", type: "machining" },
+  { code: "F107/3", name: "Usinagem – Prédio F107 (célula 3)", type: "machining" },
+  { code: "F055/2", name: "Usinagem – Prédio F55 (célula 2)", type: "machining" },
+  { code: "F060/1", name: "Usinagem – Prédio F60", type: "machining" },
+  { code: "F070/1", name: "Usinagem – Prédio F70", type: "machining" },
+  { code: "F081/1", name: "Usinagem – Prédio F81 (peças de trem de pouso)", type: "machining" },
+  { code: "F090/1", name: "Usinagem – Prédio F90", type: "machining" },
+  { code: "F101/1", name: "Usinagem – Prédio F101", type: "machining" },
+  { code: "L210/2", name: "Tenda FOE – Hangar F55 (expedição)", type: "foe" },
+  { code: "L215/1", name: "Tenda FOE – Hangar F60", type: "foe" },
+  { code: "L220/1", name: "Tenda FOE – Hangar F70", type: "foe" },
+  { code: "L231/1", name: "Tenda FOE – Linha de montagem E2", type: "foe" },
+  { code: "K331/1", name: "Kits do setor – Montagem de asas", type: "foe" },
+  { code: "K340/1", name: "Kits do setor – Interiores", type: "foe" }
 ];
 /* Demo tent scope per persona. P1 holds one tent of each kind; P2–P5 get machining tents; P6 (kiosk) FOE tents; P2 follows the prototype Profile switch. */
 window.GFF_TENT_SCOPE = {
-  p1: ["F107/1", "L210/1"], p3: ["F107/1", "F055/1"], p4: ["F107/1", "F055/1"], p5: ["F107/1", "F055/1"], p6: ["L210/1", "K330/1"],
-  profiles: { machining: ["F107/1", "F055/1"], foe: ["L210/1", "K330/1"] }
+  p1: ["F107/1", "L210/1", "F107/2", "F055/1", "L215/1"], p3: ["F107/1", "F055/1"], p4: ["F107/1", "F055/1"], p5: ["F107/1", "F055/1"],
+  p6: ["L210/1", "K330/1", "L210/2", "L215/1", "L220/1", "L231/1", "K331/1", "K340/1"],
+  profiles: {
+    machining: ["F107/1", "F055/1", "F107/2", "F107/3", "F055/2", "F060/1", "F070/1", "F081/1", "F090/1", "F101/1"],
+    foe: ["L210/1", "K330/1", "L210/2", "L215/1", "L220/1", "L231/1", "K331/1", "K340/1"]
+  }
 };

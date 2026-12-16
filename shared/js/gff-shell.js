@@ -210,14 +210,16 @@
       "p2.tent.pickTitle": "Em qual tenda você vai operar?",
       "p2.tent.pickSub": "Todas as telas ficam limitadas à tenda escolhida. Você pode trocar a qualquer momento, sem sair.",
       "p2.tent.typeMach": "Tendas de Usinagem", "p2.tent.typeFoe": "Tendas FOE (Logística)",
-      "p2.tent.switch": "Trocar de tenda", "p2.tent.current": "atual", "p2.tent.cancel": "Cancelar", "p2.tent.items": "{n} itens"
+      "p2.tent.switch": "Trocar de tenda", "p2.tent.current": "atual", "p2.tent.cancel": "Cancelar", "p2.tent.items": "{n} itens",
+      "p2.tent.search": "Buscar tenda por código ou nome", "p2.tent.empty": "Nenhuma tenda encontrada para \"{q}\".", "p2.tent.count": "{n} tendas", "p2.tent.countOf": "{n} de {m} tendas"
     },
     "en": {
       "proto.p2.profile": "Profile", "proto.p2.newLogin": "Simulate new sign-in",
       "p2.tent.pickTitle": "Which tent are you working in?",
       "p2.tent.pickSub": "Every screen is scoped to the tent you choose. You can switch at any time without signing out.",
       "p2.tent.typeMach": "Machining tents", "p2.tent.typeFoe": "FOE (Logistics) tents",
-      "p2.tent.switch": "Switch tent", "p2.tent.current": "current", "p2.tent.cancel": "Cancel", "p2.tent.items": "{n} items"
+      "p2.tent.switch": "Switch tent", "p2.tent.current": "current", "p2.tent.cancel": "Cancel", "p2.tent.items": "{n} items",
+      "p2.tent.search": "Search tents by code or name", "p2.tent.empty": "No tents match \"{q}\".", "p2.tent.count": "{n} tents", "p2.tent.countOf": "{n} of {m} tents"
     }
   });
   var TENT = (function () {
@@ -263,25 +265,29 @@
     function open(opts) {
       opts = opts || {};
       var prev = document.querySelector(".p2-tent-picker"); if (prev) prev.parentNode.removeChild(prev);
-      var cur = ss(key()), list = mine(), foe = list[0] && list[0].type === "foe", mixed = list.some(function (x) { return x.type !== (list[0] || {}).type; });
+      var cur = ss(key()), list = mine();
       var host = document.createElement("div");
       host.className = "p2-tent-picker"; host.setAttribute("role", "dialog"); host.setAttribute("aria-modal", "true"); host.setAttribute("aria-labelledby", "p2-tp-title");
       var onKey = function (e) { if (e.key === "Escape" && !opts.first) close(); };
       var close = function () { if (host.parentNode) host.parentNode.removeChild(host); document.removeEventListener("keydown", onKey); };
-      var draw = function () {
-        host.innerHTML = '<div class="p2-tp-inner"><img class="p2-tp-logo" alt="Embraer" src="' + (document.body.dataset.root || "../../") + 'shared/img/embraer-logo-blue.svg">' +
-          (mixed ? "" : '<span class="text-eyebrow">' + t(foe ? "p2.tent.typeFoe" : "p2.tent.typeMach") + "</span>") +
-          '<h1 id="p2-tp-title" class="mx-title">' + t("p2.tent.pickTitle") + '</h1><p class="text-muted">' + t("p2.tent.pickSub") + "</p>" +
-          '<div class="p2-tp-grid" role="list">' + list.map(function (x) {
-            var meta = (window.P2 && window.P2.items ? t("p2.tent.items", { n: window.P2.items(x.code).length }) : (mixed ? t(x.type === "foe" ? "p2.tent.typeFoe" : "p2.tent.typeMach") : ""));
-            if (x.code === cur) meta += (meta ? " · " : "") + t("p2.tent.current");
-            return '<button type="button" role="listitem" class="p2-tp-tile' + (x.code === cur ? " is-current" : "") + '" data-code="' + esc(x.code) + '">' +
-              '<span class="p2-tp-avatar">' + esc(x.code) + "</span>" +
-              '<span class="p2-tp-name">' + esc(x.name) + "</span>" +
-              '<span class="p2-tp-meta text-muted">' + meta + "</span></button>";
-          }).join("") + "</div>" +
-          (opts.first ? "" : '<div class="p2-tp-actions"><button type="button" class="btn mx-button btn-default" id="p2-tp-cancel"><span>' + t("p2.tent.cancel") + "</span></button></div>") + "</div>";
-        Array.prototype.forEach.call(host.querySelectorAll(".p2-tp-tile"), function (b) {
+      // Mendix: pop-up page "Tent_Select" = Text box (search) + List view over the user's assigned tents, filtered by the search text.
+      // Each List view row: type icon (cog = Usinagem, shipment box = Logística/FOE), code, name, items count, "current" badge.
+      var query = "";
+      var typeLabel = function (x) { return t(x.type === "foe" ? "p2.tent.typeFoe" : "p2.tent.typeMach"); };
+      var norm = function (v) { return String(v || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); };
+      var rows = function () {
+        var q = norm(query).trim();
+        var hits = list.filter(function (x) { return !q || norm(x.code + " " + x.name + " " + typeLabel(x)).indexOf(q) >= 0; });
+        host.querySelector(".p2-tp-count").textContent = q ? t("p2.tent.countOf", { n: hits.length, m: list.length }) : t("p2.tent.count", { n: list.length });
+        host.querySelector(".p2-tp-list").innerHTML = hits.length ? hits.map(function (x) {
+          var meta = window.P2 && window.P2.items ? t("p2.tent.items", { n: window.P2.items(x.code).length }) : "";
+          return '<li class="mx-name-listItem"><button type="button" class="p2-tp-row' + (x.code === cur ? " is-current" : "") + '" data-code="' + esc(x.code) + '">' +
+            '<span class="p2-tp-icon is-' + esc(x.type) + '" title="' + esc(typeLabel(x)) + '">' + icon(x.type === "foe" ? "shipment-box" : "cog").outerHTML + "</span>" +
+            '<span class="p2-tp-text"><span class="p2-tp-code gff-code">' + esc(x.code) + '</span><span class="p2-tp-name">' + esc(x.name) + "</span></span>" +
+            '<span class="p2-tp-meta text-muted">' + esc(typeLabel(x)) + (meta ? " · " + esc(meta) : "") + "</span>" +
+            (x.code === cur ? '<span class="badge mx-badge label-info p2-tp-current">' + esc(t("p2.tent.current")) + "</span>" : "") + "</button></li>";
+        }).join("") : '<li class="mx-listview-empty p2-tp-empty text-muted">' + esc(t("p2.tent.empty", { q: query })) + "</li>";
+        Array.prototype.forEach.call(host.querySelectorAll(".p2-tp-row"), function (b) {
           b.addEventListener("click", function () {
             var changed = b.dataset.code !== cur;
             set(b.dataset.code); close();
@@ -289,8 +295,34 @@
             else if (changed && document.body.dataset.p2) location.href = "index.html";   // P2 screens land on the new tent's dashboard
           });
         });
+      };
+      var draw = function () {
+        host.innerHTML = '<div class="p2-tp-panel mx-dialog-body">' +
+          '<img class="p2-tp-logo" alt="Embraer" src="' + (document.body.dataset.root || "../../") + 'shared/img/embraer-logo-blue.svg">' +
+          '<h1 id="p2-tp-title" class="mx-title">' + t("p2.tent.pickTitle") + '</h1><p class="text-muted">' + t("p2.tent.pickSub") + "</p>" +
+          '<div class="mx-listview mx-name-listViewTents"><div class="mx-listview-searchbar form-group">' +
+            '<div class="p2-tp-search">' + icon("search").outerHTML +
+            '<input type="search" class="form-control mx-textbox-input p2-tp-q" autocomplete="off" placeholder="' + esc(t("p2.tent.search")) + '" aria-label="' + esc(t("p2.tent.search")) + '" value="' + esc(query) + '"></div>' +
+            '<span class="p2-tp-count text-muted" aria-live="polite"></span></div>' +
+          '<ul class="p2-tp-list" role="list"></ul></div>' +
+          (opts.first ? "" : '<div class="p2-tp-actions"><button type="button" class="btn mx-button btn-default" id="p2-tp-cancel"><span>' + t("p2.tent.cancel") + "</span></button></div>") + "</div>";
+        rows();
+        var q = host.querySelector(".p2-tp-q");
+        q.addEventListener("input", function () { query = q.value; rows(); });
+        q.addEventListener("keydown", function (e) {
+          var first = host.querySelector(".p2-tp-row");
+          if (e.key === "Enter" && first) { e.preventDefault(); first.click(); }
+          else if (e.key === "ArrowDown" && first) { e.preventDefault(); first.focus(); }
+        });
+        host.addEventListener("keydown", function (e) {
+          if (e.target.classList && e.target.classList.contains("p2-tp-row") && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+            e.preventDefault();
+            var all = Array.prototype.slice.call(host.querySelectorAll(".p2-tp-row")), i = all.indexOf(e.target) + (e.key === "ArrowDown" ? 1 : -1);
+            if (i < 0) q.focus(); else if (all[i]) all[i].focus();
+          }
+        });
         var cb = host.querySelector("#p2-tp-cancel"); if (cb) cb.addEventListener("click", close);
-        var f = host.querySelector(".p2-tp-tile.is-current") || host.querySelector(".p2-tp-tile"); if (f) f.focus();
+        q.focus();
       };
       document.addEventListener("keydown", onKey);
       document.body.appendChild(host); draw(); I.onChange(function () { if (host.isConnected) draw(); });
