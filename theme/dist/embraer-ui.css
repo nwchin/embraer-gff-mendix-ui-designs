@@ -8852,6 +8852,14 @@ body > .modal-dialog.mx-dialog.p2-modal .modal-body > :last-child {
   overflow: visible !important;
 }
 
+.alert.alert-info + .gff-card {
+  margin-top: 0;
+}
+
+#gff-page > .alert {
+  margin-bottom: var(--spacing-md);
+}
+
 /* Screen Reader */
 .sr-only,
 .label-sr-only label {
