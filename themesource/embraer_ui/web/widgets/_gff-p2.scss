@@ -298,30 +298,47 @@ body > .modal-dialog.mx-dialog.p2-modal { width: min(520px, 92vw);
     .p2-occ-bar-lg { display: block; width: 40px; margin: 0; }
 }
 
-// --- Tent scope: header switch + full-screen "Choose your tent" picker (Netflix-style profile screen) -----
-// Mendix: full page "Tent_Select" with a List view (one tile per assigned tent); the current tent is a session variable.
+// --- Tent scope: header switch + "Choose your tent" picker (searchable List view, type icon per tent) -----
+// Mendix: page "Tent_Select" with a Text box search + List view (one row per assigned tent); the current tent is a session variable.
 .p2-tent-switch { margin-left: var(--spacing-sm); padding: 2px var(--spacing-sm); height: 28px; font-size: 12px; }
 .p2-tent-picker {
     position: fixed; inset: 0; z-index: 2000; overflow: auto;
     display: flex; align-items: center; justify-content: center;
     background: var(--bg-color, #fff); padding: var(--spacing-xl);
 }
-.p2-tp-inner { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--spacing-sm); max-width: 880px; width: 100%; }
-.p2-tp-logo { height: 28px; margin-bottom: var(--spacing-lg); }
-.p2-tp-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--spacing-lg); margin-top: var(--spacing-lg); }
-.p2-tp-tile {
-    display: flex; flex-direction: column; align-items: center; gap: var(--spacing-xs);
-    width: 200px; padding: var(--spacing-md); background: transparent; border: 2px solid transparent; border-radius: var(--border-radius-l);
-    cursor: pointer; color: inherit; font: inherit;
-    &:hover, &:focus-visible { border-color: var(--brand-primary); outline: none; }
-    &.is-current { border-color: var(--border-color-default); }
+.p2-tp-panel { display: flex; flex-direction: column; gap: var(--spacing-sm); width: 100%; max-width: 640px; }
+.p2-tp-logo { height: 28px; margin-bottom: var(--spacing-md); align-self: flex-start; }
+.p2-tp-panel .mx-listview-searchbar { display: block; }
+.p2-tp-search {
+    position: relative; width: 100%;
+    [class*="mx-icon-"] { position: absolute; left: var(--spacing-md); top: 50%; transform: translateY(-50%); color: var(--font-color-detail); pointer-events: none; }
+    .form-control { width: 100%; max-width: none; padding-left: calc(var(--spacing-md) * 2 + 16px); }
 }
-.p2-tp-avatar {
-    display: flex; align-items: center; justify-content: center; width: 140px; height: 140px; border-radius: var(--border-radius-l);
-    background: var(--brand-primary); color: var(--font-color-contrast); font-size: 28px; font-weight: var(--font-weight-medium, 500);
+.p2-tp-count { display: block; margin-top: var(--spacing-xs); font-size: var(--font-size-small); }
+.mx-listview > ul.p2-tp-list {
+    list-style: none; margin: 0; padding: 0; max-height: min(52vh, 480px); overflow-y: auto;
+    border: 1px solid var(--grid-border-color); border-radius: var(--border-radius-default);
+    & > li { padding: 0; border: 0; border-top: 1px solid var(--grid-border-color); &:first-child { border-top: 0; } &:last-child { border-bottom: 0; } }
 }
-.p2-tp-name { font-weight: var(--font-weight-medium, 500); }
-.p2-tp-actions { margin-top: var(--spacing-xl); }
+.p2-tp-row {
+    display: flex; align-items: center; gap: var(--spacing-md); width: 100%; padding: var(--spacing-sm) var(--spacing-md); margin: 0;
+    background: transparent; border: 0; text-align: left; cursor: pointer; color: inherit; font: inherit;
+    &:hover, &:focus-visible { background: var(--deep-blue-080); outline: none; }
+    &:focus-visible { box-shadow: inset 0 0 0 2px var(--brand-primary); }
+    &.is-current { background: var(--deep-blue-080); }
+}
+.p2-tp-icon {
+    flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: var(--border-radius-default);
+    background: var(--brand-primary); color: var(--font-color-contrast); font-size: 22px;
+    &.is-foe { background: var(--brand-secondary); }
+}
+.p2-tp-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.p2-tp-code { font-weight: var(--font-weight-medium, 500); }
+.p2-tp-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.p2-tp-meta { flex: 0 0 auto; font-size: var(--font-size-small); text-align: right; }
+.p2-tp-empty { padding: var(--spacing-lg); text-align: center; }
+.p2-tp-actions { margin-top: var(--spacing-md); display: flex; justify-content: flex-end; }
+@media (max-width: 600px) { .p2-tp-meta { display: none; } }
 .p2-stat.is-alert, .p2-stat.is-alert:hover { border-color: var(--alert-warning-border-color); .p2-stat-value { color: var(--alert-warning-color); } }   // P1 home: users still waiting for a tent
 .p2-kpis-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
