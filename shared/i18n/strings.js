@@ -81,6 +81,7 @@ window.GFF_STRINGS = {
     "nav.users": "Usuários",
     "nav.tentAssign": "Atribuição de tendas",
     "nav.tents": "Tendas",
+    "nav.p0Monitors": "Monitores (P1)",
     "nav.settings": "Configurações",
     "nav.changeReasons": "Motivos de troca",
     "nav.machiningRequests": "Solicitações de usinagem",
@@ -108,7 +109,7 @@ window.GFF_STRINGS = {
 
     /* --- Personas -------------------------------------------------------- */
     "persona.p0.name": "Administrador (lite)",
-    "persona.p0.summary": "Cria e cadastra as tendas no GFF e faz a gestão delas: atributos, Monitores (P1) atribuídos, desativação e trilha de auditoria. Persona vinda de conversas presenciais, fora do RFP.",
+    "persona.p0.summary": "Cria e cadastra as tendas no GFF e faz a gestão delas: atributos, atribuição de Monitores (P1) a várias tendas, desativação e trilha de auditoria. Persona vinda de conversas presenciais, fora do RFP.",
     "persona.p1.name": "Monitor",
     "persona.p1.summary": "Acompanha a execução, monitora o fluxo e oferece suporte à operação. Administra as duas tendas: tem o acesso do Operador de Tenda mais administração e parametrização.",
     "persona.p2.name": "Operador de Tenda",
@@ -350,6 +351,7 @@ window.GFF_STRINGS = {
     "nav.users": "Users",
     "nav.tentAssign": "Tent assignment",
     "nav.tents": "Tents",
+    "nav.p0Monitors": "Monitors (P1)",
     "nav.settings": "Settings",
     "nav.changeReasons": "Change reasons",
     "nav.machiningRequests": "Machining requests",

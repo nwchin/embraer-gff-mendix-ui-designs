@@ -24,3 +24,6 @@
 .p2-modal .modal-body:has(.p0-combo) { min-height: min(420px, 60vh); }
 .p2-modal .modal-body .gff-combobox.p0-combo .widget-combobox-menu,
 .p2-modal .modal-body .gff-combobox.p0-combo .widget-combobox-menu-list { max-height: none !important; overflow: visible !important; }
+// Monitors page: demo-account notice above the grid
+.alert.alert-info + .gff-card { margin-top: 0; }
+#gff-page > .alert { margin-bottom: var(--spacing-md); }

@@ -90,7 +90,8 @@
       rfpProfile: "Not in the RFP · REQ_FUN_91 (site list)",
       user: { name: "Helena Duarte", badge: "140512", tent: "—", tentName: "Todas as tendas", site: "—" },
       nav: [
-        { key: "nav.tents", icon: "map-location-pin", href: "index.html", built: true }
+        { key: "nav.tents", icon: "map-location-pin", href: "index.html", built: true },
+        { key: "nav.p0Monitors", icon: "user-pair", href: "monitors.html", built: true }
       ],
       pending: [],
       flows: []

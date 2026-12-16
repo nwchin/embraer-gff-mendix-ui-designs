@@ -20,21 +20,21 @@
   function siteLabel(c) { return c ? '<span class="gff-code">' + esc(c) + "</span> · " + esc(P0.siteName(c)) : "—"; }
   function otherTents(badge, code) { return P0.tents().filter(function (x) { return x.code !== code && x.monitors.indexOf(badge) >= 0; }).map(function (x) { return x.code; }); }
 
-  /* Monitor combo box. Mendix: Combo box widget, selection = Multi selection on the association Tent_Monitor.
-     Same markup/behaviour as the P1 tent combo box. */
-  function comboBox(opts) {
-    return '<div class="widget-combobox widget-combobox-multiselect gff-combobox p0-combo" id="mc"><div class="widget-combobox-input-container form-control"><div class="widget-combobox-selected-items" id="mc-items"></div>' +
+  /* Combo box, multi selection (Mendix Combo box widget). Used for both sides of the many-to-many User<->Tent:
+     tent page picks Monitors, Monitor page picks Tents. items: [{ v, label, sub }]. Same markup/behaviour as the P1 tent combo box. */
+  function comboBox(items, placeholderKey) {
+    return '<div class="widget-combobox widget-combobox-multiselect gff-combobox p0-combo" id="mc" data-ph="' + (placeholderKey || "p0.cb.placeholder") + '"><div class="widget-combobox-input-container form-control"><div class="widget-combobox-selected-items" id="mc-items"></div>' +
       '<div class="widget-combobox-down-arrow"><span class="widget-combobox-icon-container">' + chev + '</span></div></div>' +
-      '<div class="widget-combobox-menu" id="mc-menu" hidden><ul class="widget-combobox-menu-list" role="listbox" aria-multiselectable="true">' + (opts.length ? opts.map(function (m) {
-        return '<li class="widget-combobox-item" role="option" data-v="' + m.badge + '"><label class="p1-opt"><input type="checkbox"><span>' + esc(m.name) + '</span> <span class="gff-code">' + m.badge + "</span></label></li>";
+      '<div class="widget-combobox-menu" id="mc-menu" hidden><ul class="widget-combobox-menu-list" role="listbox" aria-multiselectable="true">' + (items.length ? items.map(function (m) {
+        return '<li class="widget-combobox-item" role="option" data-v="' + esc(m.v) + '"><label class="p1-opt"><input type="checkbox"><span>' + m.label + "</span>" + (m.sub ? ' <span class="gff-code">' + esc(m.sub) + "</span>" : "") + "</label></li>";
       }).join("") : '<li class="p0-cb-none text-muted">' + t("p0.cb.none") + "</li>") + "</ul></div></div>";
   }
-  function bindCombo(d, sel0) {
+  function bindCombo(d, sel0, labels) {
     var box = $("#mc", d), menu = $("#mc-menu", d), items = $("#mc-items", d), cur = sel0.slice();
     function paint() {
       items.innerHTML = cur.length ? cur.map(function (b) {
-        return '<div class="widget-combobox-selected-item"><span class="widget-combobox-caption-text">' + esc(P0.monitor(b).name) + '</span><span class="widget-combobox-selected-item-remove-button" role="button" tabindex="0" data-rm="' + b + '" aria-label="' + t("p0.cb.remove") + '">×</span></div>';
-      }).join("") : '<span class="widget-combobox-placeholder-text is-empty"><span class="widget-combobox-caption-text">' + t("p0.cb.placeholder") + "</span></span>";
+        return '<div class="widget-combobox-selected-item"><span class="widget-combobox-caption-text">' + (labels[b] || esc(b)) + '</span><span class="widget-combobox-selected-item-remove-button" role="button" tabindex="0" data-rm="' + esc(b) + '" aria-label="' + t("p0.cb.remove") + '">×</span></div>';
+      }).join("") : '<span class="widget-combobox-placeholder-text is-empty"><span class="widget-combobox-caption-text">' + t(box.dataset.ph) + "</span></span>";
       $$(".widget-combobox-item", menu).forEach(function (li) { var on = cur.indexOf(li.dataset.v) >= 0; li.classList.toggle("widget-combobox-item-selected", on); $("input", li).checked = on; });
       $$("[data-rm]", items).forEach(function (x) { x.addEventListener("click", function (e) { e.stopPropagation(); cur = cur.filter(function (c) { return c !== x.dataset.rm; }); paint(); }); });
     }
@@ -47,6 +47,10 @@
     paint();
     return function () { return cur; };
   }
+  function monItems(list) { return list.map(function (m) { return { v: m.badge, label: esc(m.name), sub: m.badge }; }); }
+  function monLabels(list) { var o = {}; list.forEach(function (m) { o[m.badge] = esc(m.name); }); return o; }
+  function tentItems() { return P0.tents().map(function (x) { return { v: x.code, label: '<span class="gff-code">' + esc(x.code) + "</span> · " + esc(x.name) + (x.active ? "" : t("p0.mons.inactiveSfx")) }; }); }
+  function tentLabels() { var o = {}; P0.tents().forEach(function (x) { o[x.code] = esc(x.code); }); return o; }
 
   /* Tent fields (Data view). id prefix ip; codeMode: "new" (editable) | "locked" (read-only) */
   function fields(x, ip, codeMode, ro) {
@@ -75,14 +79,14 @@
     var get;
     U.modal({ icon: "add-circle", wide: true, title: t("p0.new.title"),
       body: fields({ code: "", name: "", location: "", site: "", type: "cutting", presetters: 0 }, "nw", "new", false) +
-        '<div class="form-group no-columns p0-mon-field"><label class="control-label">' + t("p0.new.mon") + '</label><span class="p2-hint p1-hint">' + t("p0.new.monHint") + "</span>" + comboBox(P0.monitors) + "</div>",
+        '<div class="form-group no-columns p0-mon-field"><label class="control-label">' + t("p0.new.mon") + '</label><span class="p2-hint p1-hint">' + t("p0.new.monHint") + "</span>" + comboBox(monItems(P0.monitors)) + "</div>",
       buttons: [{ label: t("action.cancel") }, { label: t("p0.new.save"), cls: "btn-primary", icon: "checkmark", onClick: function (dlg) {
         var d = readFields(dlg, "nw"); d.monitors = get();
         var r = P0.create(d);
         if (!r.ok) { $("#nw-codeerr", dlg).hidden = false; $("#nw-code", dlg).focus(); return false; }   // failure state: unique Code (prototype-bar switch)
         SH.toast("p0.toast.created", { code: r.tent.code }, "success"); location.href = "tent.html?tent=" + encodeURIComponent(r.tent.code);
       } }],
-      onOpen: function (dlg) { bindType(dlg, "nw"); get = bindCombo(dlg, []); } });
+      onOpen: function (dlg) { bindType(dlg, "nw"); get = bindCombo(dlg, [], monLabels(P0.monitors)); } });
   }
 
   /* ---- Deactivate / reactivate (pop-up) ---- */
@@ -100,11 +104,11 @@
   function assignDlg(x) {
     var get, free = P0.monitors.filter(function (m) { return x.monitors.indexOf(m.badge) < 0; });
     U.modal({ icon: "user-pair", wide: true, title: t("p0.mon.dlgTitle") + " · " + esc(x.code),
-      body: '<div class="form-group no-columns"><span class="p2-hint p1-hint">' + t("p0.mon.dlgHint") + "</span>" + comboBox(free) + "</div>",
+      body: '<div class="form-group no-columns"><span class="p2-hint p1-hint">' + t("p0.mon.dlgHint") + "</span>" + comboBox(monItems(free)) + "</div>",
       buttons: [{ label: t("action.cancel") }, { label: t("action.save"), cls: "btn-primary", onClick: function () {
         P0.setMonitors(x.code, x.monitors.concat(get())); SH.toast("p0.toast.monitors", { code: x.code }, "success"); drawDetail();
       } }],
-      onOpen: function (dlg) { get = bindCombo(dlg, []); } });
+      onOpen: function (dlg) { get = bindCombo(dlg, [], monLabels(P0.monitors)); } });
   }
 
   /* ---- Audit value formatting (Audit Trail stores raw strings; the prototype shows readable ones) ---- */
@@ -115,7 +119,48 @@
     if (member === "site") return '<span class="gff-code">' + esc(v) + "</span>";
     return esc(v);
   }
-  var EV = { create: "success", change: "info", assign: "brand", unassign: "neutral", deactivate: "danger", reactivate: "success" };
+  var EV = { create: "success", change: "info", deactivate: "danger", reactivate: "success" };   // Monitor assignment is deliberately not audited
+
+  /* ---- Monitors (user side of the many-to-many): P1 accounts and their tents ---- */
+  function tentChips(codes) {
+    if (!codes.length) return '<span class="text-muted">' + t("p0.none") + "</span>";
+    return '<span class="p1-chips">' + codes.map(function (c) { var x = P0.tent(c); return '<span class="p1-chip' + (x && !x.active ? " is-out" : "") + '">' + esc(c) + "</span>"; }).join("") + "</span>";
+  }
+  function ro(label, v) { return '<div class="p1-ro"><span class="text-eyebrow">' + label + "</span><span>" + v + "</span></div>"; }
+  function monDlg(m) {
+    var get;
+    U.modal({ icon: "user-pair", wide: true, title: t("p0.mons.dlgTitle") + " · " + esc(m.name),
+      body: '<h3 class="p1-h3">' + t("p0.mons.account") + '</h3><div class="p1-ro-grid">' + ro(t("p0.mon.badge"), '<span class="gff-code">' + m.badge + "</span>") + ro(t("p0.mon.name"), esc(m.name)) +
+          ro(t("p0.mon.login"), '<span class="gff-code">' + esc(m.login) + "</span>") + "</div>" +
+        '<h3 class="p1-h3">' + t("p0.mons.tents") + '</h3><div class="form-group no-columns"><span class="p2-hint p1-hint">' + t("p0.mons.dlgHint") + "</span>" + comboBox(tentItems(), "p0.mons.cbPlaceholder") + "</div>",
+      buttons: [{ label: t("action.cancel") }, { label: t("action.save"), cls: "btn-primary", onClick: function () {
+        P0.setTentsOf(m.badge, get()); SH.toast("p0.toast.monTents", { name: m.name }, "success"); drawMonitors();
+      } }],
+      onOpen: function (dlg) { get = bindCombo(dlg, P0.tentsOf(m.badge), tentLabels()); } });
+  }
+  function drawMonitors() {
+    var rows = P0.monitors.map(function (m) { return { badge: m.badge, name: m.name, login: m.login, demo: m.demo, tents: P0.tentsOf(m.badge) }; });
+    page.innerHTML = U.header(t("persona.p0.name") + " · P0", t("p0.mons.title"), "", t("p0.mons.sub")) +
+      '<div class="alert alert-info" role="note">' + t("p0.mons.demo") + "</div>" +
+      '<section class="gff-card p2-card p2-card-flush"><div id="dg-mons"></div></section>';
+    GFF_GRID.mount($("#dg-mons", page), { id: "p0-mons", clickable: true, rows: rows, rowKey: function (r) { return r.badge; }, emptyKey: "p0.mons.empty",
+      onRowClick: function (r) { monDlg(P0.monitor(r.badge)); },
+      onRender: function (root) { $$("[data-m]", root).forEach(function (b) { b.addEventListener("click", function (e) { e.stopPropagation(); monDlg(P0.monitor(b.dataset.m)); }); }); },
+      filters: [
+        { type: "text", placeholder: t("p0.mon.f.search"), text: function (r) { return [r.badge, r.name, r.login].join(" "); } },
+        { type: "dropdown", label: t("p0.mons.f.tent"), options: P0.tents().map(function (x) { return { value: x.code, label: x.code + " · " + x.name }; }), match: function (r, v) { return r.tents.indexOf(v) >= 0; } }
+      ],
+      columns: [
+        { id: "badge", title: t("p0.mon.badge"), width: "minmax(90px, .5fr)", sort: function (r) { return r.badge; }, custom: true, cell: function (r) { return '<span class="gff-code">' + r.badge + "</span>"; } },
+        { id: "name", title: t("p0.mon.name"), width: "minmax(160px, 1fr)", sort: function (r) { return r.name; }, cell: function (r) { return esc(r.name); } },
+        { id: "login", title: t("p0.mon.login"), width: "minmax(120px, .8fr)", sort: function (r) { return r.login; }, custom: true, cell: function (r) { return '<span class="gff-code">' + esc(r.login) + "</span>"; } },
+        { id: "acct", title: t("p0.mons.acct"), width: "minmax(90px, .5fr)", custom: true, cell: function (r) { return r.demo ? pill("warning", t("p0.mons.demoTag")) : ""; } },
+        { id: "tents", title: t("p0.mons.tents"), width: "minmax(200px, 1.6fr)", sort: function (r) { return r.tents.join(); }, custom: true, cell: function (r) { return tentChips(r.tents); } },
+        { id: "count", title: "#", width: "minmax(60px, .3fr)", align: "right", sort: function (r) { return r.tents.length; }, cell: function (r) { return r.tents.length; } },
+        { id: "act", title: "", width: "minmax(170px, .8fr)", custom: true, cell: function (r) { return U.btn(t("p0.mons.assign"), "btn-default", "", 'data-m="' + r.badge + '"'); } }
+      ] });
+    I.apply(page);
+  }
 
   /* ---- Overview: all tents ---- */
   function drawList() {
@@ -210,7 +255,7 @@
   }
 
 
-  function draw() { if (MODE === "detail") drawDetail(); else drawList(); }
+  function draw() { if (MODE === "detail") drawDetail(); else if (MODE === "monitors") drawMonitors(); else drawList(); }
 
   // Prototype-bar controls must be registered before the shell builds the bar (on DOMContentLoaded)
   var reset = document.createElement("button"); reset.type = "button"; reset.className = "gff-proto-btn"; reset.setAttribute("data-i18n", "proto.p0.reset");
