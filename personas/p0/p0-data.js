@@ -51,19 +51,11 @@
         L(13, "2026-10-05T13:10:00", ADM, "L210/1", "change", "location", "Hangar 55", "Hangar F55"),
         L(14, "2026-11-23T17:30:00", ADM, "F107/2", "deactivate", "active", "true", "false")
       ],
-      reasons: [
-        { code: "PROD", desc: "Produção / usinagem de peça", user: "Helena Duarte", created: "2026-03-02", updated: "2026-03-02" },
-        { code: "SETUP", desc: "Setup ou preparação de máquina", user: "Helena Duarte", created: "2026-03-02", updated: "2026-06-18" },
-        { code: "TESTE", desc: "Teste / try-out de ferramenta", user: "Ricardo Menezes", created: "2026-03-09", updated: "2026-03-09" },
-        { code: "MANUT", desc: "Manutenção de máquina", user: "Helena Duarte", created: "2026-04-06", updated: "2026-04-06" },
-        { code: "TREIN", desc: "Treinamento", user: "Ricardo Menezes", created: "2026-05-11", updated: "2026-09-21" },
-        { code: "OUTRO", desc: "Outro", user: "Helena Duarte", created: "2026-03-02", updated: "2026-03-02" }
-      ],
       next: 15
     };
   }
   var state;
-  function load() { try { state = JSON.parse(sessionStorage.getItem(KEY) || "null"); } catch (e) { state = null; } if (!state) state = seed(); if (!state.reasons) state.reasons = seed().reasons; }
+  function load() { try { state = JSON.parse(sessionStorage.getItem(KEY) || "null"); } catch (e) { state = null; } if (!state) state = seed(); }
   function save() { try { sessionStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* ignore */ } }
   load();
   P0.reset = function () { sessionStorage.removeItem(KEY); load(); };
@@ -108,19 +100,6 @@
     });
     save();
   };
-  // Loan reasons (not in the RFP; modelled on CDU-U04 Motivos da Troca): Code (max 5, unique, read-only once saved) + Description (max 100)
-  // + user / created / updated (U04 RN01). Delete is a hard delete after a confirmation, as in U04 A03.
-  P0.reasons = function () { return state.reasons; };
-  P0.reason = function (c) { return state.reasons.filter(function (x) { return x.code === c; })[0]; };
-  P0.today = function () { return nowIso().slice(0, 10); };
-  P0.addReason = function (code, desc) {
-    code = (code || "").trim().toUpperCase().slice(0, 5) || "NOVO";
-    if (P0.reason(code) || P0.dupSim()) return { ok: false, code: code };
-    var r = { code: code, desc: (desc || "").trim().slice(0, 100), user: P0.me.name, created: P0.today(), updated: P0.today() };
-    state.reasons.unshift(r); save(); return { ok: true, reason: r };
-  };
-  P0.editReason = function (code, desc) { var r = P0.reason(code); r.desc = desc.trim().slice(0, 100); r.user = P0.me.name; r.updated = P0.today(); save(); };
-  P0.deleteReason = function (code) { state.reasons = state.reasons.filter(function (x) { return x.code !== code; }); save(); };
   P0.setActive = function (code, on, reason) {
     var t = P0.tent(code); t.active = on;
     log(code, on ? "reactivate" : "deactivate", "active", on ? "false" : "true", on ? "true" : "false");

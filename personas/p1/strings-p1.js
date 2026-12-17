@@ -38,6 +38,27 @@
 
     "p1.reject.title": ["Recusar solicitação", "Reject request"], "p1.reject.q": ["Deseja recusar a solicitação de acesso de {name} (chapa {badge})? A solicitação sai da fila.", "Do you want to reject the access request from {name} (badge {badge})? The request leaves the queue."],
     "p1.toast.rejected": ["Solicitação de {name} recusada.", "{name}'s request rejected."],
+    "p1.rs.title": ["Motivos da troca", "Exchange reasons"],
+    "p1.rs.sub": ["Motivos que o operador de máquina escolhe no fluxo Trocar ferramenta (P4). Inclua, altere, pesquise e marque como obsoleto.", "Reasons the machine operator picks in the Exchange tool flow (P4). Add, edit, search and mark obsolete."],
+    "p1.rs.note": ["Somente ambiente Usinagem (não aparece em FOE). Um motivo obsoleto não pode mais ser escolhido, mas continua aparecendo nas trocas existentes. Motivos não podem ser excluídos. Baseado no CDU-U04; a marcação de obsoleto vem da história do Jira.", "Machining environment only (not shown in FOE). An obsolete reason can no longer be picked but still shows on existing exchanges. Reasons cannot be deleted. Based on CDU-U04; the Obsolete flag comes from the Jira story."],
+    "p1.rs.new": ["Novo motivo", "New reason"], "p1.rs.save": ["Salvar", "Save"],
+    "p1.rs.code": ["Código do motivo", "Reason code"], "p1.rs.desc": ["Descrição do motivo", "Reason description"],
+    "p1.rs.status": ["Situação", "Status"], "p1.rs.active": ["Ativo", "Active"], "p1.rs.obsolete": ["Obsoleto", "Obsolete"],
+    "p1.rs.uses": ["Trocas registradas", "Recorded exchanges"],
+    "p1.rs.user": ["Nome do usuário", "User name"], "p1.rs.created": ["Data de criação", "Created on"], "p1.rs.updated": ["Data de atualização", "Updated on"],
+    "p1.rs.codeHint": ["Até 5 dígitos, somente números. Único.", "Up to 5 digits, numbers only. Unique."],
+    "p1.rs.codeLocked": ["O código não pode ser alterado depois de salvo.", "The code cannot be changed once saved."],
+    "p1.rs.descHint": ["Até 100 caracteres.", "Up to 100 characters."],
+    "p1.rs.e01": ["Código do motivo inválido: informe apenas números.", "Invalid reason code: enter numbers only."],
+    "p1.rs.dup": ["Já existe um motivo com este código.", "A reason with this code already exists."],
+    "p1.rs.obsCheck": ["Obsoleto", "Obsolete"],
+    "p1.rs.obsHint": ["Operadores não poderão mais escolher este motivo, mas ele continua nas trocas já registradas.", "Operators can no longer pick this reason, but it stays on exchanges already recorded."],
+    "p1.rs.markObs": ["Marcar como obsoleto", "Mark obsolete"], "p1.rs.reactivate": ["Reativar", "Reactivate"],
+    "p1.rs.search": ["Código, descrição ou usuário", "Code, description or user"],
+    "p1.rs.empty": ["Nenhum motivo encontrado.", "No reasons found."],
+    "p1.rs.dlgNew": ["Novo motivo", "New reason"], "p1.rs.dlgEdit": ["Alterar motivo", "Edit reason"],
+    "p1.rs.tCreated": ["Motivo {code} criado.", "Reason {code} created."], "p1.rs.tSaved": ["Motivo {code} alterado.", "Reason {code} updated."],
+    "p1.rs.tObs": ["Motivo {code} marcado como obsoleto.", "Reason {code} marked obsolete."], "p1.rs.tAct": ["Motivo {code} reativado.", "Reason {code} reactivated."],
     "p1.toast.saved": ["Tendas de {name} atualizadas.", "{name}'s tents updated."]
   };
   var out = { "pt-BR": {}, "en": {} };
