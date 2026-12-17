@@ -38,6 +38,21 @@
 
     "p1.reject.title": ["Recusar solicitação", "Reject request"], "p1.reject.q": ["Deseja recusar a solicitação de acesso de {name} (chapa {badge})? A solicitação sai da fila.", "Do you want to reject the access request from {name} (badge {badge})? The request leaves the queue."],
     "p1.toast.rejected": ["Solicitação de {name} recusada.", "{name}'s request rejected."],
+    "p1.rt.title": ["Rotas", "Routes"], "p1.rt.sub": ["Cadastre as rotas de abastecimento e os pontos (caixas) que cada uma atende. Inclua, altere, pesquise e exclua.", "Register supply routes and the points (boxes) each one serves. Add, edit, search and delete."],
+    "p1.rt.new": ["Nova rota", "New route"], "p1.rt.dlgNew": ["Nova rota", "New route"], "p1.rt.dlgEdit": ["Alterar rota", "Edit route"],
+    "p1.rt.code": ["Código da rota", "Route code"], "p1.rt.codeHint": ["Até 5 dígitos, somente números. Único.", "Up to 5 digits, numbers only. Unique."], "p1.rt.codeLocked": ["O código não pode ser alterado depois de salvo.", "The code cannot be changed after saving."],
+    "p1.rt.desc": ["Descrição da rota", "Route description"], "p1.rt.descHint": ["Sugerida pelo sistema a partir do código e dos pontos; pode ser ajustada. Até 100 caracteres.", "Suggested by the system from the code and points; can be adjusted. Up to 100 characters."],
+    "p1.rt.points": ["Pontos de abastecimento (caixas)", "Supply points (boxes)"], "p1.rt.pointsHint": ["Selecione as caixas atendidas pela rota. Pelo menos uma.", "Select the boxes served by the route. At least one."],
+    "p1.rt.pointsN": ["Pontos", "Points"], "p1.rt.latlng": ["Latitude / Longitude (opcional)", "Latitude / Longitude (optional)"], "p1.rt.latlngHint": ["Campo de texto livre.", "Free text field."],
+    "p1.rt.user": ["Nome do usuário", "User name"], "p1.rt.created": ["Data de criação", "Created on"], "p1.rt.updated": ["Data de atualização", "Updated on"],
+    "p1.rt.search": ["Código, descrição ou usuário", "Code, description or user"], "p1.rt.empty": ["Nenhuma rota encontrada.", "No routes found."],
+    "p1.rt.save": ["Salvar", "Save"], "p1.rt.edit": ["Alterar", "Edit"], "p1.rt.del": ["Excluir", "Delete"],
+    "p1.rt.e01": ["Código da rota inválido: informe apenas números.", "Invalid route code: enter numbers only."], "p1.rt.dup": ["Já existe uma rota com este código.", "A route with this code already exists."],
+    "p1.rt.eReq": ["Informe a descrição e ao menos um ponto de abastecimento.", "Enter a description and at least one supply point."],
+    "p1.rt.delTitle": ["Excluir rota", "Delete route"], "p1.rt.delQ": ["Deseja excluir o registro selecionado? (rota {code} · {desc})", "Do you want to delete the selected record? (route {code} · {desc})"],
+    "p1.rt.delYes": ["Sim", "Yes"], "p1.rt.delNo": ["Não", "No"],
+    "p1.rt.tCreated": ["Rota {code} criada.", "Route {code} created."], "p1.rt.tSaved": ["Rota {code} alterada.", "Route {code} updated."], "p1.rt.tDeleted": ["Rota {code} excluída.", "Route {code} deleted."],
+    "p1.rt.autoDesc": ["Rota {code}: {pts}", "Route {code}: {pts}"],
     "p1.toast.saved": ["Tendas de {name} atualizadas.", "{name}'s tents updated."]
   };
   var out = { "pt-BR": {}, "en": {} };
