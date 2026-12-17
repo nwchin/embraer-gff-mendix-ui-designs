@@ -54,7 +54,6 @@
 
   function draw() {
     page.innerHTML = U.header(t("persona.p0.name") + " · P0", t("p0.rs.title"), U.btn(t("p0.rs.new"), "btn-primary", "add-circle", 'id="rs-new"'), t("p0.rs.sub")) +
-      '<div class="alert alert-info" role="note">' + t("p0.rs.note") + "</div>" +
       '<section class="gff-card p2-card p2-card-flush"><div id="dg-rs"></div></section>';
     $("#rs-new", page).addEventListener("click", function () { dlg(null); });
     GFF_GRID.mount($("#dg-rs", page), { id: "p1-reasons", clickable: true, rows: rs, rowKey: function (r) { return r.code; }, emptyKey: "p0.rs.empty",
