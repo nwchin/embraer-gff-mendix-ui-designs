@@ -162,6 +162,55 @@
     I.apply(page);
   }
 
+  /* ---- Loan reasons (CDU-U04 pattern): Data Grid 2 + add/edit pop-up + delete confirmation. Not in the RFP. ---- */
+  function reasonDlg(r) {
+    var isNew = !r;
+    U.modal({ icon: isNew ? "add-circle" : "wrench", wide: true, title: t(isNew ? "p0.rs.dlgNew" : "p0.rs.dlgEdit") + (isNew ? "" : " · " + esc(r.code)),
+      body: '<div class="p2-row2"><div class="mx-textbox form-group no-columns"><label class="control-label" for="rs-code">' + t("p0.rs.code") + ' <span class="p2-req">*</span></label>' +
+          '<input class="form-control gff-code" id="rs-code" type="text" maxlength="5" placeholder="PROD" value="' + (isNew ? "" : esc(r.code)) + '"' + (isNew ? "" : " readonly") + ">" +
+          '<span class="p2-hint">' + t("p0.rs.codeHint") + '</span><span class="p2-hint p0-err" id="rs-err" hidden>' + t("p0.rs.dup") + "</span></div>" +
+        '<div class="mx-textbox form-group no-columns"><label class="control-label" for="rs-desc">' + t("p0.rs.desc") + ' <span class="p2-req">*</span></label>' +
+          '<input class="form-control" id="rs-desc" type="text" maxlength="100" value="' + (isNew ? "" : esc(r.desc)) + '"><span class="p2-hint">' + t("p0.rs.descHint") + "</span></div></div>",
+      buttons: [{ label: t("action.cancel") }, { label: t("p0.rs.create"), cls: "btn-primary", icon: "checkmark", onClick: function (dlg) {
+        var desc = $("#rs-desc", dlg).value;
+        if (isNew) {
+          var res = P0.addReason($("#rs-code", dlg).value, desc);
+          if (!res.ok) { $("#rs-err", dlg).hidden = false; $("#rs-code", dlg).focus(); return false; }   // failure state behind the prototype-bar switch (or a real duplicate)
+          SH.toast("p0.rs.tCreated", { code: res.reason.code }, "success");
+        } else { P0.editReason(r.code, desc); SH.toast("p0.rs.tSaved", { code: r.code }, "success"); }
+        drawReasons();
+      } }] });
+  }
+  function deleteReasonDlg(r) {
+    U.modal({ icon: "trash-can", danger: true, title: t("p0.rs.delTitle") + " · " + esc(r.code),
+      body: '<p class="p2-modal-lead">' + t("p0.rs.delBody", { c: '<span class="gff-code">' + esc(r.code) + "</span>" }) + "</p>",
+      buttons: [{ label: t("p0.rs.delNo") }, { label: t("p0.rs.delYes"), cls: "btn-danger", onClick: function () { P0.deleteReason(r.code); SH.toast("p0.rs.tDeleted", { code: r.code }, "success"); drawReasons(); } }] });
+  }
+  function drawReasons() {
+    page.innerHTML = U.header(t("persona.p0.name") + " · P0", t("p0.rs.title"),
+        U.btn(t("p0.rs.export"), "btn-default", "download-bottom", 'id="rs-export"') + U.btn(t("p0.rs.new"), "btn-primary", "add-circle", 'id="rs-new"'), t("p0.rs.sub")) +
+      '<div class="alert alert-info" role="note">' + t("p0.rs.note") + "</div>" +
+      '<section class="gff-card p2-card p2-card-flush"><div id="dg-reasons"></div></section>';
+    $("#rs-new", page).addEventListener("click", function () { reasonDlg(null); });
+    $("#rs-export", page).addEventListener("click", function () { SH.toast("p0.rs.tExport", null, "info"); });
+    GFF_GRID.mount($("#dg-reasons", page), { id: "p0-reasons", clickable: true, rows: P0.reasons(), rowKey: function (r) { return r.code; }, emptyKey: "p0.rs.empty",
+      onRowClick: function (r) { reasonDlg(r); },
+      onRender: function (root) {
+        $$("[data-rs-edit]", root).forEach(function (b) { b.addEventListener("click", function (e) { e.stopPropagation(); reasonDlg(P0.reason(b.dataset.rsEdit)); }); });
+        $$("[data-rs-del]", root).forEach(function (b) { b.addEventListener("click", function (e) { e.stopPropagation(); deleteReasonDlg(P0.reason(b.dataset.rsDel)); }); });
+      },
+      filters: [{ type: "text", placeholder: t("p0.rs.search"), text: function (r) { return [r.code, r.desc, r.user, r.created, r.updated].join(" "); } }],
+      columns: [
+        { id: "code", title: t("p0.rs.code"), width: "minmax(100px, .6fr)", sort: function (r) { return r.code; }, custom: true, cell: function (r) { return '<span class="gff-code">' + esc(r.code) + "</span>"; } },
+        { id: "desc", title: t("p0.rs.desc"), width: "minmax(240px, 2fr)", sort: function (r) { return r.desc; }, cell: function (r) { return esc(r.desc); } },
+        { id: "user", title: t("p0.rs.user"), width: "minmax(140px, 1fr)", sort: function (r) { return r.user; }, cell: function (r) { return esc(r.user); } },
+        { id: "created", title: t("p0.rs.created"), width: "minmax(110px, .7fr)", sort: function (r) { return r.created; }, cell: function (r) { return U.d(r.created); } },
+        { id: "updated", title: t("p0.rs.updated"), width: "minmax(110px, .7fr)", sort: function (r) { return r.updated; }, cell: function (r) { return U.d(r.updated); } },
+        { id: "act", title: "", width: "minmax(170px, .8fr)", custom: true, cell: function (r) { return U.btn(t("p0.rs.edit"), "btn-default", "", 'data-rs-edit="' + esc(r.code) + '"') + " " + U.btn(t("p0.rs.delete"), "btn-default p0-danger", "", 'data-rs-del="' + esc(r.code) + '"'); } }
+      ] });
+    I.apply(page);
+  }
+
   /* ---- Overview: all tents ---- */
   function drawList() {
     var tents = P0.tents();
@@ -255,7 +304,7 @@
   }
 
 
-  function draw() { if (MODE === "detail") drawDetail(); else if (MODE === "monitors") drawMonitors(); else drawList(); }
+  function draw() { if (MODE === "detail") drawDetail(); else if (MODE === "monitors") drawMonitors(); else if (MODE === "reasons") drawReasons(); else drawList(); }
 
   // Prototype-bar controls must be registered before the shell builds the bar (on DOMContentLoaded)
   var reset = document.createElement("button"); reset.type = "button"; reset.className = "gff-proto-btn"; reset.setAttribute("data-i18n", "proto.p0.reset");
