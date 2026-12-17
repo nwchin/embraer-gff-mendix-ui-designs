@@ -200,7 +200,7 @@
         '<div class="gff-page-header-context p0-dpills">' + statusPill(x.active) + typePill(x.type) + "<span>" + siteLabel(x.site) + "</span></div></div>" +
         '<div class="gff-page-header-actions">' + (x.active ? U.btn(t("p0.act.deactivate"), "btn-default p0-danger", "close-circle", 'id="d-act"') : U.btn(t("p0.act.reactivate"), "btn-primary", "refresh", 'id="d-act"')) + "</div></div>" +
       '<div class="gff-card p2-card p2-card-flush"><div class="mx-tabcontainer p2-tabs"><ul class="mx-tabcontainer-tabs nav nav-tabs" role="tablist">' +
-        [["data", t("p0.tab.data")], ["audit", t("p0.tab.audit") + ' <span class="p1-count is-zero">' + ev.length + "</span>"]].map(function (k) {
+        [["data", t("p0.tab.data")], ["audit", t("p0.tab.audit")]].map(function (k) {
           return '<li role="presentation" class="' + (dtab === k[0] ? "active" : "") + '"><a href="#" role="tab" aria-selected="' + (dtab === k[0]) + '" data-tab="' + k[0] + '">' + k[1] + "</a></li>"; }).join("") +
       '</ul><div class="mx-tabcontainer-content tab-content">' +
         '<div class="tab-pane mx-tabcontainer-pane' + (dtab === "data" ? " active" : "") + '" role="tabpanel"><div class="p2-pad p0-form">' +
