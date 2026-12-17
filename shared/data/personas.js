@@ -91,7 +91,8 @@
       user: { name: "Helena Duarte", badge: "140512", tent: "—", tentName: "Todas as tendas", site: "—" },
       nav: [
         { key: "nav.tents", icon: "map-location-pin", href: "index.html", built: true },
-        { key: "nav.p0Monitors", icon: "user-pair", href: "monitors.html", built: true }
+        { key: "nav.p0Monitors", icon: "user-pair", href: "monitors.html", built: true },
+        { key: "nav.changeReasons", icon: "alert-circle", href: "reasons.html", built: true }
       ],
       pending: [],
       flows: []
