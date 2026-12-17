@@ -76,7 +76,7 @@
   };
 
   // P1 acts as P2 (and P3): same screens, reached through personas/p2/. "@" hrefs are relative to the prototype root. The shell keeps the P1 menu on those pages (see gff-shell "actAs").
-  var P1_LIVE = { "nav.tentAssign": "@personas/p1/index.html" };
+  var P1_LIVE = { "nav.tentAssign": "@personas/p1/index.html", "nav.changeReasons": "@personas/p1/reasons.html" };
   Object.keys(P2_LIVE).forEach(function (k) { P1_LIVE[k] = "@personas/p2/" + P2_LIVE[k]; });
 
   window.GFF_PERSONAS = [
@@ -107,6 +107,7 @@
       user: { name: "Mariana Costa", badge: "148203", tent: "F107/1", tentName: "Usinagem – Prédio F107", site: "Eugênio de Melo" },
       nav: live([{ key: "nav.tentAssign", icon: "user-pair", href: "#users", cdu: "L12 (P1 only)" }].concat(TENT_OPERATION, [
         { key: "nav.assembly", icon: "wrench", href: "#assembly", cdu: "D13 (P3, P1 acts as P3)" },
+        { key: "nav.changeReasons", icon: "alert-circle", href: "#changeReasons", cdu: "U04 (Usinagem only)" },
         { key: "nav.reports", icon: "dashboard", href: "#reports", cdu: "REQ_FUN_07–23 (not in the Embraer deck, to confirm)" }
       ]), P1_LIVE),
       pending: [

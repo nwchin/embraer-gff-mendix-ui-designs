@@ -10,7 +10,7 @@
 (function () {
   var I = window.GFF_I18N, t = function (k, v) { return I.t(k, v); }, P2 = window.P2, U = P2.ui, SH = window.GFF_SHELL;
   var $ = U.$, $$ = U.$$, esc = U.esc, KEY = "gff.p0.reasons.v1", page, rs;
-  var ME = "Helena Duarte";
+  var PID = document.body.dataset.persona || "p0", ME = PID === "p1" ? "Mariana Costa" : "Helena Duarte";   // same list for P0 and P1 (one store)
   function seed() {
     return [
       { code: "01", desc: "Quebra da ferramenta (ANDON)", obsolete: false, uses: 42, user: "Helena Duarte", created: "2026-03-02", updated: "2026-03-02" },
@@ -53,7 +53,7 @@
   function toggle(r) { r.obsolete = !r.obsolete; r.user = ME; r.updated = today(); save(); SH.toast(r.obsolete ? "p0.rs.tObs" : "p0.rs.tAct", { code: r.code }, "success"); draw(); }
 
   function draw() {
-    page.innerHTML = U.header(t("persona.p0.name") + " · P0", t("p0.rs.title"), U.btn(t("p0.rs.new"), "btn-primary", "add-circle", 'id="rs-new"'), t("p0.rs.sub")) +
+    page.innerHTML = U.header(t("persona." + PID + ".name") + " · " + PID.toUpperCase(), t("p0.rs.title"), U.btn(t("p0.rs.new"), "btn-primary", "add-circle", 'id="rs-new"'), t("p0.rs.sub")) +
       '<section class="gff-card p2-card p2-card-flush"><div id="dg-rs"></div></section>';
     $("#rs-new", page).addEventListener("click", function () { dlg(null); });
     GFF_GRID.mount($("#dg-rs", page), { id: "p1-reasons", clickable: true, rows: rs, rowKey: function (r) { return r.code; }, emptyKey: "p0.rs.empty",
