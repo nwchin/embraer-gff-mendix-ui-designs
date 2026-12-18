@@ -54,6 +54,7 @@
     "p1.rt.tCreated": ["Rota {code} criada.", "Route {code} created."], "p1.rt.tSaved": ["Rota {code} alterada.", "Route {code} updated."], "p1.rt.tDeleted": ["Rota {code} excluída.", "Route {code} deleted."],
     "p1.rt.autoDesc": ["Rota {code}: {pts}", "Route {code}: {pts}"],
     "p1.og.title": ["Grupos de operação", "Operation groups"], "p1.og.sub": ["Inclua operadores num grupo de empréstimo da tenda e vincule ferramentas a cada operador.", "Add operators to a loan group of the tent and link tools to each operator."],
+    "p1.og.tabOps": ["Operadores do grupo", "Group operators"], "p1.og.tabTools": ["Ferramentas do operador", "Operator tools"], "p1.og.listTitle": ["Lista de operadores", "Operator list"],
     "p1.og.tent": ["Tenda", "Tent"], "p1.og.group": ["Grupo", "Group"], "p1.og.groupPh": ["Selecione o grupo…", "Select the group…"],
     "p1.og.groupHint": ["O grupo já deve existir na tenda. O cadastro de grupos (L05) não faz parte desta tela.", "The group must already exist in the tent. Group registration (L05) is not part of this screen."],
     "p1.og.noGroup": ["Selecione um grupo para ver e incluir operadores.", "Select a group to view and add operators."],

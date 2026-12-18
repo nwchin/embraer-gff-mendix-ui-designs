@@ -8836,10 +8836,14 @@ body > .modal-dialog.mx-dialog.p2-modal .modal-body > :last-child {
 
 .p1-og-title {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--spacing-md);
+  gap: var(--spacing-xs) var(--spacing-md);
   margin-bottom: var(--spacing-md);
+}
+.p1-og-title .p1-h3 {
+  white-space: nowrap;
 }
 
 .p1-og-by {
@@ -8897,6 +8901,40 @@ body > .modal-dialog.mx-dialog.p2-modal .modal-body > :last-child {
   }
   .p1-og-go {
     padding-top: 0;
+  }
+}
+.p1-og-tabs {
+  margin-top: var(--spacing-md);
+}
+.p1-og-tabs .mx-tabcontainer-pane {
+  padding-top: var(--spacing-md);
+}
+
+.p1-og-split {
+  display: grid;
+  grid-template-columns: 30% minmax(0, 1fr);
+  gap: var(--spacing-md);
+  align-items: start;
+}
+.p1-og-split .p1-og-side .p1-og-entry, .p1-og-split .p1-og-side .p1-og-entry.is-area {
+  grid-template-columns: 1fr;
+  gap: var(--spacing-md);
+}
+.p1-og-split .p1-og-side .p1-og-go {
+  padding-top: 0;
+}
+.p1-og-split .p1-og-side .p1-og-go .btn {
+  width: 100%;
+}
+.p1-og-split .p1-og-main .p1-og-title {
+  margin: 0;
+  padding-top: var(--spacing-md);
+  padding-bottom: var(--spacing-sm);
+}
+
+@media (max-width: 1100px) {
+  .p1-og-split {
+    grid-template-columns: 1fr;
   }
 }
 .gff-topbar-scope {

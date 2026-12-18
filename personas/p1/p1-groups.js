@@ -14,7 +14,7 @@
    ========================================================================== */
 (function () {
   var I = window.GFF_I18N, t = function (k, v) { return I.t(k, v); }, P2 = window.P2, U = P2.ui, SH = window.GFF_SHELL;
-  var $ = U.$, $$ = U.$$, esc = U.esc, KEY = "gff.p1.opgroups.v1", ME = "Mariana Costa", page, st, sel = "", draft = null, mode = "badge", selOp = "", dirty = false;
+  var $ = U.$, $$ = U.$$, esc = U.esc, KEY = "gff.p1.opgroups.v1", ME = "Mariana Costa", page, st, sel = "", tab = "ops", draft = null, mode = "badge", selOp = "", dirty = false;
   var EMP = [   // production employees (sample, fictional)
     ["267623", "Carlos Souza", "Fresamento CNC"], ["153410", "Thiago Martins", "Fresamento CNC"], ["152877", "Rafael Oliveira", "Torneamento"],
     ["149775", "Luciana Prado", "Ajustagem"], ["271044", "Paulo Henrique Lima", "Fresamento CNC"], ["259310", "Renata Gomes", "Torneamento"],
@@ -82,7 +82,7 @@
     GFF_GRID.mount($("#dg-ops", page), { id: "p1-og-ops", clickable: true, rows: draft.ops, rowKey: function (o) { return o.badge; }, emptyKey: "p1.og.emptyOps",
       onRowClick: function (o) { selOp = o.badge; draw(); },
       onRender: function (root) {
-        $$("[data-og-tools]", root).forEach(function (b) { b.addEventListener("click", function (e) { e.stopPropagation(); selOp = b.dataset.ogTools; draw(); var c = $("#og-tools-card", page); if (c && c.scrollIntoView) c.scrollIntoView({ behavior: "smooth", block: "start" }); }); });
+        $$("[data-og-tools]", root).forEach(function (b) { b.addEventListener("click", function (e) { e.stopPropagation(); selOp = b.dataset.ogTools; tab = "tools"; draw(); }); });
         $$("[data-og-rm]", root).forEach(function (b) { b.addEventListener("click", function (e) {
           e.stopPropagation(); var o = draft.ops.filter(function (x) { return x.badge === b.dataset.ogRm; })[0];
           draft.ops = draft.ops.filter(function (x) { return x !== o; }); if (selOp === o.badge) selOp = draft.ops[0] ? draft.ops[0].badge : "";
@@ -93,7 +93,7 @@
       columns: [
         { id: "badge", title: t("p1.og.col.badge"), width: "minmax(100px, .6fr)", sort: function (o) { return o.badge; }, custom: true, cell: function (o) { return '<span class="gff-code">' + esc(o.badge) + "</span>"; } },
         { id: "name", title: t("p1.og.col.name"), width: "minmax(180px, 1.4fr)", sort: function (o) { return o.name; }, cell: function (o) { return esc(o.name) + (o.badge === selOp ? ' <span class="p1-chip">' + t("p1.og.operator") + "</span>" : ""); }, custom: true },
-        { id: "area", title: t("p1.og.col.area"), width: "minmax(140px, 1fr)", sort: function (o) { return o.area; }, cell: function (o) { return esc(o.area); } },
+        { id: "area", title: t("p1.og.col.area"), width: "minmax(140px, 1fr)", hidden: true, sort: function (o) { return o.area; }, cell: function (o) { return esc(o.area); } },
         { id: "tools", title: t("p1.og.col.tools"), width: "minmax(100px, .6fr)", sort: function (o) { return o.tools.length; }, custom: true, cell: function (o) { return chips(o.tools.length); } },
         { id: "user", title: t("p1.og.col.user"), width: "minmax(140px, 1fr)", hidden: true, sort: function (o) { return o.user; }, cell: function (o) { return esc(o.user); } },
         { id: "updated", title: t("p1.og.col.updated"), width: "minmax(110px, .7fr)", hidden: true, sort: function (o) { return o.updated; }, cell: function (o) { return U.d(o.updated); } },
@@ -148,10 +148,18 @@
       groups.map(function (g) { return '<option value="' + g.code + '"' + (g.code === sel ? " selected" : "") + ">" + esc(g.code + " · " + g.desc) + "</option>"; }).join("") + '</select><span class="p2-hint">' + t("p1.og.groupHint") + "</span></div></div></section>";
     if (!draft) { page.innerHTML = head + top + '<section class="gff-card p2-card"><p class="p2-hint">' + t("p1.og.noGroup") + "</p></section>"; }
     else {
+      var unsaved = dirty ? ' <span class="gff-status warning">' + t("p1.og.unsaved") + "</span>" : "";
+      var tabs = [["ops", t("p1.og.tabOps")], ["tools", t("p1.og.tabTools")]];
       page.innerHTML = head + top +
-        '<section class="gff-card p2-card"><div class="p1-og-title"><h2 class="p1-h3">' + t("p1.og.opsTitle") + " · " + esc(draft.desc) + "</h2>" + (dirty ? '<span class="gff-status warning">' + t("p1.og.unsaved") + "</span>" : "") + "</div>" + entry() + "</section>" +
-        '<section class="gff-card p2-card p2-card-flush"><div id="dg-ops"></div></section>' +
-        '<div class="p1-og-save">' + U.btn(t("p1.og.saveOps"), "btn-primary", "checkmark", 'id="og-osave"') + "</div>" + toolsCard();
+        '<div class="mx-tabcontainer p2-tabs p1-og-tabs"><ul class="mx-tabcontainer-tabs nav nav-tabs" role="tablist">' + tabs.map(function (x) {
+          return '<li role="presentation" class="' + (tab === x[0] ? "active" : "") + '"><a href="#" role="tab" aria-selected="' + (tab === x[0]) + '" data-tab="' + x[0] + '">' + x[1] + "</a></li>"; }).join("") + "</ul>" +
+        '<div class="mx-tabcontainer-content tab-content">' +
+        '<div class="tab-pane mx-tabcontainer-pane' + (tab === "ops" ? " active" : "") + '" role="tabpanel"><div class="p1-og-split">' +
+          '<section class="gff-card p2-card p1-og-side"><div class="p1-og-title"><h2 class="p1-h3">' + t("p1.og.opsTitle") + "</h2>" + unsaved + "</div>" + entry() + "</section>" +
+          '<section class="gff-card p2-card p2-card-flush p1-og-main"><div class="p1-og-title p2-pad"><h2 class="p1-h3">' + t("p1.og.listTitle") + " · " + esc(draft.desc) + '</h2></div><div id="dg-ops"></div>' +
+          '<div class="p1-og-save p2-pad">' + U.btn(t("p1.og.saveOps"), "btn-primary", "checkmark", 'id="og-osave"') + "</div></section></div></div>" +
+        '<div class="tab-pane mx-tabcontainer-pane' + (tab === "tools" ? " active" : "") + '" role="tabpanel">' + toolsCard() + "</div></div></div>";
+      $$("[data-tab]", page).forEach(function (a) { a.addEventListener("click", function (e) { e.preventDefault(); tab = a.dataset.tab; draw(); }); });
       bindEntry(); opsGrid(); bindTools();
       $("#og-osave", page).addEventListener("click", function () { commit("p1.og.tSavedOps", { g: draft.code }); });
     }

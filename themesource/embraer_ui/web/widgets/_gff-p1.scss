@@ -48,7 +48,7 @@
     > div { display: flex; flex-direction: column; gap: var(--spacing-xs); } }
 
 // Operation groups (CDU-L06 / L07): add-by selector, entry row, save bar
-.p1-og-title { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-md); margin-bottom: var(--spacing-md); }
+.p1-og-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--spacing-xs) var(--spacing-md); margin-bottom: var(--spacing-md); .p1-h3 { white-space: nowrap; } }
 .p1-og-by { display: inline-flex; gap: var(--spacing-md); margin-bottom: var(--spacing-md); }
 .p1-og-radio { display: inline-flex; align-items: center; gap: var(--spacing-xs); margin: 0; cursor: pointer; font-weight: var(--font-weight-semibold); input { margin: 0; } }
 .p1-og-entry { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: var(--spacing-md); align-items: start;
@@ -58,3 +58,11 @@
 .p1-og-go { padding-top: 28px; }
 .p1-og-save { display: flex; justify-content: flex-end; margin: var(--spacing-md) 0; }
 @media (max-width: 900px) { .p1-og-entry, .p1-og-entry.is-area, .p1-og-entry.is-tool { grid-template-columns: 1fr; } .p1-og-go { padding-top: 0; } }
+
+// Operation groups layout: tab container under the tent/group card; tab 1 = 30% entry panel + 70% operator list
+.p1-og-tabs { margin-top: var(--spacing-md); .mx-tabcontainer-pane { padding-top: var(--spacing-md); } }
+.p1-og-split { display: grid; grid-template-columns: 30% minmax(0, 1fr); gap: var(--spacing-md); align-items: start;
+    .p1-og-side .p1-og-entry, .p1-og-side .p1-og-entry.is-area { grid-template-columns: 1fr; gap: var(--spacing-md); }
+    .p1-og-side .p1-og-go { padding-top: 0; .btn { width: 100%; } }
+    .p1-og-main .p1-og-title { margin: 0; padding-top: var(--spacing-md); padding-bottom: var(--spacing-sm); } }
+@media (max-width: 1100px) { .p1-og-split { grid-template-columns: 1fr; } }
