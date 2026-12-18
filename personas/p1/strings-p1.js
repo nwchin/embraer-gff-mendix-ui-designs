@@ -57,7 +57,6 @@
     "p1.og.tabOps": ["Operadores do grupo", "Group operators"], "p1.og.tabTools": ["Ferramentas do operador", "Operator tools"], "p1.og.listTitle": ["Lista de operadores", "Operator list"],
     "p1.og.tent": ["Tenda", "Tent"], "p1.og.group": ["Grupo", "Group"], "p1.og.groupPh": ["Selecione o grupo…", "Select the group…"],
     "p1.og.groupHint": ["O grupo já deve existir na tenda. O cadastro de grupos (L05) não faz parte desta tela.", "The group must already exist in the tent. Group registration (L05) is not part of this screen."],
-    "p1.og.noGroup": ["Selecione um grupo para ver e incluir operadores.", "Select a group to view and add operators."],
     "p1.og.opsTitle": ["Operadores do grupo", "Group operators"], "p1.og.by": ["Incluir por", "Add by"], "p1.og.byBadge": ["Chapa", "Badge"], "p1.og.byArea": ["Área do funcionário", "Employee area"],
     "p1.og.badge": ["Chapa do operador", "Operator badge"], "p1.og.badgeHint": ["Ex.: 267623, 153410, 152877, 149775.", "E.g. 267623, 153410, 152877, 149775."], "p1.og.area": ["Área do funcionário", "Employee area"], "p1.og.areaPh": ["Selecione a área…", "Select the area…"],
     "p1.og.name": ["Nome do operador", "Operator name"], "p1.og.nameEmpty": ["Informado pelo sistema", "Filled in by the system"],

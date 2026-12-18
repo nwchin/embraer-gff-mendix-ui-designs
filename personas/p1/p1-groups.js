@@ -146,7 +146,7 @@
     var top = '<section class="gff-card p2-card"><div class="p2-row2"><div class="mx-textbox form-group no-columns"><label class="control-label">' + t("p1.og.tent") + "</label>" + U.tentReadonly() + "</div>" +
       '<div class="form-group no-columns"><label class="control-label" for="og-group">' + t("p1.og.group") + ' <span class="p2-req">*</span></label><select class="form-control" id="og-group"><option value="">' + t("p1.og.groupPh") + "</option>" +
       groups.map(function (g) { return '<option value="' + g.code + '"' + (g.code === sel ? " selected" : "") + ">" + esc(g.code + " · " + g.desc) + "</option>"; }).join("") + '</select><span class="p2-hint">' + t("p1.og.groupHint") + "</span></div></div></section>";
-    if (!draft) { page.innerHTML = head + top + '<section class="gff-card p2-card"><p class="p2-hint">' + t("p1.og.noGroup") + "</p></section>"; }
+    if (!draft) { page.innerHTML = head + top; }
     else {
       var unsaved = dirty ? ' <span class="gff-status warning">' + t("p1.og.unsaved") + "</span>" : "";
       var tabs = [["ops", t("p1.og.tabOps")], ["tools", t("p1.og.tabTools")]];
