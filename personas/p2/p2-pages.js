@@ -195,7 +195,7 @@
     var cnt = { avail: 0, loan: 0, maint: 0, deact: 0 };
     assets.forEach(function (a) { cnt[a.status] += a.qty; });
     var shortage = it.flag === "low";
-    var isP1 = false; try { isP1 = sessionStorage.getItem("gff.actAs") === "p1"; } catch (e) { /* ignore */ }
+    var canLoan = it.kind !== "kit"; /* CDU-L21: P1 and P2 (P1 acts as P2); P3 has no tool page yet */
     var loanLim = P2.getLoanLimit(it);
     var loanPane = function () {
       return '<div class="p2-pad p2-loan"><h2 class="p2-h2">' + t("p2.loan.title") + '</h2><p class="p2-sub">' + t("p2.loan.sub") + "</p>" +
@@ -224,12 +224,12 @@
         }).join("") + "</section>" +
       '<section class="p2-cols p2-tool-layout">' +
         '<div class="gff-card p2-card p2-card-flush"><div class="mx-tabcontainer p2-tabs"><ul class="mx-tabcontainer-tabs nav nav-tabs" role="tablist">' +
-          [["assets", "p2.assets.title"], ["history", "p2.hist.tab"]].concat(isP1 && it.kind !== "kit" ? [["loan", "p2.loan.tab"]] : []).map(function (x) {
+          [["assets", "p2.assets.title"], ["history", "p2.hist.tab"]].concat(canLoan ? [["loan", "p2.loan.tab"]] : []).map(function (x) {
             return '<li role="presentation" class="' + (toolTab === x[0] ? "active" : "") + '"><a href="#" role="tab" aria-selected="' + (toolTab === x[0]) + '" data-tab="' + x[0] + '">' + t(x[1]) + "</a></li>";
           }).join("") + '</ul><div class="mx-tabcontainer-content tab-content">' +
           '<div class="tab-pane mx-tabcontainer-pane' + (toolTab === "assets" ? " active" : "") + '" role="tabpanel" data-pane="assets"><div id="dg-assets"></div></div>' +
           '<div class="tab-pane mx-tabcontainer-pane' + (toolTab === "history" ? " active" : "") + '" role="tabpanel" data-pane="history"><p class="p2-sub p2-pad p2-hist-note">' + t(it.kind === "kit" ? "p2.hist.noteKit" : it.numbered ? "p2.hist.noteAsset" : "p2.hist.noteQty") + '</p><div id="dg-history"></div></div>' +
-        (isP1 && it.kind !== "kit" ? '<div class="tab-pane mx-tabcontainer-pane' + (toolTab === "loan" ? " active" : "") + '" role="tabpanel" data-pane="loan">' + loanPane() + "</div>" : "") +
+        (canLoan ? '<div class="tab-pane mx-tabcontainer-pane' + (toolTab === "loan" ? " active" : "") + '" role="tabpanel" data-pane="loan">' + loanPane() + "</div>" : "") +
         "</div></div></div>" +
         '<div class="p2-stack">' +
           '<div class="gff-card p2-card"><h2 class="p2-h2">' + t("p2.minmax.title") + '</h2><p class="p2-sub">' + t("p2.minmax.sub") + "</p>" +
