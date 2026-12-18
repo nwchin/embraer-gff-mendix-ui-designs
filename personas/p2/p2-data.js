@@ -120,7 +120,7 @@
   var state;
   function load() {
     try { state = JSON.parse(sessionStorage.getItem(KEY) || "null"); } catch (e) { state = null; }
-    state = state || { places: {}, minmax: {}, added: [], cabs: [], shelves: [], locEdit: {}, locDel: [], log: [], deactAdj: {}, requested: {} };
+    state = state || { places: {}, minmax: {}, loanLimit: {}, added: [], cabs: [], shelves: [], locEdit: {}, locDel: [], log: [], deactAdj: {}, requested: {} };
   }
   function ensure() { state.transfers = state.transfers || []; }
   function save() { try { sessionStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* ignore */ } }
@@ -155,6 +155,9 @@
     state.places[it.tent + "|" + it.cemb] = places.filter(function (p) { return p.qty > 0; }); save();
   };
   P2.setMinMax = function (it, min, max) { state.minmax[it.tent + "|" + it.cemb] = [min, max]; save(); };
+  /* CDU-L21: loan limit per tool per tent (null = not registered yet) */
+  P2.getLoanLimit = function (it) { state.loanLimit = state.loanLimit || {}; var v = state.loanLimit[it.tent + "|" + it.cemb]; return v == null ? null : v; };
+  P2.setLoanLimit = function (it, n) { state.loanLimit = state.loanLimit || {}; state.loanLimit[it.tent + "|" + it.cemb] = n; save(); };
   P2.addItem = function (it) { state.added.push(it); save(); };
   P2.markRequested = function (it) { state.requested[it.tent + "|" + it.cemb] = true; save(); };
   P2.adjustDeact = function (it, delta) { var k = it.tent + "|" + it.cemb; state.deactAdj[k] = (state.deactAdj[k] || 0) + delta; save(); };

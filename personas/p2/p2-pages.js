@@ -195,6 +195,20 @@
     var cnt = { avail: 0, loan: 0, maint: 0, deact: 0 };
     assets.forEach(function (a) { cnt[a.status] += a.qty; });
     var shortage = it.flag === "low";
+    var isP1 = false; try { isP1 = sessionStorage.getItem("gff.actAs") === "p1"; } catch (e) { /* ignore */ }
+    var loanLim = P2.getLoanLimit(it);
+    var loanPane = function () {
+      return '<div class="p2-pad p2-loan"><h2 class="p2-h2">' + t("p2.loan.title") + '</h2><p class="p2-sub">' + t("p2.loan.sub") + "</p>" +
+        '<div class="p2-loan-form">' +
+        '<div class="mx-textbox form-group no-columns"><label class="control-label" for="ln-tent">' + t("p2.loan.tent") + '</label><input id="ln-tent" class="form-control" type="text" value="' + esc(it.tent) + '" readonly></div>' +
+        '<div class="mx-textbox form-group no-columns"><label class="control-label" for="ln-tool">' + t("p2.loan.tool") + '</label><input id="ln-tool" class="form-control gff-code" type="text" value="' + esc(it.cemb) + '" readonly><span class="p2-hint">PN ' + esc(it.pn) + "</span></div>" +
+        '<div class="mx-textbox form-group no-columns p2-loan-wide"><label class="control-label" for="ln-desc">' + t("p2.loan.desc") + '</label><input id="ln-desc" class="form-control" type="text" value="' + esc(it.desc) + '" readonly></div>' +
+        '<div class="mx-textbox form-group no-columns"><label class="control-label" for="ln-qty">' + t("p2.loan.qty") + ' <span class="p2-req">*</span></label><input id="ln-qty" class="form-control" type="number" min="0" value="' + (loanLim == null ? "" : loanLim) + '"><span class="p2-hint">' + t("p2.loan.hint") + "</span></div>" +
+        "</div>" +
+        '<div id="ln-warn" class="p2-banner p2-banner-low" hidden>' + ic("alert-triangle", true) + "<span></span></div>" +
+        '<div class="p2-loan-foot"><span class="p2-sub">' + t("p2.loan.onLoan") + ": <b>" + it.loaned + "</b> · " + t("p2.loan.cur") + ": <b>" + (loanLim == null ? "—" : loanLim) + "</b></span>" +
+        U.btn(t("p2.loan.save"), "btn-primary", "check", 'id="ln-save" disabled') + "</div></div>";
+    };
 
     page.innerHTML =
       '<nav class="p2-crumbs" aria-label="breadcrumb"><a href="stock.html">' + t("nav.stockBalance") + "</a>" + ic("chevron-right") + '<span class="gff-code">' + it.cemb + "</span></nav>" +
@@ -210,11 +224,12 @@
         }).join("") + "</section>" +
       '<section class="p2-cols p2-tool-layout">' +
         '<div class="gff-card p2-card p2-card-flush"><div class="mx-tabcontainer p2-tabs"><ul class="mx-tabcontainer-tabs nav nav-tabs" role="tablist">' +
-          [["assets", "p2.assets.title"], ["history", "p2.hist.tab"]].map(function (x) {
+          [["assets", "p2.assets.title"], ["history", "p2.hist.tab"]].concat(isP1 && it.kind !== "kit" ? [["loan", "p2.loan.tab"]] : []).map(function (x) {
             return '<li role="presentation" class="' + (toolTab === x[0] ? "active" : "") + '"><a href="#" role="tab" aria-selected="' + (toolTab === x[0]) + '" data-tab="' + x[0] + '">' + t(x[1]) + "</a></li>";
           }).join("") + '</ul><div class="mx-tabcontainer-content tab-content">' +
           '<div class="tab-pane mx-tabcontainer-pane' + (toolTab === "assets" ? " active" : "") + '" role="tabpanel" data-pane="assets"><div id="dg-assets"></div></div>' +
           '<div class="tab-pane mx-tabcontainer-pane' + (toolTab === "history" ? " active" : "") + '" role="tabpanel" data-pane="history"><p class="p2-sub p2-pad p2-hist-note">' + t(it.kind === "kit" ? "p2.hist.noteKit" : it.numbered ? "p2.hist.noteAsset" : "p2.hist.noteQty") + '</p><div id="dg-history"></div></div>' +
+        (isP1 && it.kind !== "kit" ? '<div class="tab-pane mx-tabcontainer-pane' + (toolTab === "loan" ? " active" : "") + '" role="tabpanel" data-pane="loan">' + loanPane() + "</div>" : "") +
         "</div></div></div>" +
         '<div class="p2-stack">' +
           '<div class="gff-card p2-card"><h2 class="p2-h2">' + t("p2.minmax.title") + '</h2><p class="p2-sub">' + t("p2.minmax.sub") + "</p>" +
@@ -320,6 +335,17 @@
         { id: "cond", title: t("p2.hist.condShort"), width: "minmax(92px, .6fr)", custom: true, sort: function (r) { return r.cond; }, cell: function (r) {
           return r.cond === "damaged" ? '<span class="gff-status gff-status-danger">' + t("p2.hist.damaged") + "</span>" : r.cond === "ok" ? t("p2.hist.ok") : "—"; } }
       ].filter(Boolean) });
+    if ($("#ln-qty", page)) {
+      var lq = $("#ln-qty", page), lw = $("#ln-warn", page), ls = $("#ln-save", page);
+      var lchk = function () {
+        var n = parseInt(lq.value, 10), ok = n >= 0;
+        ls.disabled = !ok;
+        lw.hidden = !(ok && n < it.loaned);
+        if (!lw.hidden) lw.querySelector("span").textContent = t("p2.loan.warn", { n: it.loaned });
+      };
+      lq.addEventListener("input", lchk); lchk();
+      ls.addEventListener("click", function () { P2.setLoanLimit(it, parseInt(lq.value, 10)); SH.toast("p2.toast.saved", null, "success"); toolTab = "loan"; again(); });
+    }
     var showTab = function (k) {
       toolTab = k;
       $$("[data-tab]", page).forEach(function (a) { var on = a.dataset.tab === k; a.parentNode.classList.toggle("active", on); a.setAttribute("aria-selected", on); });

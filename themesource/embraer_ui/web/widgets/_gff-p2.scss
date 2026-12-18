@@ -396,3 +396,10 @@ body > .modal-dialog.mx-dialog.p2-modal { width: min(520px, 92vw);
     input:focus-visible + .p2-qe-track { outline: 2px solid var(--brand-primary); outline-offset: 2px; } }
 .form-control.p2-qe-in { width: 72px; height: 30px; padding: 2px 8px; text-align: right; }
 .p2-slot-unset { @extend .p2-slot-ok; }
+
+/* CDU-L21 loan limit tab (P1 on the tool page) */
+.p2-loan { padding-bottom: var(--spacing-lg);
+    .p2-loan-form { display: grid; grid-template-columns: repeat(2, minmax(0, 320px)); gap: var(--spacing-md) var(--spacing-lg); margin: var(--spacing-md) 0; }
+    .p2-loan-wide { grid-column: 1 / -1; }
+    .p2-loan-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-md); padding-top: var(--spacing-md); border-top: 1px solid var(--grey-1); } }
+.p2-banner[hidden] { display: none; }
