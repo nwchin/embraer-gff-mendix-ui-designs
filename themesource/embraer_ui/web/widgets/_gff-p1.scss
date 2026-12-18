@@ -46,3 +46,15 @@
 .p2-modal .p1-readonly { display: flex; gap: var(--spacing-sm); align-items: flex-start; margin-top: var(--spacing-md); padding: var(--spacing-md); border-radius: var(--border-radius-md); background: var(--grey-1); color: var(--font-color-detail);
     > [class*="mx-icon-"] { font-size: 20px; margin-top: 2px; }
     > div { display: flex; flex-direction: column; gap: var(--spacing-xs); } }
+
+// Operation groups (CDU-L06 / L07): add-by selector, entry row, save bar
+.p1-og-title { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-md); margin-bottom: var(--spacing-md); }
+.p1-og-by { display: inline-flex; gap: var(--spacing-md); margin-bottom: var(--spacing-md); }
+.p1-og-radio { display: inline-flex; align-items: center; gap: var(--spacing-xs); margin: 0; cursor: pointer; font-weight: var(--font-weight-semibold); input { margin: 0; } }
+.p1-og-entry { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: var(--spacing-md); align-items: start;
+    &.is-area { grid-template-columns: minmax(0, 1fr) auto; }
+    &.is-tool { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1.2fr) auto; margin-bottom: var(--spacing-md); }
+    .form-group { margin-bottom: 0; min-width: 0; .form-control { width: 100%; } } }
+.p1-og-go { padding-top: 28px; }
+.p1-og-save { display: flex; justify-content: flex-end; margin: var(--spacing-md) 0; }
+@media (max-width: 900px) { .p1-og-entry, .p1-og-entry.is-area, .p1-og-entry.is-tool { grid-template-columns: 1fr; } .p1-og-go { padding-top: 0; } }

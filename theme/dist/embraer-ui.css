@@ -8834,6 +8834,71 @@ body > .modal-dialog.mx-dialog.p2-modal .modal-body > :last-child {
   gap: var(--spacing-xs);
 }
 
+.p1-og-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-md);
+}
+
+.p1-og-by {
+  display: inline-flex;
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-md);
+}
+
+.p1-og-radio {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  margin: 0;
+  cursor: pointer;
+  font-weight: var(--font-weight-semibold);
+}
+.p1-og-radio input {
+  margin: 0;
+}
+
+.p1-og-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: var(--spacing-md);
+  align-items: start;
+}
+.p1-og-entry.is-area {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.p1-og-entry.is-tool {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1.2fr) auto;
+  margin-bottom: var(--spacing-md);
+}
+.p1-og-entry .form-group {
+  margin-bottom: 0;
+  min-width: 0;
+}
+.p1-og-entry .form-group .form-control {
+  width: 100%;
+}
+
+.p1-og-go {
+  padding-top: 28px;
+}
+
+.p1-og-save {
+  display: flex;
+  justify-content: flex-end;
+  margin: var(--spacing-md) 0;
+}
+
+@media (max-width: 900px) {
+  .p1-og-entry, .p1-og-entry.is-area, .p1-og-entry.is-tool {
+    grid-template-columns: 1fr;
+  }
+  .p1-og-go {
+    padding-top: 0;
+  }
+}
 .gff-topbar-scope {
   font-weight: var(--font-weight-medium);
   color: var(--font-color-header);
