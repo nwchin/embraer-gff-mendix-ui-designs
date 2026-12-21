@@ -8703,6 +8703,35 @@ body > .modal-dialog.mx-dialog.p2-modal .modal-body > :last-child {
   margin-bottom: var(--spacing-xs);
 }
 
+.p2-kittools .p2-tabs {
+  margin-top: var(--spacing-sm);
+}
+
+.p2-bulk {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-radius: var(--border-radius-default);
+  background: var(--deep-blue-080);
+}
+.p2-bulk .p2-bulk-n {
+  font-weight: var(--font-weight-medium);
+}
+
+.p2-qty-static {
+  display: inline-block;
+  min-width: 24px;
+  text-align: right;
+  margin-right: var(--spacing-xs);
+  vertical-align: middle;
+}
+
+.p2-qty-edit {
+  padding: 2px 6px;
+  vertical-align: middle;
+}
+
 .p1-count {
   display: inline-flex;
   align-items: center;

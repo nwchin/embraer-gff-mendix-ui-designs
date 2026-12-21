@@ -426,3 +426,9 @@ body > .modal-dialog.mx-dialog.p2-modal { width: min(520px, 92vw);
 .widget-datagrid .widget-datagrid-grid-body .tr.is-picked > .td { background: var(--deep-blue-080) !important; }
 // Back button: always top-left, above the page header (Nick, 21 Dec 2026). Same placement as the kiosk .gff-back.
 .p2-back { display: inline-flex; align-items: center; gap: var(--spacing-xs); padding-left: 0; margin-bottom: var(--spacing-xs); }
+
+// Kit tools: bulk bar above the grid + static qty with edit icon (Nick, 21 Dec 2026)
+.p2-kittools .p2-tabs { margin-top: var(--spacing-sm); }
+.p2-bulk { display: flex; align-items: center; gap: var(--spacing-md); padding: var(--spacing-xs) var(--spacing-sm); border-radius: var(--border-radius-default); background: var(--deep-blue-080); .p2-bulk-n { font-weight: var(--font-weight-medium); } }
+.p2-qty-static { display: inline-block; min-width: 24px; text-align: right; margin-right: var(--spacing-xs); vertical-align: middle; }
+.p2-qty-edit { padding: 2px 6px; vertical-align: middle; }
