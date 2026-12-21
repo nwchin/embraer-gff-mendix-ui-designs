@@ -1005,7 +1005,6 @@
   var kitOpen = {}, kitFilt = { q: "" };
   var kitLocText = function (it) { return it.places.length ? U.locs(it, 1) : '<span class="text-muted">—</span>'; };
   var kitStatus = function (it) { return '<span class="gff-status gff-status-' + (it.inactive ? "neutral" : "success") + '">' + t(it.inactive ? "p2.kitreg.inactive" : "p2.kitreg.active") + "</span>"; };
-  var toolKind = function (it) { return '<span class="gff-status gff-status-' + (it.numbered ? "brand" : "neutral") + '">' + t(it.numbered ? "p2.kitf.numbered" : "p2.kitf.qty") + "</span>"; };
   var kitUnits = function (kit) { return kit.tools.reduce(function (n, x) { return n + x.qty; }, 0); };
 
   /* Tools of a kit as a Data Grid 2 (read-only) */
@@ -1015,7 +1014,6 @@
       columns: [
         { id: "cemb", title: t("p2.col.cembPn"), width: "150px", custom: true, sort: function (r) { return r.it.cemb; }, cell: function (r) { return '<span class="p2-cemb gff-code">' + esc(r.it.cemb) + '</span><span class="p2-sub gff-code">' + esc(r.it.pn) + "</span>"; } },
         { id: "desc", title: t("p2.col.desc"), width: "minmax(180px, 1fr)", sort: function (r) { return r.it.desc; }, cell: function (r) { return esc(r.it.desc); } },
-        { id: "kind", title: t("p2.kitf.kind"), width: "150px", custom: true, cell: function (r) { return toolKind(r.it); } },
         { id: "sap", title: t("p2.kitf.sap"), width: "130px", cell: function (r) { return '<span class="gff-code">' + esc(r.it.sap || "—") + "</span>"; } },
         { id: "qty", title: t("p2.kitf.inKit"), align: "right", width: "110px", sort: function (r) { return r.qty; }, cell: function (r) { return r.qty; } },
         { id: "loan", title: t("p2.col.loaned"), align: "right", width: "110px", cell: function (r) { return r.it.loaned || '<span class="text-muted">0</span>'; } }
@@ -1133,8 +1131,7 @@
         rowClass: function (it) { return picked[which][it.cemb] ? "is-picked" : ""; },
         topEnd: function () { return bulkBar(which); },
         filters: [
-          { type: "text", placeholder: t("p2.stock.search"), text: function (it) { return it.cemb + " " + it.pn + " " + it.desc + " " + it.sap; } },
-          { type: "dropdown", label: t("p2.kitf.kind"), options: [{ value: "num", label: t("p2.kitf.numbered") }, { value: "qty", label: t("p2.kitf.qty") }], match: function (it, val) { return (val === "num") === !!it.numbered; } }
+          { type: "text", placeholder: t("p2.stock.search"), text: function (it) { return it.cemb + " " + it.pn + " " + it.desc + " " + it.sap; } }
         ],
         onRender: function (root) {
           $$("[data-pick]", root).forEach(function (c) { c.addEventListener("change", function () {
@@ -1153,7 +1150,6 @@
     var colsBase = [
       { id: "cemb", title: t("p2.col.cembPn"), width: "150px", custom: true, sort: function (it) { return it.cemb; }, cell: function (it) { return '<span class="p2-cemb gff-code">' + esc(it.cemb) + '</span><span class="p2-sub gff-code">' + esc(it.pn) + "</span>"; } },
       { id: "desc", title: t("p2.col.desc"), width: "minmax(180px, 1fr)", sort: function (it) { return it.desc; }, cell: function (it) { return esc(it.desc); } },
-      { id: "kind", title: t("p2.kitf.kind"), width: "150px", custom: true, sort: function (it) { return it.numbered ? 1 : 0; }, cell: toolKind },
       { id: "sap", title: t("p2.kitf.sap"), width: "130px", cell: function (it) { return '<span class="gff-code">' + esc(it.sap || "—") + "</span>"; } },
       { id: "avail", title: t("p2.kitf.avail"), align: "right", width: "110px", sort: function (it) { return it.ok; }, cell: function (it) { return it.ok || '<span class="text-muted">0</span>'; } },
       { id: "locs", title: t("p2.col.locs"), width: "110px", custom: true, cell: function (it) { return '<span class="p2-addrs">' + U.locs(it, 1) + "</span>"; } }
