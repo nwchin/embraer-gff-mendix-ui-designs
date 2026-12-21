@@ -8590,6 +8590,111 @@ body > .modal-dialog.mx-dialog.p2-modal .modal-body > :last-child {
   display: none;
 }
 
+.p2-kitbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-sm);
+}
+.p2-kitbar .form-group {
+  margin: 0;
+}
+.p2-kitbar .p2-kitbar-q {
+  flex: 1 1 280px;
+  max-width: 420px;
+}
+.p2-kitbar .p2-kitbar-end {
+  margin-left: auto;
+  display: flex;
+  gap: var(--spacing-xs);
+}
+
+.p2-kits-count {
+  margin-bottom: var(--spacing-sm);
+}
+
+.p2-kitlist {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.p2-kit .p2-kit-tg {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+.p2-kit .p2-kit-id {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  text-align: left;
+}
+.p2-kit .p2-kit-id b {
+  font-size: var(--font-size-default);
+}
+.p2-kit .p2-kit-id span {
+  color: var(--font-color-default);
+}
+.p2-kit .p2-kit-meta {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  flex-wrap: wrap;
+}
+.p2-kit .p2-kit-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--spacing-sm) var(--spacing-md);
+  margin: 0;
+  padding: var(--spacing-md);
+  border-bottom: 1px solid var(--border-color-default);
+}
+.p2-kit .p2-kit-facts dt {
+  font-size: var(--font-size-small);
+  color: var(--font-color-detail);
+}
+.p2-kit .p2-kit-facts dd {
+  margin: 0;
+  font-weight: var(--font-weight-medium);
+}
+
+.p2-kitform {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  max-width: 1200px;
+}
+
+.p2-kit-sum {
+  white-space: nowrap;
+  color: var(--font-color-detail);
+}
+.p2-kit-sum b {
+  color: var(--font-color-default);
+}
+
+.p2-pick {
+  display: inline-flex;
+  margin: 0;
+  padding: 0;
+}
+.p2-pick input[type=checkbox] {
+  position: static;
+  margin: 0;
+  width: 18px;
+  height: 18px;
+  opacity: 1;
+  cursor: pointer;
+  accent-color: var(--brand-primary);
+}
+
+.widget-datagrid .widget-datagrid-grid-body .tr.is-picked > .td {
+  background: var(--deep-blue-080) !important;
+}
+
 .p1-count {
   display: inline-flex;
   align-items: center;

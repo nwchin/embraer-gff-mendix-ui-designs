@@ -82,6 +82,13 @@
     ["KT0240", "Kit acabamento — fitting SG110", "SG110-20031", "R. Lima (153901)", "A04-P02", 1, "2026-11-30", 0, 0]
   ];
 
+  /* Kit contents (CDU-L04 P09): tool CEMB → quantity in the kit. Base kits only; new kits keep theirs in state.kitTools. */
+  var KIT_TOOLS = {
+    "KT0231": [["8600157", 2], ["8120550", 1], ["7820471", 1]],
+    "KT0232": [["9100412", 1], ["9340021", 2], ["7040398", 1], ["7821305", 1]],
+    "KT0240": [["9230884", 1], ["8213358", 1], ["9340077", 1]]
+  };
+
   function baseItems() {
     var out = T.map(function (r) {
       var places = r[11].map(function (p) { return { loc: p[0], slot: p[1], qty: p[2] }; });
@@ -137,6 +144,12 @@
     list.forEach(function (it) {
       var k = it.tent + "|" + it.cemb;
       if (state.places[k]) it.places = state.places[k];
+      if (it.kind === "kit") {       // kit edits (kit page) and contents
+        var ke = (state.kitEdit || {})[k]; if (ke) Object.keys(ke).forEach(function (f) { it[f] = ke[f]; });
+        it.kitType = it.kitType || "work";
+        var kt = (state.kitTools || {})[k] || (it.tent === "F107/1" && KIT_TOOLS[it.cemb] ? KIT_TOOLS[it.cemb] : []);
+        it.tools = kt.map(function (x) { return Array.isArray(x) ? { cemb: x[0], qty: x[1] } : x; });
+      }
       if (state.minmax[k]) { it.min = state.minmax[k][0]; it.max = state.minmax[k][1]; }
       if (state.deactAdj[k]) it.deact += state.deactAdj[k];
       it.key = k;
@@ -159,6 +172,13 @@
   P2.getLoanLimit = function (it) { state.loanLimit = state.loanLimit || {}; var v = state.loanLimit[it.tent + "|" + it.cemb]; return v == null ? null : v; };
   P2.setLoanLimit = function (it, n) { state.loanLimit = state.loanLimit || {}; state.loanLimit[it.tent + "|" + it.cemb] = n; save(); };
   P2.addItem = function (it) { state.added.push(it); save(); };
+  /* Kits: edit header fields / contents (tools: [{cemb, qty}]) */
+  P2.setKit = function (it, fields) { state.kitEdit = state.kitEdit || {}; state.kitEdit[it.tent + "|" + it.cemb] = Object.assign(state.kitEdit[it.tent + "|" + it.cemb] || {}, fields); save(); };
+  P2.setKitTools = function (it, tools) { state.kitTools = state.kitTools || {}; state.kitTools[it.tent + "|" + it.cemb] = tools; save(); };
+  /** Kit (other than `except`) that already holds this tool, or undefined. A tool can belong to one kit only (L04 P09). */
+  P2.kitOf = function (cemb, tent, except) {
+    return P2.items(tent).filter(function (i) { return i.kind === "kit" && i.cemb !== except && i.tools.some(function (x) { return x.cemb === cemb; }); })[0];
+  };
   P2.markRequested = function (it) { state.requested[it.tent + "|" + it.cemb] = true; save(); };
   P2.adjustDeact = function (it, delta) { var k = it.tent + "|" + it.cemb; state.deactAdj[k] = (state.deactAdj[k] || 0) + delta; save(); };
 

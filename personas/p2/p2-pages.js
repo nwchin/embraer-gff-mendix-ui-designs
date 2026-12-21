@@ -1000,43 +1000,175 @@
   }
 
 
-  /* ------------------------------------------------------------------ Kit registration (CDU-L04, Thais' prototype) */
-  pages.kitreg = function (page) {
-    var tent = U.tent(), info = U.tentInfo(tent), saved = null;
-    var pre = P2.cabinets(tent)[0].id + "-P01";
-    var tools = P2.items(tent).filter(function (i) { return i.kind === "tool" && i.ok > 0; }).slice(0, 6);
-    page.innerHTML = U.header("CDU-L04", t("nav.kitRegistration"), "", t("p2.kitreg.sub")) +
-      '<div id="kr-done"></div>' +
-      '<form class="gff-card p2-card form-vertical p2-kitreg" id="kr-form" autocomplete="off" onsubmit="return false">' +
-        '<div class="p2-grid3">' +
-          '<div class="mx-textbox form-group no-columns"><label class="control-label" for="kr-code">' + t("p2.entry.kitCode") + ' <span class="p2-req">*</span></label><input class="form-control gff-code" id="kr-code" type="text" placeholder="KT0250"></div>' +
-          '<div class="mx-dropdown form-group no-columns"><label class="control-label" for="kr-type">' + t("p2.kitreg.type") + ' <span class="p2-req">*</span></label><select class="form-control" id="kr-type"><option value="work">' + t("p2.kitreg.work") + '</option><option value="storage">' + t("p2.kitreg.storage") + "</option></select></div>" +
-          '<div class="mx-textbox form-group no-columns"><label class="control-label" for="kr-desc">' + t("p2.col.desc") + ' <span class="p2-req">*</span></label><input class="form-control" id="kr-desc" type="text" maxlength="50" placeholder="' + t("p2.entry.kitDescPh") + '"></div>' +
-          '<div class="mx-textbox form-group no-columns p2-span2"><label class="control-label" for="kr-pn">' + t("p2.kitreg.pn") + '</label><input class="form-control" id="kr-pn" type="text" placeholder="SG170-67451"></div>' +
-          '<div class="form-group no-columns"><label class="control-label">' + t("p2.tent") + '</label>' + U.tentReadonly() + "</div>" +
-          '<div class="mx-dropdown form-group no-columns"><label class="control-label" for="kr-st">' + t("p2.col.status") + '</label><select class="form-control" id="kr-st"><option value="A">' + t("p2.kitreg.active") + '</option><option value="I">' + t("p2.kitreg.inactive") + "</option></select></div>" +
-          '<div class="mx-textbox form-group no-columns p2-span2"><label class="control-label" for="kr-own">' + t("p2.entry.owners") + '</label><input class="form-control" id="kr-own" type="text" placeholder="148203"><span class="p2-hint">' + t("p2.entry.ownersHint") + "</span></div>" +
+  /* ------------------------------------------------------------------ Kits (CDU-L04 register · L10 search)
+     One menu item (Nick, 21 Dec 2026): kits.html = accordion list of kits (L10), kit-new.html = register (L04), kit.html = open / edit a kit. */
+  var kitOpen = {}, kitFilt = { q: "", type: "", st: "" };
+  var kitLocText = function (it) { return it.places.length ? U.locs(it, 1) : '<span class="text-muted">—</span>'; };
+  var kitStatus = function (it) { return '<span class="gff-status gff-status-' + (it.inactive ? "neutral" : "success") + '">' + t(it.inactive ? "p2.kitreg.inactive" : "p2.kitreg.active") + "</span>"; };
+  var toolKind = function (it) { return '<span class="gff-status gff-status-' + (it.numbered ? "brand" : "neutral") + '">' + t(it.numbered ? "p2.kitf.numbered" : "p2.kitf.qty") + "</span>"; };
+  var kitUnits = function (kit) { return kit.tools.reduce(function (n, x) { return n + x.qty; }, 0); };
+
+  /* Tools of a kit as a Data Grid 2 (read-only) */
+  function kitToolsGrid(host, kit, tent, id) {
+    var rows = kit.tools.map(function (x) { var it = P2.item(x.cemb, tent); return it && { it: it, qty: x.qty }; }).filter(Boolean);
+    GFF_GRID.mount(host, { id: id, rows: rows, rowKey: function (r) { return r.it.cemb; }, emptyKey: "p2.kits.noTools",
+      columns: [
+        { id: "cemb", title: t("p2.col.cembPn"), width: "150px", custom: true, sort: function (r) { return r.it.cemb; }, cell: function (r) { return '<span class="p2-cemb gff-code">' + esc(r.it.cemb) + '</span><span class="p2-sub gff-code">' + esc(r.it.pn) + "</span>"; } },
+        { id: "desc", title: t("p2.col.desc"), width: "minmax(180px, 1fr)", sort: function (r) { return r.it.desc; }, cell: function (r) { return esc(r.it.desc); } },
+        { id: "kind", title: t("p2.kitf.kind"), width: "150px", custom: true, cell: function (r) { return toolKind(r.it); } },
+        { id: "sap", title: t("p2.kitf.sap"), width: "130px", cell: function (r) { return '<span class="gff-code">' + esc(r.it.sap || "—") + "</span>"; } },
+        { id: "qty", title: t("p2.kitf.inKit"), align: "right", width: "110px", sort: function (r) { return r.qty; }, cell: function (r) { return r.qty; } },
+        { id: "loan", title: t("p2.col.loaned"), align: "right", width: "110px", cell: function (r) { return r.it.loaned || '<span class="text-muted">0</span>'; } }
+      ] });
+  }
+
+  pages.kits = function (page) {
+    var tent = U.tent(), all = P2.items(tent).filter(function (i) { return i.kind === "kit"; });
+    var shown = function () {
+      var q = kitFilt.q.toLowerCase();
+      return all.filter(function (k) {
+        if (kitFilt.type && k.kitType !== kitFilt.type) return false;
+        if (kitFilt.st && (kitFilt.st === "I") !== !!k.inactive) return false;
+        if (!q) return true;
+        var txt = [k.cemb, k.desc, k.pn, k.owner || ""].concat(k.tools.map(function (x) { var it = P2.item(x.cemb, tent); return it ? x.cemb + " " + it.pn + " " + it.desc : x.cemb; })).join(" ").toLowerCase();
+        return txt.indexOf(q) >= 0;
+      });
+    };
+    page.innerHTML = U.header("CDU-L04 / L10", t("nav.kits"), U.btn(t("p2.kits.new"), "btn-primary", "add", 'id="kl-new"'), t("p2.kits.sub")) +
+      '<section class="gff-card p2-card p2-kits">' +
+        '<div class="p2-kitbar">' +
+          '<div class="mx-textbox form-group no-columns p2-kitbar-q"><input class="form-control" id="kl-q" type="search" placeholder="' + t("p2.kits.search") + '" value="' + esc(kitFilt.q) + '" aria-label="' + t("p2.kits.search") + '"></div>' +
+          '<div class="mx-dropdown form-group no-columns"><select class="form-control" id="kl-type" aria-label="' + t("p2.kitreg.type") + '"><option value="">' + t("p2.kits.allTypes") + '</option><option value="work">' + t("p2.kitreg.work") + '</option><option value="storage">' + t("p2.kitreg.storage") + "</option></select></div>" +
+          '<div class="mx-dropdown form-group no-columns"><select class="form-control" id="kl-st" aria-label="' + t("p2.col.status") + '"><option value="">' + t("p2.kits.allStatus") + '</option><option value="A">' + t("p2.kitreg.active") + '</option><option value="I">' + t("p2.kitreg.inactive") + "</option></select></div>" +
+          '<span class="p2-kitbar-end">' + U.btn(t("p2.kits.expandAll"), "btn-default p2-sm", "", 'id="kl-ex"') + U.btn(t("p2.kits.collapseAll"), "btn-default p2-sm", "", 'id="kl-co"') + "</span>" +
         "</div>" +
-        '<fieldset class="p2-fs" id="kr-loc"><legend>' + t("p2.kitreg.storageLoc") + "</legend>" + U.locPicker(tent, "kr", pre) + "</fieldset>" +
-        '<fieldset class="p2-fs"><legend>' + t("p2.entry.kitTools") + '</legend><div class="p2-kitchips" id="kr-chips">' +
-          tools.map(function (i, ix) { return '<button type="button" class="p2-chip' + (ix < 3 ? " is-on" : "") + '" data-kt="' + i.cemb + '">' + i.cemb + " · " + esc(i.pn) + "</button>"; }).join("") +
-          '</div><span class="p2-hint">' + t("p2.entry.kitToolsHint") + "</span></fieldset>" +
+        '<div class="p2-sub p2-kits-count" id="kl-count"></div><div class="p2-kitlist" id="kl-list"></div></section>';
+    $("#kl-type", page).value = kitFilt.type; $("#kl-st", page).value = kitFilt.st;
+    var list = $("#kl-list", page);
+    var draw = function () {
+      var rows = shown();
+      $("#kl-count", page).textContent = t("p2.kits.count", { n: rows.length, total: all.length });
+      list.innerHTML = rows.length ? rows.map(function (k) {
+        var open = !!kitOpen[k.cemb], u = kitUnits(k);
+        return '<div class="mx-groupbox collapsible p2-div p2-kit' + (open ? "" : " is-closed") + '" data-kit="' + esc(k.cemb) + '">' +
+          '<div class="mx-groupbox-header p2-div-head"><button type="button" class="p2-div-tg p2-kit-tg" data-kt="' + esc(k.cemb) + '" aria-expanded="' + open + '">' + ic(open ? "chevron-down" : "chevron-right") +
+            '<span class="p2-kit-id"><b class="gff-code">' + esc(k.cemb) + '</b><span>' + esc(k.desc) + "</span></span>" +
+            '<span class="p2-kit-meta"><span class="gff-status gff-status-info">' + t(k.kitType === "storage" ? "p2.kitreg.storage" : "p2.kitreg.work") + "</span>" + kitStatus(k) +
+            '<span class="p2-sub">' + t("p2.kits.nTools", { n: k.tools.length }) + "</span></span></button>" +
+            '<span class="p2-div-act">' + U.btn(t("p2.kits.open"), "btn-default p2-sm", "pencil", 'data-kopen="' + esc(k.cemb) + '"') + "</span></div>" +
+          '<div class="mx-groupbox-content p2-div-body"' + (open ? "" : " hidden") + ">" +
+            '<dl class="p2-kit-facts">' +
+              "<div><dt>" + t("p2.kitreg.pn") + '</dt><dd class="gff-code">' + esc(k.pn || "—") + "</dd></div>" +
+              "<div><dt>" + t("p2.entry.owners") + "</dt><dd>" + esc(k.owner || "—") + "</dd></div>" +
+              "<div><dt>" + t("p2.kitreg.storageLoc") + '</dt><dd class="p2-addrs">' + kitLocText(k) + "</dd></div>" +
+              "<div><dt>" + t("p2.col.lastLoan") + "</dt><dd>" + U.d(k.last) + "</dd></div>" +
+              "<div><dt>" + t("p2.kits.units") + "</dt><dd>" + u + "</dd></div></dl>" +
+            '<div data-kgrid="' + esc(k.cemb) + '"></div></div></div>';
+      }).join("") : '<div class="p2-empty">' + t("app.empty") + "</div>";
+      $$("[data-kt]", list).forEach(function (b) { b.addEventListener("click", function () { kitOpen[b.dataset.kt] = !kitOpen[b.dataset.kt]; draw(); I.apply(page); }); });
+      $$("[data-kopen]", list).forEach(function (b) { b.addEventListener("click", function () { location.href = "kit.html?code=" + encodeURIComponent(b.dataset.kopen); }); });
+      $$("[data-kgrid]", list).forEach(function (h) {
+        if (!kitOpen[h.dataset.kgrid]) return;
+        kitToolsGrid(h, all.filter(function (k) { return k.cemb === h.dataset.kgrid; })[0], tent, "kit-" + h.dataset.kgrid);
+      });
+    };
+    $("#kl-new", page).addEventListener("click", function () { location.href = "kit-new.html"; });
+    $("#kl-q", page).addEventListener("input", function (e) { kitFilt.q = e.target.value; draw(); I.apply(list); });
+    $("#kl-type", page).addEventListener("change", function (e) { kitFilt.type = e.target.value; draw(); I.apply(list); });
+    $("#kl-st", page).addEventListener("change", function (e) { kitFilt.st = e.target.value; draw(); I.apply(list); });
+    $("#kl-ex", page).addEventListener("click", function () { shown().forEach(function (k) { kitOpen[k.cemb] = true; }); draw(); I.apply(list); });
+    $("#kl-co", page).addEventListener("click", function () { kitOpen = {}; draw(); I.apply(list); });
+    draw();
+  };
+
+  /* Register (kit = null) or open / edit a kit. Tools come from a Data Grid 2 with tool attributes, not just codes. */
+  function kitForm(page, kit) {
+    var tent = U.tent(), editing = !!kit, sel = {};
+    var pre = editing && kit.places.length && kit.places[0].loc !== P2.NO_LOC ? kit.places[0].loc : P2.cabinets(tent)[0].id + "-P01";
+    if (editing) kit.tools.forEach(function (x) { sel[x.cemb] = x.qty; });
+    var banner = qs.get("new") ? t("p2.kitreg.saved", { code: kit ? kit.cemb : "" }) : "";
+    var tools = P2.items(tent).filter(function (i) { return i.kind === "tool" && !P2.kitOf(i.cemb, tent, kit && kit.cemb); });
+    var v = function (f, d) { return editing ? esc(kit[f] == null ? d || "" : kit[f]) : ""; };
+    page.innerHTML = U.header("CDU-L04" + (editing ? " / L10" : ""), editing ? '<span class="gff-code">' + esc(kit.cemb) + "</span> · " + esc(kit.desc) : t("p2.kits.new"),
+        '<a class="btn mx-button btn-default" href="kits.html">' + ic("arrow-left") + "<span>" + t("p2.kits.backList") + "</span></a>", t(editing ? "p2.kitf.subEdit" : "p2.kitreg.sub")) +
+      '<div id="kr-done">' + (banner ? '<div class="p2-banner p2-banner-ok p2-banner-lg">' + ic("checkmark-circle", true) + "<div><b>" + banner + "</b></div></div>" : "") + "</div>" +
+      '<form class="form-vertical p2-kitform" id="kr-form" autocomplete="off" onsubmit="return false">' +
+        '<section class="gff-card p2-card"><h2 class="p2-h2">' + t("p2.kitf.data") + '</h2><div class="p2-grid3">' +
+          '<div class="mx-textbox form-group no-columns"><label class="control-label" for="kr-code">' + t("p2.entry.kitCode") + ' <span class="p2-req">*</span></label><input class="form-control gff-code" id="kr-code" type="text" placeholder="KT0250" value="' + v("cemb") + '"' + (editing ? " readonly" : "") + "></div>" +
+          '<div class="mx-dropdown form-group no-columns"><label class="control-label" for="kr-type">' + t("p2.kitreg.type") + ' <span class="p2-req">*</span></label><select class="form-control" id="kr-type"><option value="work">' + t("p2.kitreg.work") + '</option><option value="storage"' + (editing && kit.kitType === "storage" ? " selected" : "") + ">" + t("p2.kitreg.storage") + "</option></select></div>" +
+          '<div class="mx-dropdown form-group no-columns"><label class="control-label" for="kr-st">' + t("p2.col.status") + '</label><select class="form-control" id="kr-st"><option value="A">' + t("p2.kitreg.active") + '</option><option value="I"' + (editing && kit.inactive ? " selected" : "") + ">" + t("p2.kitreg.inactive") + "</option></select></div>" +
+          '<div class="mx-textbox form-group no-columns p2-span2"><label class="control-label" for="kr-desc">' + t("p2.col.desc") + ' <span class="p2-req">*</span></label><input class="form-control" id="kr-desc" type="text" maxlength="50" placeholder="' + t("p2.entry.kitDescPh") + '" value="' + v("desc") + '"></div>' +
+          '<div class="form-group no-columns"><label class="control-label">' + t("p2.tent") + "</label>" + U.tentReadonly() + "</div>" +
+          '<div class="mx-textbox form-group no-columns p2-span2"><label class="control-label" for="kr-pn">' + t("p2.kitreg.pn") + '</label><input class="form-control" id="kr-pn" type="text" placeholder="SG170-67451" value="' + v("pn") + '"></div>' +
+          '<div class="mx-textbox form-group no-columns"><label class="control-label" for="kr-own">' + t("p2.entry.owners") + '</label><input class="form-control" id="kr-own" type="text" placeholder="148203" value="' + v("owner") + '"><span class="p2-hint">' + t("p2.entry.ownersHint") + "</span></div>" +
+        "</div>" +
+        '<fieldset class="p2-fs" id="kr-loc"><legend>' + t("p2.kitreg.storageLoc") + "</legend>" + U.locPicker(tent, "kr", pre) + "</fieldset></section>" +
+        '<section class="gff-card p2-card"><div class="p2-card-head"><div><h2 class="p2-h2">' + t("p2.entry.kitTools") + '</h2><p class="p2-hint">' + t("p2.kitf.pickHint") + '</p></div><span class="p2-kit-sum" id="kr-sum"></span></div><div id="kr-grid"></div></section>' +
         '<div class="p2-form-actions">' + U.btn(t("action.cancel"), "btn-default", "", 'id="kr-cancel"') + U.btn(t("action.save"), "btn-primary", "", 'id="kr-save"') + "</div></form>";
     U.bindLocPicker(page, tent, "kr", pre, function () {});
     var sync = function () { $("#kr-loc", page).style.display = $("#kr-type", page).value === "storage" ? "" : "none"; };
     $("#kr-type", page).addEventListener("change", sync); sync();
-    $$("[data-kt]", page).forEach(function (b) { b.addEventListener("click", function () { b.classList.toggle("is-on"); }); });
-    $("#kr-cancel", page).addEventListener("click", function () { location.href = "index.html"; });
+
+    var onlySel = false, grid;
+    var summary = function () {
+      var n = Object.keys(sel).length, u = Object.keys(sel).reduce(function (a, k) { return a + sel[k]; }, 0);
+      $("#kr-sum", page).innerHTML = '<b>' + t("p2.kits.nTools", { n: n }) + "</b> · " + u + " " + t("p2.units");
+    };
+    grid = GFF_GRID.mount($("#kr-grid", page), { id: "kitpick", rows: tools, rowKey: function (it) { return it.cemb; }, selectable: false,
+      rowClass: function (it) { return sel[it.cemb] ? "is-picked" : ""; },
+      filters: [
+        { type: "text", placeholder: t("p2.stock.search"), text: function (it) { return it.cemb + " " + it.pn + " " + it.desc + " " + it.sap; } },
+        { type: "dropdown", label: t("p2.kitf.kind"), options: [{ value: "num", label: t("p2.kitf.numbered") }, { value: "qty", label: t("p2.kitf.qty") }], match: function (it, val) { return (val === "num") === !!it.numbered; } },
+        { type: "dropdown", label: t("p2.kitf.show"), options: [{ value: "sel", label: t("p2.kitf.onlySel") }], match: function (it) { return !!sel[it.cemb]; } }
+      ],
+      onRender: function (root) {
+        $$("[data-pick]", root).forEach(function (c) { c.addEventListener("change", function () {
+          var it = P2.item(c.dataset.pick, tent);
+          if (c.checked) sel[it.cemb] = it.numbered ? 1 : Math.max(1, Math.min(it.ok, 1)); else delete sel[it.cemb];
+          summary(); grid.refresh(); I.apply(root);
+        }); });
+        $$("[data-pq]", root).forEach(function (inp) { inp.addEventListener("change", function () {
+          var it = P2.item(inp.dataset.pq, tent); sel[it.cemb] = Math.max(1, parseInt(inp.value, 10) || 1); summary(); grid.refresh(); I.apply(root);
+        }); });
+      },
+      columns: [
+        { id: "pick", title: "", width: "48px", custom: true, cell: function (it) { return '<label class="mx-checkbox p2-pick"><input type="checkbox" data-pick="' + esc(it.cemb) + '"' + (sel[it.cemb] ? " checked" : "") + ' aria-label="' + esc(it.cemb) + '"></label>'; } },
+        { id: "cemb", title: t("p2.col.cembPn"), width: "150px", custom: true, sort: function (it) { return it.cemb; }, cell: function (it) { return '<span class="p2-cemb gff-code">' + esc(it.cemb) + '</span><span class="p2-sub gff-code">' + esc(it.pn) + "</span>"; } },
+        { id: "desc", title: t("p2.col.desc"), width: "minmax(180px, 1fr)", sort: function (it) { return it.desc; }, cell: function (it) { return esc(it.desc); } },
+        { id: "kind", title: t("p2.kitf.kind"), width: "150px", custom: true, sort: function (it) { return it.numbered ? 1 : 0; }, cell: toolKind },
+        { id: "sap", title: t("p2.kitf.sap"), width: "130px", cell: function (it) { return '<span class="gff-code">' + esc(it.sap || "—") + "</span>"; } },
+        { id: "avail", title: t("p2.kitf.avail"), align: "right", width: "110px", sort: function (it) { return it.ok; }, cell: function (it) { return it.ok || '<span class="text-muted">0</span>'; } },
+        { id: "locs", title: t("p2.col.locs"), width: "110px", custom: true, cell: function (it) { return '<span class="p2-addrs">' + U.locs(it, 1) + "</span>"; } },
+        { id: "qty", title: t("p2.kitf.inKit"), align: "right", width: "110px", custom: true, cell: function (it) {
+            if (!sel[it.cemb]) return '<span class="text-muted">—</span>';
+            return it.numbered ? "1" : '<input class="form-control p2-qe-in" type="number" min="1" max="' + Math.max(1, it.ok) + '" data-pq="' + esc(it.cemb) + '" value="' + sel[it.cemb] + '" aria-label="' + t("p2.kitf.inKit") + '">'; } }
+      ] });
+    summary();
+    $("#kr-cancel", page).addEventListener("click", function () { location.href = "kits.html"; });
     $("#kr-save", page).addEventListener("click", function () {
-      var code = $("#kr-code", page).value.trim() || "KT0250", storage = $("#kr-type", page).value === "storage", loc = storage ? (U.locValue(page, "kr") || P2.NO_LOC) : null;
-      P2.addItem({ kind: "kit", tent: tent, cemb: code, pn: $("#kr-pn", page).value.trim(), desc: $("#kr-desc", page).value.trim() || t("p2.entry.kitDescPh"), under: "", sap: "", min: 1, max: 2, loaned: 0, maint: 0, deact: 0,
-        last: P2.today.toISOString().slice(0, 10), owner: $("#kr-own", page).value, kitType: storage ? "storage" : "work", inactive: $("#kr-st", page).value === "I",
-        places: loc ? [{ loc: loc, slot: P2.freeSlot(tent, loc), qty: 1 }] : [], numbered: false });
-      P2.log("entry", code, 1, loc || P2.NO_LOC);
-      $("#kr-done", page).innerHTML = '<div class="p2-banner p2-banner-ok p2-banner-lg">' + ic("checkmark-circle", true) + "<div><b>" + t("p2.kitreg.saved", { code: code }) + '</b></div><div class="p2-banner-actions"><a class="btn mx-button btn-default" href="tool.html?cemb=' + code + "&tent=" + tent + '"><span>' + t("p2.entry.viewTool") + "</span></a></div></div>";
-      I.apply($("#kr-done", page)); SH.toast("p2.toast.saved", null, "success");
-      $("#kr-code", page).value = ""; $("#kr-desc", page).value = ""; $("#kr-pn", page).value = ""; $("#kr-own", page).value = ""; window.scrollTo(0, 0);
+      var code = editing ? kit.cemb : ($("#kr-code", page).value.trim().toUpperCase() || "KT0250"), storage = $("#kr-type", page).value === "storage";
+      var loc = storage ? (U.locValue(page, "kr") || P2.NO_LOC) : null;
+      var fields = { pn: $("#kr-pn", page).value.trim(), desc: $("#kr-desc", page).value.trim() || t("p2.entry.kitDescPh"), owner: $("#kr-own", page).value, kitType: storage ? "storage" : "work", inactive: $("#kr-st", page).value === "I" };
+      var contents = Object.keys(sel).map(function (c) { return { cemb: c, qty: sel[c] }; });
+      if (editing) {
+        P2.setKit(kit, fields); P2.setKitTools(kit, contents);
+        P2.setPlaces(kit, loc ? [{ loc: loc, slot: (kit.places[0] && kit.places[0].loc === loc) ? kit.places[0].slot : P2.freeSlot(tent, loc), qty: 1 }] : []);
+        $("#kr-done", page).innerHTML = '<div class="p2-banner p2-banner-ok p2-banner-lg">' + ic("checkmark-circle", true) + "<div><b>" + t("p2.kitf.updated", { code: code }) + "</b></div></div>";
+        I.apply($("#kr-done", page)); SH.toast("p2.toast.saved", null, "success"); window.scrollTo(0, 0);
+      } else {
+        P2.addItem(Object.assign({ kind: "kit", tent: tent, cemb: code, under: "", sap: "", min: 1, max: 2, loaned: 0, maint: 0, deact: 0, last: P2.today.toISOString().slice(0, 10),
+          places: loc ? [{ loc: loc, slot: P2.freeSlot(tent, loc), qty: 1 }] : [], numbered: false }, fields));
+        P2.setKitTools({ tent: tent, cemb: code }, contents);
+        P2.log("entry", code, 1, loc || P2.NO_LOC);
+        location.href = "kit.html?code=" + encodeURIComponent(code) + "&new=1";
+      }
     });
+  }
+  pages.kitnew = function (page) { kitForm(page, null); };
+  pages.kit = function (page) {
+    var tent = U.tent(), kit = P2.item(qs.get("code") || "", tent);
+    if (!kit || kit.kind !== "kit") { location.replace("kits.html"); return; }
+    kitForm(page, kit);
   };
 
   /* ------------------------------------------------------------------ boot */
