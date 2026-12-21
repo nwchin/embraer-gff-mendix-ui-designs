@@ -424,3 +424,5 @@ body > .modal-dialog.mx-dialog.p2-modal { width: min(520px, 92vw);
 .p2-kit-sum { white-space: nowrap; color: var(--font-color-detail); b { color: var(--font-color-default); } }
 .p2-pick { display: inline-flex; margin: 0; padding: 0; input[type="checkbox"] { position: static; margin: 0; width: 18px; height: 18px; opacity: 1; cursor: pointer; accent-color: var(--brand-primary); } }
 .widget-datagrid .widget-datagrid-grid-body .tr.is-picked > .td { background: var(--deep-blue-080) !important; }
+// Back button: always top-left, above the page header (Nick, 21 Dec 2026). Same placement as the kiosk .gff-back.
+.p2-back { display: inline-flex; align-items: center; gap: var(--spacing-xs); padding-left: 0; margin-bottom: var(--spacing-xs); }

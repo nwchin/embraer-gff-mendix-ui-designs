@@ -1002,7 +1002,7 @@
 
   /* ------------------------------------------------------------------ Kits (CDU-L04 register · L10 search)
      One menu item (Nick, 21 Dec 2026): kits.html = accordion list of kits (L10), kit-new.html = register (L04), kit.html = open / edit a kit. */
-  var kitOpen = {}, kitFilt = { q: "", type: "", st: "" };
+  var kitOpen = {}, kitFilt = { q: "" };
   var kitLocText = function (it) { return it.places.length ? U.locs(it, 1) : '<span class="text-muted">—</span>'; };
   var kitStatus = function (it) { return '<span class="gff-status gff-status-' + (it.inactive ? "neutral" : "success") + '">' + t(it.inactive ? "p2.kitreg.inactive" : "p2.kitreg.active") + "</span>"; };
   var toolKind = function (it) { return '<span class="gff-status gff-status-' + (it.numbered ? "brand" : "neutral") + '">' + t(it.numbered ? "p2.kitf.numbered" : "p2.kitf.qty") + "</span>"; };
@@ -1027,8 +1027,6 @@
     var shown = function () {
       var q = kitFilt.q.toLowerCase();
       return all.filter(function (k) {
-        if (kitFilt.type && k.kitType !== kitFilt.type) return false;
-        if (kitFilt.st && (kitFilt.st === "I") !== !!k.inactive) return false;
         if (!q) return true;
         var txt = [k.cemb, k.desc, k.pn, k.owner || ""].concat(k.tools.map(function (x) { var it = P2.item(x.cemb, tent); return it ? x.cemb + " " + it.pn + " " + it.desc : x.cemb; })).join(" ").toLowerCase();
         return txt.indexOf(q) >= 0;
@@ -1038,12 +1036,8 @@
       '<section class="gff-card p2-card p2-kits">' +
         '<div class="p2-kitbar">' +
           '<div class="mx-textbox form-group no-columns p2-kitbar-q"><input class="form-control" id="kl-q" type="search" placeholder="' + t("p2.kits.search") + '" value="' + esc(kitFilt.q) + '" aria-label="' + t("p2.kits.search") + '"></div>' +
-          '<div class="mx-dropdown form-group no-columns"><select class="form-control" id="kl-type" aria-label="' + t("p2.kitreg.type") + '"><option value="">' + t("p2.kits.allTypes") + '</option><option value="work">' + t("p2.kitreg.work") + '</option><option value="storage">' + t("p2.kitreg.storage") + "</option></select></div>" +
-          '<div class="mx-dropdown form-group no-columns"><select class="form-control" id="kl-st" aria-label="' + t("p2.col.status") + '"><option value="">' + t("p2.kits.allStatus") + '</option><option value="A">' + t("p2.kitreg.active") + '</option><option value="I">' + t("p2.kitreg.inactive") + "</option></select></div>" +
-          '<span class="p2-kitbar-end">' + U.btn(t("p2.kits.expandAll"), "btn-default p2-sm", "", 'id="kl-ex"') + U.btn(t("p2.kits.collapseAll"), "btn-default p2-sm", "", 'id="kl-co"') + "</span>" +
         "</div>" +
         '<div class="p2-sub p2-kits-count" id="kl-count"></div><div class="p2-kitlist" id="kl-list"></div></section>';
-    $("#kl-type", page).value = kitFilt.type; $("#kl-st", page).value = kitFilt.st;
     var list = $("#kl-list", page);
     var draw = function () {
       var rows = shown();
@@ -1074,10 +1068,6 @@
     };
     $("#kl-new", page).addEventListener("click", function () { location.href = "kit-new.html"; });
     $("#kl-q", page).addEventListener("input", function (e) { kitFilt.q = e.target.value; draw(); I.apply(list); });
-    $("#kl-type", page).addEventListener("change", function (e) { kitFilt.type = e.target.value; draw(); I.apply(list); });
-    $("#kl-st", page).addEventListener("change", function (e) { kitFilt.st = e.target.value; draw(); I.apply(list); });
-    $("#kl-ex", page).addEventListener("click", function () { shown().forEach(function (k) { kitOpen[k.cemb] = true; }); draw(); I.apply(list); });
-    $("#kl-co", page).addEventListener("click", function () { kitOpen = {}; draw(); I.apply(list); });
     draw();
   };
 
@@ -1089,8 +1079,9 @@
     var banner = qs.get("new") ? t("p2.kitreg.saved", { code: kit ? kit.cemb : "" }) : "";
     var tools = P2.items(tent).filter(function (i) { return i.kind === "tool" && !P2.kitOf(i.cemb, tent, kit && kit.cemb); });
     var v = function (f, d) { return editing ? esc(kit[f] == null ? d || "" : kit[f]) : ""; };
-    page.innerHTML = U.header("CDU-L04" + (editing ? " / L10" : ""), editing ? '<span class="gff-code">' + esc(kit.cemb) + "</span> · " + esc(kit.desc) : t("p2.kits.new"),
-        '<a class="btn mx-button btn-default" href="kits.html">' + ic("arrow-left") + "<span>" + t("p2.kits.backList") + "</span></a>", t(editing ? "p2.kitf.subEdit" : "p2.kitreg.sub")) +
+    page.innerHTML = '<a class="btn mx-button btn-link p2-back" href="kits.html">' + ic("arrow-left") + "<span>" + t("p2.kits.backList") + "</span></a>" +
+      U.header("CDU-L04" + (editing ? " / L10" : ""), editing ? '<span class="gff-code">' + esc(kit.cemb) + "</span> · " + esc(kit.desc) : t("p2.kits.new"),
+        "", t(editing ? "p2.kitf.subEdit" : "p2.kitreg.sub")) +
       '<div id="kr-done">' + (banner ? '<div class="p2-banner p2-banner-ok p2-banner-lg">' + ic("checkmark-circle", true) + "<div><b>" + banner + "</b></div></div>" : "") + "</div>" +
       '<form class="form-vertical p2-kitform" id="kr-form" autocomplete="off" onsubmit="return false">' +
         '<section class="gff-card p2-card"><h2 class="p2-h2">' + t("p2.kitf.data") + '</h2><div class="p2-grid3">' +

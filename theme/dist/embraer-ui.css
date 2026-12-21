@@ -8695,6 +8695,14 @@ body > .modal-dialog.mx-dialog.p2-modal .modal-body > :last-child {
   background: var(--deep-blue-080) !important;
 }
 
+.p2-back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  padding-left: 0;
+  margin-bottom: var(--spacing-xs);
+}
+
 .p1-count {
   display: inline-flex;
   align-items: center;
