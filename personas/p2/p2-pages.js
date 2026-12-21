@@ -1131,7 +1131,7 @@
       return {
         rowKey: function (it) { return it.cemb; }, selectable: false, rows: rows(),
         rowClass: function (it) { return picked[which][it.cemb] ? "is-picked" : ""; },
-        topStart: function () { return bulkBar(which); },
+        topEnd: function () { return bulkBar(which); },
         filters: [
           { type: "text", placeholder: t("p2.stock.search"), text: function (it) { return it.cemb + " " + it.pn + " " + it.desc + " " + it.sap; } },
           { type: "dropdown", label: t("p2.kitf.kind"), options: [{ value: "num", label: t("p2.kitf.numbered") }, { value: "qty", label: t("p2.kitf.qty") }], match: function (it, val) { return (val === "num") === !!it.numbered; } }
