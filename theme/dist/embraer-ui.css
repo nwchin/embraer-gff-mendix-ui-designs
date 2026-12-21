@@ -8937,6 +8937,13 @@ body > .modal-dialog.mx-dialog.p2-modal .modal-body > :last-child {
     grid-template-columns: 1fr;
   }
 }
+.p1-og-gactions {
+  display: flex;
+  gap: var(--spacing-xs);
+  justify-content: flex-end;
+  margin-top: var(--spacing-md);
+}
+
 .gff-topbar-scope {
   font-weight: var(--font-weight-medium);
   color: var(--font-color-header);

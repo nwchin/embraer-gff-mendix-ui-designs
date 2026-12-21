@@ -1,7 +1,7 @@
 /* ============================================================================
    P1 · Monitor · Operation groups "Grupos de operação" (CDU-L06 + L07, common to FOE and Usinagem).
    Nick's story (18 Dec 2026): tent pre-filled; choose the group; enter operators by badge (chapa) or employee area, the system shows the
-   name, press "Incluir"; then link tools to an operator of the group (Embraer code or PN + description, "Incluir"). Group must already exist (L05 is NOT here).
+   name, press "Incluir"; then link tools to an operator of the group (Embraer code or PN + description, "Incluir"). Group registry (L05: new / change / delete pop-up, 21 Dec) is on the same page.
    STATED (RFP L06/L07 RN01): Tenda (list), Grupo (list), Operador = chapa (max 9), Nome do operador (read-only, max 40), Nome do usuário (login), created/updated,
    search / change / delete (A01-A03). Save buttons: "Salvar Operadores" (L06 P08) and "Salvar Ferramentas" (L07 P08).
    INFERRED / TBD with Embraer (the story lists them as open):
@@ -135,17 +135,43 @@
         { id: "act", title: "", width: "minmax(120px, .5fr)", custom: true, cell: function (x) { return U.btn(t("p1.og.remove"), "btn-default p1-reject-btn", "", 'data-og-trm="' + esc(x.embraerCode) + '"'); } }
       ] });
   }
+  /* Group registry (CDU-L05): new / change / delete in a pop-up. Code is sequential (RN01, max 9), description max 50. */
+  function nextCode() { var m = 0; st.groups.forEach(function (g) { m = Math.max(m, parseInt(g.code, 10) || 0); }); return ("000000000" + (m + 1)).slice(-9); }
+  function gdlg(g) {
+    var isNew = !g, ti = U.tentInfo(U.tent());
+    U.modal({ icon: isNew ? "add-circle" : "wrench", title: t(isNew ? "p1.og.gNew" : "p1.og.gEdit") + (isNew ? "" : " · " + esc(g.code)),
+      body: '<div class="p2-row2"><div class="mx-textbox form-group no-columns"><label class="control-label">' + t("p1.og.tent") + "</label>" + U.tentReadonly() + "</div>" +
+        '<div class="mx-textbox form-group no-columns"><label class="control-label">' + t("p1.og.gCode") + '</label><input class="form-control gff-code" type="text" readonly value="' + (isNew ? "" : esc(g.code)) + '" placeholder="' + t("p1.og.gCodeAuto") + '"></div></div>' +
+        '<div class="mx-textbox form-group no-columns"><label class="control-label" for="og-gdesc">' + t("p1.og.gDesc") + ' <span class="p2-req">*</span></label><input class="form-control" id="og-gdesc" type="text" maxlength="50" value="' + (isNew ? "" : esc(g.desc)) + '"><span class="p2-hint">' + t("p1.og.gDescHint") + '</span><span class="p2-hint p0-err" id="og-gerr" hidden></span></div>',
+      buttons: [{ label: t("action.cancel") }, { label: t("p1.og.gSave"), cls: "btn-primary", icon: "checkmark", onClick: function (d) {
+        var desc = $("#og-gdesc", d).value.trim().slice(0, 50), err = $("#og-gerr", d);
+        if (!desc) { err.textContent = t("p1.og.gReq"); err.hidden = false; $("#og-gdesc", d).focus(); return false; }
+        if (isNew) { var ng = { code: nextCode(), desc: desc, tent: U.tent(), ops: [], user: ME, created: "2026-12-21", updated: "2026-12-21" }; st.groups.push(ng); persist(); pick(ng.code); SH.toast("p1.og.tGCreated", { g: ng.code }, "success"); }
+        else { g.desc = desc; g.user = ME; g.updated = "2026-12-21"; if (draft && draft.code === g.code) draft.desc = desc; persist(); SH.toast("p1.og.tGSaved", { g: g.code }, "success"); }
+        draw();
+      } }],
+      onOpen: function (d) { $("#og-gdesc", d).focus(); } });
+  }
+  function gdel(g) {
+    var blocked = g.ops.length > 0;
+    U.modal({ icon: "alert-circle", danger: !blocked, title: t("p1.og.gDelTitle"),
+      body: "<p>" + (blocked ? t("p1.og.gDelBlocked", { g: esc(g.code), n: g.ops.length }) : t("p1.og.gDelQ", { g: esc(g.code), d: esc(g.desc) })) + "</p>",
+      buttons: blocked ? [{ label: t("p1.og.gClose") }] : [{ label: t("p1.rt.delNo") }, { label: t("p1.rt.delYes"), cls: "btn-danger", onClick: function () {
+        st.groups = st.groups.filter(function (x) { return x !== g; }); persist(); sel = ""; draft = null; SH.toast("p1.og.tGDeleted", { g: g.code }, "success"); draw();
+      } }] });
+  }
   function commit(key, vars) {
     var g = grp(sel); g.ops = JSON.parse(JSON.stringify(draft.ops)); g.ops.forEach(function (o) { o.user = ME; }); persist(); dirty = false; SH.toast(key, vars, "success"); draw();
   }
 
   function draw() {
     var ti = U.tentInfo(U.tent());
-    var groups = st.groups;
-    var head = U.header(t("persona.p1.name") + " · P1", t("p1.og.title"), "", t("p1.og.sub"));
+    var cur = U.tent(), groups = st.groups.filter(function (g) { return !g.tent || g.tent === cur; });
+    var head = U.header(t("persona.p1.name") + " · P1", t("p1.og.title"), U.btn(t("p1.og.gNewBtn"), "btn-primary", "add-circle", 'id="og-gnew"'), t("p1.og.sub"));
     var top = '<section class="gff-card p2-card"><div class="p2-row2"><div class="mx-textbox form-group no-columns"><label class="control-label">' + t("p1.og.tent") + "</label>" + U.tentReadonly() + "</div>" +
       '<div class="form-group no-columns"><label class="control-label" for="og-group">' + t("p1.og.group") + ' <span class="p2-req">*</span></label><select class="form-control" id="og-group"><option value="">' + t("p1.og.groupPh") + "</option>" +
-      groups.map(function (g) { return '<option value="' + g.code + '"' + (g.code === sel ? " selected" : "") + ">" + esc(g.code + " · " + g.desc) + "</option>"; }).join("") + '</select><span class="p2-hint">' + t("p1.og.groupHint") + "</span></div></div></section>";
+      groups.map(function (g) { return '<option value="' + g.code + '"' + (g.code === sel ? " selected" : "") + ">" + esc(g.code + " · " + g.desc) + "</option>"; }).join("") + '</select><span class="p2-hint">' + t("p1.og.groupHint") + "</span></div></div>" +
+      (draft ? '<div class="p1-og-gactions">' + U.btn(t("p1.og.gEditBtn"), "btn-default", "", 'id="og-gedit"') + U.btn(t("p1.og.gDelBtn"), "btn-default p1-reject-btn", "", 'id="og-gdel"') + "</div>" : "") + "</section>";
     if (!draft) { page.innerHTML = head + top; }
     else {
       var unsaved = dirty ? ' <span class="gff-status warning">' + t("p1.og.unsaved") + "</span>" : "";
@@ -163,6 +189,8 @@
       bindEntry(); opsGrid(); bindTools();
       $("#og-osave", page).addEventListener("click", function () { commit("p1.og.tSavedOps", { g: draft.code }); });
     }
+    $("#og-gnew", page).addEventListener("click", function () { gdlg(null); });
+    if (draft) { $("#og-gedit", page).addEventListener("click", function () { gdlg(grp(sel)); }); $("#og-gdel", page).addEventListener("click", function () { gdel(grp(sel)); }); }
     $("#og-group", page).addEventListener("change", function (e) { pick(e.target.value); draw(); });
     I.apply(page);
   }
