@@ -41,6 +41,7 @@
     "p2.kitf.tabIn": ["No kit ({n})", "In this kit ({n})"], "p2.kitf.tabAv": ["Disponíveis para incluir ({n})", "Available to add ({n})"],
     "p2.kitf.nSel": ["{n} selecionada(s)", "{n} selected"], "p2.kitf.remove": ["Excluir do kit", "Delete from kit"], "p2.kitf.addToKit": ["Incluir no kit", "Add to kit"],
     "p2.kitf.editQty": ["Editar quantidade", "Edit quantity"], "p2.kitf.availN": ["Disponível no estoque: {n}", "Available in stock: {n}"],
+    "p2.kitf.owner": ["Responsável (chapa)", "Responsible (badge)"], "p2.kitf.ct": ["CT Resp. (centro de trabalho)", "CT Resp. (work center)"], "p2.kitf.cr": ["CR Resp. (centro de custo)", "CR Resp. (cost center)"],
     "p2.kitreg.type": ["Tipo de kit", "Kit type"], "p2.kitreg.work": ["Kit de trabalho", "Work kit"], "p2.kitreg.storage": ["Kit de armazenamento", "Storage kit"],
     "p2.kitreg.pn": ["PN / aplicação", "PN / application"], "p2.kitreg.active": ["Ativa", "Active"], "p2.kitreg.inactive": ["Desativada", "Inactive"],
     "p2.kitreg.storageLoc": ["Local de armazenamento do kit", "Kit storage location"], "p2.kitreg.saved": ["Kit {code} cadastrado.", "Kit {code} registered."],

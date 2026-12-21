@@ -1005,6 +1005,7 @@
   var kitOpen = {}, kitFilt = { q: "" };
   var kitLocText = function (it) { return it.places.length ? U.locs(it, 1) : '<span class="text-muted">—</span>'; };
   var kitStatus = function (it) { return '<span class="gff-status gff-status-' + (it.inactive ? "neutral" : "success") + '">' + t(it.inactive ? "p2.kitreg.inactive" : "p2.kitreg.active") + "</span>"; };
+  var kitOwner = function (k) { return k.owner ? (k.ownerName ? esc(k.ownerName) + " (" + esc(k.owner) + ")" : esc(k.owner)) : "—"; };
   var kitUnits = function (kit) { return kit.tools.reduce(function (n, x) { return n + x.qty; }, 0); };
 
   /* Tools of a kit as a Data Grid 2 (read-only) */
@@ -1026,7 +1027,7 @@
       var q = kitFilt.q.toLowerCase();
       return all.filter(function (k) {
         if (!q) return true;
-        var txt = [k.cemb, k.desc, k.pn, k.owner || ""].concat(k.tools.map(function (x) { var it = P2.item(x.cemb, tent); return it ? x.cemb + " " + it.pn + " " + it.desc : x.cemb; })).join(" ").toLowerCase();
+        var txt = [k.cemb, k.desc, k.pn, k.owner || "", k.ownerName || ""].concat(k.tools.map(function (x) { var it = P2.item(x.cemb, tent); return it ? x.cemb + " " + it.pn + " " + it.desc : x.cemb; })).join(" ").toLowerCase();
         return txt.indexOf(q) >= 0;
       });
     };
@@ -1051,7 +1052,9 @@
           '<div class="mx-groupbox-content p2-div-body"' + (open ? "" : " hidden") + ">" +
             '<dl class="p2-kit-facts">' +
               "<div><dt>" + t("p2.kitreg.pn") + '</dt><dd class="gff-code">' + esc(k.pn || "—") + "</dd></div>" +
-              "<div><dt>" + t("p2.entry.owners") + "</dt><dd>" + esc(k.owner || "—") + "</dd></div>" +
+              "<div><dt>" + t("p2.kitf.owner") + "</dt><dd>" + kitOwner(k) + "</dd></div>" +
+              "<div><dt>" + t("p2.kitf.ct") + '</dt><dd class="gff-code">' + esc(k.ctResp || "—") + "</dd></div>" +
+              "<div><dt>" + t("p2.kitf.cr") + '</dt><dd class="gff-code">' + esc(k.crResp || "—") + "</dd></div>" +
               "<div><dt>" + t("p2.kitreg.storageLoc") + '</dt><dd class="p2-addrs">' + kitLocText(k) + "</dd></div>" +
               "<div><dt>" + t("p2.col.lastLoan") + "</dt><dd>" + U.d(k.last) + "</dd></div>" +
               "<div><dt>" + t("p2.kits.units") + "</dt><dd>" + u + "</dd></div></dl>" +
@@ -1076,6 +1079,7 @@
     if (editing) kit.tools.forEach(function (x) { sel[x.cemb] = x.qty; });
     var banner = qs.get("new") ? t("p2.kitreg.saved", { code: kit ? kit.cemb : "" }) : "";
     var tools = P2.items(tent).filter(function (i) { return i.kind === "tool" && !P2.kitOf(i.cemb, tent, kit && kit.cemb); });
+    var ccOpts = function (list, cur) { return '<option value="">' + t("p2.pick") + "</option>" + list.map(function (c) { return '<option value="' + c + '"' + (c === cur ? " selected" : "") + ">" + c + "</option>"; }).join(""); };
     var v = function (f, d) { return editing ? esc(kit[f] == null ? d || "" : kit[f]) : ""; };
     page.innerHTML = '<a class="btn mx-button btn-link p2-back" href="kits.html">' + ic("arrow-left") + "<span>" + t("p2.kits.backList") + "</span></a>" +
       U.header("CDU-L04" + (editing ? " / L10" : ""), editing ? '<span class="gff-code">' + esc(kit.cemb) + "</span> · " + esc(kit.desc) : t("p2.kits.new"),
@@ -1088,8 +1092,10 @@
           '<div class="mx-dropdown form-group no-columns"><label class="control-label" for="kr-st">' + t("p2.col.status") + '</label><select class="form-control" id="kr-st"><option value="A">' + t("p2.kitreg.active") + '</option><option value="I"' + (editing && kit.inactive ? " selected" : "") + ">" + t("p2.kitreg.inactive") + "</option></select></div>" +
           '<div class="mx-textbox form-group no-columns p2-span2"><label class="control-label" for="kr-desc">' + t("p2.col.desc") + ' <span class="p2-req">*</span></label><input class="form-control" id="kr-desc" type="text" maxlength="50" placeholder="' + t("p2.entry.kitDescPh") + '" value="' + v("desc") + '"></div>' +
           '<div class="form-group no-columns"><label class="control-label">' + t("p2.tent") + "</label>" + U.tentReadonly() + "</div>" +
+          '<div class="mx-textbox form-group no-columns"><label class="control-label" for="kr-own">' + t("p2.kitf.owner") + ' <span class="p2-req">*</span></label><input class="form-control" id="kr-own" type="text" placeholder="148203" value="' + v("owner") + '">' + (editing && kit.ownerName ? '<span class="p2-hint">' + esc(kit.ownerName) + "</span>" : "") + "</div>" +
+          '<div class="mx-dropdown form-group no-columns"><label class="control-label" for="kr-ct">' + t("p2.kitf.ct") + ' <span class="p2-req">*</span></label><select class="form-control" id="kr-ct">' + ccOpts(P2.workCenters, editing && kit.ctResp) + "</select></div>" +
+          '<div class="mx-dropdown form-group no-columns"><label class="control-label" for="kr-cr">' + t("p2.kitf.cr") + ' <span class="p2-req">*</span></label><select class="form-control" id="kr-cr">' + ccOpts(P2.costCenters, editing && kit.crResp) + "</select></div>" +
           '<div class="mx-textbox form-group no-columns p2-span2"><label class="control-label" for="kr-pn">' + t("p2.kitreg.pn") + '</label><input class="form-control" id="kr-pn" type="text" placeholder="SG170-67451" value="' + v("pn") + '"></div>' +
-          '<div class="mx-textbox form-group no-columns"><label class="control-label" for="kr-own">' + t("p2.entry.owners") + '</label><input class="form-control" id="kr-own" type="text" placeholder="148203" value="' + v("owner") + '"><span class="p2-hint">' + t("p2.entry.ownersHint") + "</span></div>" +
         "</div>" +
         '<fieldset class="p2-fs" id="kr-loc"><legend>' + t("p2.kitreg.storageLoc") + "</legend>" + U.locPicker(tent, "kr", pre) + "</fieldset></section>" +
         '<section class="gff-card p2-card p2-card-flush p2-kittools"><div class="p2-card-head p2-pad"><div><h2 class="p2-h2">' + t("p2.entry.kitTools") + '</h2><p class="p2-hint">' + t("p2.kitf.pickHint") + '</p></div><span class="p2-kit-sum" id="kr-sum"></span></div>' +
@@ -1169,7 +1175,7 @@
     $("#kr-save", page).addEventListener("click", function () {
       var code = editing ? kit.cemb : ($("#kr-code", page).value.trim().toUpperCase() || "KT0250"), storage = $("#kr-type", page).value === "storage";
       var loc = storage ? (U.locValue(page, "kr") || P2.NO_LOC) : null;
-      var fields = { pn: $("#kr-pn", page).value.trim(), desc: $("#kr-desc", page).value.trim() || t("p2.entry.kitDescPh"), owner: $("#kr-own", page).value, kitType: storage ? "storage" : "work", inactive: $("#kr-st", page).value === "I" };
+      var fields = { pn: $("#kr-pn", page).value.trim(), desc: $("#kr-desc", page).value.trim() || t("p2.entry.kitDescPh"), owner: $("#kr-own", page).value.trim(), ownerName: editing && kit.owner === $("#kr-own", page).value.trim() ? kit.ownerName : "", ctResp: $("#kr-ct", page).value, crResp: $("#kr-cr", page).value, kitType: storage ? "storage" : "work", inactive: $("#kr-st", page).value === "I" };
       var contents = Object.keys(sel).map(function (c) { return { cemb: c, qty: sel[c] }; });
       if (editing) {
         P2.setKit(kit, fields); P2.setKitTools(kit, contents);
