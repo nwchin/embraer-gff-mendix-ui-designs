@@ -9096,6 +9096,11 @@ body > .modal-dialog.mx-dialog.p2-modal .modal-body > :last-child {
   padding: var(--spacing-xl);
   text-align: center;
 }
+.gff-pending .gff-pending-logo {
+  height: 40px;
+  width: auto;
+  margin-bottom: var(--spacing-md);
+}
 .gff-pending .gff-pending-msg {
   max-width: 640px;
   margin: 0;
