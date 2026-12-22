@@ -9,11 +9,11 @@
    User, created, updated. Search (A01) = Data Grid 2 filters; edit (A02) = dialog; export (A03) = toast like other P2 grids.
    E01 (non-numeric barcode): "Código de Barras Inválido", cursor stays in the field (RFP p.58).
    D05 (RN01): barcode, then display-only Machine, WC, Tool T-Code, Tool PN, UnderSize, Length, Actual diameter, Actual length.
-   E01 on reprint: "Código de Barra Inválido". Shows only tools "E-Entregue" in a request "A-Atendido" or "M-Montado" (A01).
+   E01 on reprint: "Código de Barra Inválido". Shows only tools "E-Entregue" in a request "A-Atendido", "L-Liberado" or "M-Montado" (A01 says A/M, the precondition says A/L/M; Nick chose A/L/M on 22 Dec).
 
    INFERRED / TO CONFIRM WITH EMBRAER (also in the README):
    - Duplicate barcode message; "no open request" message (the RFP gives no text); which Embraer codes count as holders (we offer the tent's tools).
-   - Precondition says A/L/M but alternative flow A01 says A/M only; the prototype follows A01 (A and M).
+   - Precondition says A/L/M but alternative flow A01 says A/M only; Nick decided (22 Dec) to include Released, so A, L and M are accepted.
    - Where Machine / WC / UnderSize / actual dimensions come from (mocked per holder, not from the RFP data).
    - Label layout (reuses the RFP p.56 label template; the holder barcode replaces the location code).
    NOT BUILT (future scope): A04 write electronic tag with the Balluff head (+ E02), P09 balance recalculation (shown here only as the
@@ -41,7 +41,7 @@
     "p2.hd.eReq": ["Informe o código de barras e o código Embraer.", "Enter the barcode and the Embraer code."],
     "p2.hd.tCreated": ["Porta-ferramenta {code} cadastrado.", "Tool holder {code} registered."], "p2.hd.tSaved": ["Porta-ferramenta {code} alterado.", "Tool holder {code} updated."],
     "p2.hr.title": ["Reimprimir etiqueta de porta-ferramenta", "Reprint tool holder label"], "p2.hr.sub": ["Leia ou digite o código de barras do porta-ferramenta para ver a ferramenta e reimprimir a etiqueta.", "Scan or type the tool holder barcode to see the tool and reprint the label."],
-    "p2.hr.find": ["Consultar", "Look up"], "p2.hr.e01": ["Código de Barra Inválido", "Invalid Barcode"], "p2.hr.none": ["Não há solicitação em aberto (Atendida ou Montada) com este porta-ferramenta entregue.", "No open request (Fulfilled or Assembled) has this tool holder delivered."],
+    "p2.hr.find": ["Consultar", "Look up"], "p2.hr.e01": ["Código de Barra Inválido", "Invalid Barcode"], "p2.hr.none": ["Não há solicitação em aberto (Atendida, Liberada ou Montada) com este porta-ferramenta entregue.", "No open request (Fulfilled, Released or Assembled) has this tool holder delivered."],
     "p2.hr.info": ["Informações da ferramenta", "Tool information"], "p2.hr.machine": ["Máquina", "Machine"], "p2.hr.wc": ["CT", "WC"], "p2.hr.tcode": ["Código T da ferramenta", "Tool T-Code"], "p2.hr.pn": ["PN da ferramenta", "Tool PN"],
     "p2.hr.under": ["UnderSize", "UnderSize"], "p2.hr.len": ["Comprimento (cm)", "Length (cm)"], "p2.hr.dreal": ["Diâmetro real (DREAL)", "Actual diameter (DREAL)"], "p2.hr.creal": ["Comprimento real (cm)", "Actual length (cm)"],
     "p2.hr.req": ["Solicitação", "Request"], "p2.hr.reqSt": ["Status da solicitação", "Request status"], "p2.hr.st.A": ["Atendida", "Fulfilled"], "p2.hr.st.M": ["Montada", "Assembled"], "p2.hr.st.L": ["Liberada", "Released"],
@@ -60,7 +60,7 @@
       var it = list[(i * 3) % list.length], open = i !== 4, inactive = i === 5;
       out2.push({ id: tent + "|" + (base + i * 13), tent: tent, barcode: String(base + i * 13), cemb: it.cemb, status: inactive ? 1 : 0, note: inactive ? "Cone danificado, aguardando descarte." : "",
         user: ME, created: "2026-11-" + z(3 + i * 3), updated: "2026-12-" + z(1 + i),
-        req: open ? "SOL-" + (84120 + i * 7) : "", reqSt: open ? (i % 2 ? "M" : "A") : "", machine: machines[i % machines.length], wc: "CT-" + (210 + i * 4),
+        req: open ? "SOL-" + (84120 + i * 7) : "", reqSt: open ? ["A", "M", "L"][i % 3] : "", machine: machines[i % machines.length], wc: "CT-" + (210 + i * 4),
         tcode: "T" + (1010 + i * 11), pn: it.pn || "—", under: it.under || "—", len: (112.5 + i * 6.25).toFixed(2), dreal: (it.desc.match(/Ø\s?([\d,]+)/) ? it.desc.match(/Ø\s?([\d,]+)/)[1] : "12,00"), creal: (111.9 + i * 6.25).toFixed(2) });
     }
     return out2;
@@ -152,7 +152,7 @@
   function holderFor(code) {   // plausible 6-digit codes move the flow forward: unknown ones get generated tool data (prototype rule)
     var h = find(code); if (h) return h;
     var n = +code.slice(-2), it = tools(U.tent())[n % Math.max(1, tools(U.tent()).length)] || { cemb: "—", pn: "—", under: "" };
-    return { barcode: code, cemb: it.cemb, req: "SOL-" + (84200 + n), reqSt: n % 2 ? "M" : "A", machine: "CNC-01" + z(10 + n % 20), wc: "CT-2" + z(n % 40), tcode: "T" + (1100 + n), pn: it.pn || "—", under: it.under || "—", len: "118.75", dreal: "12,00", creal: "118.10", status: 0 };
+    return { barcode: code, cemb: it.cemb, req: "SOL-" + (84200 + n), reqSt: ["A", "M", "L"][n % 3], machine: "CNC-01" + z(10 + n % 20), wc: "CT-2" + z(n % 40), tcode: "T" + (1100 + n), pn: it.pn || "—", under: it.under || "—", len: "118.75", dreal: "12,00", creal: "118.10", status: 0 };
   }
   function info(h) {
     var f = function (k, v, code) { return '<div class="p2-kv"><span class="p2-kv-k">' + t(k) + '</span><span class="p2-kv-v' + (code ? " gff-code" : "") + '">' + esc(v) + "</span></div>"; };
