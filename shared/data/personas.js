@@ -39,7 +39,9 @@
     ] },
     // Tools group trimmed to Tool registration for now (Nick, 10 Dec). Removed, to come back: L01 identification, L02 numbering, D21 suppliers, L20 activate/deactivate, D04/D05 tool holders.
     { key: "nav.setupTools", icon: "wrench", href: "#tools", children: [
-      { key: "nav.toolRegistration", href: "#tool-registration", cdu: "D02 / L05a, D06 / L06a" }
+      { key: "nav.toolRegistration", href: "#tool-registration", cdu: "D02 / L05a, D06 / L06a" },
+      { key: "nav.toolHolders", href: "#tool-holders", cdu: "D04", env: "machining" },
+      { key: "nav.holderReprint", href: "#holder-reprint", cdu: "D05", env: "machining" }
     ] },
     // One Kits item (Nick, 21 Dec): accordion list of kits, with Register new kit and open/edit inside the flow.
     { key: "nav.kits", icon: "blocks", href: "#kits", cdu: "L04, L10" },
@@ -69,7 +71,7 @@
   }
   var P2_LIVE = {
     "nav.locations": "locations.html", "nav.locationMap": "map.html", "nav.labels": "labels.html",
-    "nav.toolRegistration": "stock-entry.html", "nav.kits": "kits.html",
+    "nav.toolRegistration": "stock-entry.html", "nav.toolHolders": "holders.html", "nav.holderReprint": "holder-reprint.html", "nav.kits": "kits.html",
     "nav.loans": "requests.html", "nav.resharpening": "requests.html?tab=sharp", "nav.stockBalance": "stock.html", "nav.transfers": "transfers.html", "nav.movements": "movements.html"
   };
 
