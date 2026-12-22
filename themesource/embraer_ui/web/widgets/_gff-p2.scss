@@ -403,3 +403,32 @@ body > .modal-dialog.mx-dialog.p2-modal { width: min(520px, 92vw);
     .p2-loan-wide { grid-column: 1 / -1; }
     .p2-loan-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-md); padding-top: var(--spacing-md); border-top: 1px solid var(--grey-1); } }
 .p2-banner[hidden] { display: none; }
+
+// --- Kits: accordion list (L10), register / edit form with tool grid (L04) (Nick, 21 Dec 2026) ----------------------
+// Mendix: Accordion (or Group box) per kit inside a List view; the header shows the kit attributes, the body a Data Grid 2 over Kit/KitTool.
+.p2-kitbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-sm); margin-bottom: var(--spacing-sm);
+    .form-group { margin: 0; }
+    .p2-kitbar-q { flex: 1 1 280px; max-width: 420px; }
+    .p2-kitbar-end { margin-left: auto; display: flex; gap: var(--spacing-xs); } }
+.p2-kits-count { margin-bottom: var(--spacing-sm); }
+.p2-kitlist { display: flex; flex-direction: column; gap: var(--spacing-sm); }
+.p2-kit {
+    .p2-kit-tg { flex-wrap: wrap; row-gap: 2px; }
+    .p2-kit-id { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; text-align: left; b { font-size: var(--font-size-default); } span { color: var(--font-color-default); } }
+    .p2-kit-meta { margin-left: auto; display: flex; align-items: center; gap: var(--spacing-sm); flex-wrap: wrap; }
+    .p2-kit-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--spacing-sm) var(--spacing-md); margin: 0; padding: var(--spacing-md); border-bottom: 1px solid var(--border-color-default);
+        dt { font-size: var(--font-size-small); color: var(--font-color-detail); }
+        dd { margin: 0; font-weight: var(--font-weight-medium); } }
+}
+.p2-kitform { display: flex; flex-direction: column; gap: var(--spacing-md); max-width: 1200px; }
+.p2-kit-sum { white-space: nowrap; color: var(--font-color-detail); b { color: var(--font-color-default); } }
+.p2-pick { display: inline-flex; margin: 0; padding: 0; input[type="checkbox"] { position: static; margin: 0; width: 18px; height: 18px; opacity: 1; cursor: pointer; accent-color: var(--brand-primary); } }
+.widget-datagrid .widget-datagrid-grid-body .tr.is-picked > .td { background: var(--deep-blue-080) !important; }
+// Back button: always top-left, above the page header (Nick, 21 Dec 2026). Same placement as the kiosk .gff-back.
+.p2-back { display: inline-flex; align-items: center; gap: var(--spacing-xs); padding-left: 0; margin-bottom: var(--spacing-xs); }
+
+// Kit tools: bulk bar above the grid + static qty with edit icon (Nick, 21 Dec 2026)
+.p2-kittools .p2-tabs { margin-top: var(--spacing-sm); }
+.p2-bulk { display: flex; align-items: center; gap: var(--spacing-md); padding: var(--spacing-xs) var(--spacing-sm); border-radius: var(--border-radius-default); background: var(--deep-blue-080); .p2-bulk-n { font-weight: var(--font-weight-medium); } }
+.p2-qty-static { display: inline-block; min-width: 24px; text-align: right; margin-right: var(--spacing-xs); vertical-align: middle; }
+.p2-qty-edit { padding: 2px 6px; vertical-align: middle; }

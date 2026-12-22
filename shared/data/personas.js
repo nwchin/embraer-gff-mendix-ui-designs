@@ -41,10 +41,8 @@
     { key: "nav.setupTools", icon: "wrench", href: "#tools", children: [
       { key: "nav.toolRegistration", href: "#tool-registration", cdu: "D02 / L05a, D06 / L06a" }
     ] },
-    { key: "nav.setupKits", icon: "blocks", href: "#kits", children: [
-      { key: "nav.kitRegistration", href: "#kit-registration", cdu: "L04" },
-      { key: "nav.kits", href: "#kits", cdu: "L10" }
-    ] },
+    // One Kits item (Nick, 21 Dec): accordion list of kits, with Register new kit and open/edit inside the flow.
+    { key: "nav.kits", icon: "blocks", href: "#kits", cdu: "L04, L10" },
     { key: "nav.requestMgmt", icon: "user-neutral-sync", href: "#requests", children: [
       { key: "nav.loans", href: "#loans", cdu: "L07a, L08a, D08–D11, D12 (tab on tool page), U01 queue (to confirm)" },
       { key: "nav.resharpening", href: "#resharpening", cdu: "D19, D20", env: "machining" }
@@ -71,7 +69,7 @@
   }
   var P2_LIVE = {
     "nav.locations": "locations.html", "nav.locationMap": "map.html", "nav.labels": "labels.html",
-    "nav.toolRegistration": "stock-entry.html", "nav.kitRegistration": "kit-registration.html",
+    "nav.toolRegistration": "stock-entry.html", "nav.kits": "kits.html",
     "nav.loans": "requests.html", "nav.resharpening": "requests.html?tab=sharp", "nav.stockBalance": "stock.html", "nav.transfers": "transfers.html", "nav.movements": "movements.html"
   };
 
