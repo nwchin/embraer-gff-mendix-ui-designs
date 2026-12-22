@@ -433,3 +433,11 @@ body > .modal-dialog.mx-dialog.p2-modal { width: min(520px, 92vw);
 .p2-bulk { display: flex; align-items: center; gap: var(--spacing-md); padding: var(--spacing-xs) var(--spacing-sm); border-radius: var(--border-radius-default); background: var(--deep-blue-080); .p2-bulk-n { font-weight: var(--font-weight-medium); } }
 .p2-qty-static { display: inline-block; min-width: 24px; text-align: right; margin-right: var(--spacing-xs); vertical-align: middle; }
 .p2-qty-edit { padding: 2px 6px; vertical-align: middle; }
+
+/* Tool holders (CDU-D04 / D05): read-only information grid of the reprint screen. Mendix: Data view with read-only text boxes / labels. */
+.p2-card-title { font-size: var(--font-size-default); font-weight: var(--font-weight-semibold); margin: 0 0 var(--spacing-md); }
+.p2-hr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--spacing-md); }
+.p2-kv { display: flex; flex-direction: column; gap: 2px; }
+.p2-kv-k { color: var(--font-color-detail); font-size: var(--font-size-small); }
+.p2-kv-v { font-weight: var(--font-weight-medium); }
+.p2-hr-actions { display: flex; justify-content: flex-end; margin-top: var(--spacing-lg); }

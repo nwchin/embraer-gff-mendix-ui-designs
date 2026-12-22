@@ -8747,6 +8747,40 @@ body > .modal-dialog.mx-dialog.p2-modal .modal-body > :last-child {
   vertical-align: middle;
 }
 
+/* Tool holders (CDU-D04 / D05): read-only information grid of the reprint screen. Mendix: Data view with read-only text boxes / labels. */
+.p2-card-title {
+  font-size: var(--font-size-default);
+  font-weight: var(--font-weight-semibold);
+  margin: 0 0 var(--spacing-md);
+}
+
+.p2-hr-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--spacing-md);
+}
+
+.p2-kv {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.p2-kv-k {
+  color: var(--font-color-detail);
+  font-size: var(--font-size-small);
+}
+
+.p2-kv-v {
+  font-weight: var(--font-weight-medium);
+}
+
+.p2-hr-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--spacing-lg);
+}
+
 .p1-count {
   display: inline-flex;
   align-items: center;
