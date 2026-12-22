@@ -16,12 +16,23 @@
 <script src="../../shared/data/personas.js"></script>
 <script src="../p1/p1-data.js"></script>
 </head>
-<body>
+<body class="gff-ready profile-desktop">
 <!-- First sign-in of a P2–P6 user who has no tent yet. Mendix: the page shown by the app's navigation/landing microflow when the signed-in
      account has no Tent association. Just a blank page with one message (story text); no menu, no app shell. -->
-<main class="gff-pending" id="gff-pending">
-  <p class="gff-pending-msg" data-i18n="pending.msg"></p>
-</main>
+<div class="mx-page layout-atlas gff-shell gff-layout-kiosk gff-public" id="gff-shell">
+  <!-- Same top bar as the sign-in page: Embraer logo + app name on the left, language selector on the right -->
+  <div class="gff-main">
+    <header class="region-topbar"><div class="gff-topbar-row">
+      <div class="gff-topbar-left"><a class="gff-topbar-brand" href="../p6/index.html"><img class="gff-logo" alt="Embraer" src="../../shared/img/embraer-logo-blue.svg"><span class="gff-appname" data-i18n="app.name"></span></a></div>
+      <div class="gff-topbar-right"><div class="gff-lang" role="group" data-i18n-attr="aria-label:app.language" id="gff-lang"></div></div>
+    </div></header>
+    <div class="region-content"><main class="gff-pending" id="gff-pending">
+      <p class="gff-pending-msg" data-i18n="pending.msg"></p>
+      <p class="gff-pending-hint" data-i18n="pending.hint"></p>
+      <a class="btn mx-button btn-primary" href="../p6/index.html" id="gff-back"><span class="mx-icon-lined mx-icon-arrow-left" aria-hidden="true"></span> <span data-i18n="pending.back"></span></a>
+    </main></div>
+  </div>
+</div>
 <script src="pending.js"></script>
 </body>
 </html>

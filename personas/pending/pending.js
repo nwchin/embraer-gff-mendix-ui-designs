@@ -19,16 +19,26 @@
     var open = el("a", { "class": "gff-proto-link", href: "../p1/index.html", text: t("pending.proto.openP1") });
     var reset = el("button", { type: "button", "class": "gff-proto-btn", text: t("pending.proto.reset") });
     reset.addEventListener("click", function () { P1.reset(); location.reload(); });
-    var lang = el("span", { "class": "gff-proto-extras" }, I.supported.map(function (l) {
-      var b = el("button", { type: "button", "class": "gff-proto-btn", text: l === "en" ? "EN" : "PT" }); b.addEventListener("click", function () { I.setLang(l); }); return b; }));
     var hide = el("button", { type: "button", "class": "gff-proto-icon", text: "×", "aria-label": "×" });
-    var b = el("div", { "class": "gff-proto-bar", role: "region" }, [el("span", { "class": "gff-proto-tag", text: t("proto.bar.label") }), sel, note, open, reset, lang, el("a", { "class": "gff-proto-link", href: "../../index.html", text: t("proto.bar.hub") }), hide]);
+    var b = el("div", { "class": "gff-proto-bar", role: "region" }, [el("span", { "class": "gff-proto-tag", text: t("proto.bar.label") }), sel, note, open, reset, el("a", { "class": "gff-proto-link", href: "../../index.html", text: t("proto.bar.hub") }), hide]);
     hide.addEventListener("click", function () { b.classList.add("is-hidden"); });
     fill(); paint(); document.body.appendChild(b);
     I.onChange(function () { b.querySelector(".gff-proto-tag").textContent = t("proto.bar.label"); open.textContent = t("pending.proto.openP1"); reset.textContent = t("pending.proto.reset"); b.querySelector("a:last-of-type").textContent = t("proto.bar.hub"); fill(); paint(); });
   }
 
+  function langSwitch() {
+    var host = document.getElementById("gff-lang");
+    host.appendChild(el("span", { "class": "mx-icon-lined mx-icon-globe", "aria-hidden": "true" }));
+    I.supported.forEach(function (l) {
+      var b = el("button", { type: "button", "class": "gff-lang-btn", "data-lang": l, "data-i18n-attr": "title:" + (l === "en" ? "app.lang.en" : "app.lang.pt") }, [el("span", { "data-i18n": l === "en" ? "app.lang.short.en" : "app.lang.short.pt" })]);
+      b.addEventListener("click", function () { I.setLang(l); }); host.appendChild(b);
+    });
+    function mark() { Array.prototype.forEach.call(host.querySelectorAll(".gff-lang-btn"), function (b) { b.setAttribute("aria-pressed", String(b.dataset.lang === I.lang)); }); }
+    mark(); I.onChange(mark);
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
+    langSwitch();
     // Signing in with SSO creates the login request (once; a rejected user who signs in again creates a new one)
     if (!P1.find(NEW.badge)) P1.request(NEW.badge, NEW.name, NEW.login, level);
     I.apply(document); document.title = t("pending.title") + " · GFF";

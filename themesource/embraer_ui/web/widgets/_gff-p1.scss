@@ -71,7 +71,8 @@
 
 // First sign-in, pending access (P2–P6 without a tent): blank page with one message. Mendix: a plain page with a Text widget (no layout menu).
 .gff-pending {
-    display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: var(--spacing-xl); background: var(--bg-color);
-    .gff-pending-msg { max-width: 640px; margin: 0; text-align: center; font-size: var(--font-size-h5); line-height: var(--line-height-h5); color: var(--font-color-header); }
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--spacing-md); min-height: 60vh; padding: var(--spacing-xl); text-align: center;
+    .gff-pending-msg { max-width: 640px; margin: 0; font-size: var(--font-size-h5); line-height: var(--line-height-h5); color: var(--font-color-header); }
+    .gff-pending-hint { margin: 0; color: var(--font-color-detail); }
 }
 .gff-pending-note { max-width: 320px; }
