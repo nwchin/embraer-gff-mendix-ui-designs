@@ -67,6 +67,14 @@
   P1.mine = function (u) { return u.tents.filter(function (c) { return P1.permitted.indexOf(c) >= 0; }); };
   P1.others = function (u) { return u.tents.filter(function (c) { return P1.permitted.indexOf(c) < 0; }); };
   P1.tentName = function (c) { var x = P1.tents.filter(function (t) { return t.code === c; })[0]; return x ? x.name : ""; };
+  P1.find = function (badge) { return state.users.filter(function (u) { return u.badge === badge; })[0]; };
+  // First sign-in of a P2–P6 user who has no tent yet: a login request (an account with no tent) appears in P1's "Solicitações de acesso"
+  P1.request = function (badge, name, login, level) {
+    var u = P1.find(badge);
+    if (u && u.tents.length) return;
+    if (u) u.level = level; else state.users.push(U(badge, name, login, level, [], P1.today, P1.today));
+    save();
+  };
   // Reject an access request: removes it from the queue (RFP CDU-L12 A03 "Excluir" applied to a request; confirmation dialog in the UI)
   P1.reject = function (badge) { state.users = state.users.filter(function (u) { return !(u.badge === badge && !u.tents.length); }); save(); };
   // Save the tents chosen in the combo box; tents outside P1's permissions stay as they were

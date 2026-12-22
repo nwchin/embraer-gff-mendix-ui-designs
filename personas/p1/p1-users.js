@@ -81,7 +81,7 @@
       { id: "tents", title: t("p1.col.mine"), width: "minmax(130px, .9fr)", sort: function (r) { return P1.mine(r).join(); }, custom: true, cell: function (r) { return chips(P1.mine(r)); } },
       { id: "others", title: t("p1.col.others"), width: "minmax(170px, 1fr)", sort: function (r) { return P1.others(r).join(); }, custom: true, cell: function (r) { return chips(P1.others(r)); } },
       { id: "status", title: t("p1.col.status"), width: "minmax(100px, .6fr)", sort: function (r) { return r.active ? 1 : 0; }, custom: true, cell: function (r) { return statusPill(r.active); } },
-      { id: "created", title: t("p1.col.created"), width: "minmax(100px, .6fr)", hidden: true, sort: function (r) { return r.created; }, cell: function (r) { return U.d(r.created); } },
+      { id: "created", title: t("p1.col.created"), width: "minmax(100px, .6fr)", hidden: !isRequests, sort: function (r) { return r.created; }, cell: function (r) { return U.d(r.created); } },
       { id: "updated", title: t("p1.col.updated"), width: "minmax(100px, .6fr)", hidden: true, sort: function (r) { return r.updated; }, cell: function (r) { return U.d(r.updated); } },
       { id: "act", title: "", width: isRequests ? "minmax(210px, .9fr)" : "minmax(130px, .6fr)", custom: true, cell: function (r) {
         if (isRequests) return '<span class="p1-actions">' + U.btn(t("p1.act.assign"), "btn-primary", "", 'data-u="' + r.badge + '" data-pre="1"') + U.btn(t("p1.act.reject"), "btn-default p1-reject-btn", "remove-circle", 'data-rej="' + r.badge + '"') + "</span>";
@@ -103,7 +103,7 @@
   }
 
   function draw() {
-    var users = P1.users(), np = users.filter(function (u) { return !u.tents.length; });
+    var users = P1.users(), np = users.filter(function (u) { return !u.tents.length; }).sort(function (a, b) { return a.created < b.created ? 1 : a.created > b.created ? -1 : 0; });
 
     var inT = function (c) { return users.filter(function (u) { return u.active && u.tents.indexOf(c) >= 0; }).length; };
     var kpis = [[t("p1.kpi.none"), np.length, np.length ? "is-alert" : ""]].concat(P1.tents.filter(function (x) { return P1.permitted.indexOf(x.code) >= 0; }).map(function (x) { return [t("p1.kpi.inTent", { t: '<span class="gff-code">' + x.code + "</span>" }), inT(x.code), ""]; }));

@@ -68,3 +68,10 @@
 @media (max-width: 1100px) { .p1-og-split { grid-template-columns: 1fr; } }
 
 .p1-og-gactions { display: flex; gap: var(--spacing-xs); justify-content: flex-end; margin-top: var(--spacing-md); }
+
+// First sign-in, pending access (P2–P6 without a tent): blank page with one message. Mendix: a plain page with a Text widget (no layout menu).
+.gff-pending {
+    display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: var(--spacing-xl); background: var(--bg-color);
+    .gff-pending-msg { max-width: 640px; margin: 0; text-align: center; font-size: var(--font-size-h5); line-height: var(--line-height-h5); color: var(--font-color-header); }
+}
+.gff-pending-note { max-width: 320px; }
