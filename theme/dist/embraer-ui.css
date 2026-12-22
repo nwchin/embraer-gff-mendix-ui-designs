@@ -8066,6 +8066,21 @@ body > .modal-dialog.mx-dialog.p2-modal .modal-body > :last-child {
   gap: var(--spacing-sm);
 }
 
+.p2-tr-row.p2-nr-emp {
+  flex-wrap: nowrap;
+}
+.p2-tr-row.p2-nr-emp .p2-grow {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.p2-tr-row.p2-nr-emp .form-control-static, .p2-tr-row.p2-nr-emp .form-group div[class*=textBox] > .control-label, .form-group .p2-tr-row.p2-nr-emp div[class*=textBox] > .control-label,
+.p2-tr-row.p2-nr-emp .form-group div[class*=textArea] > .control-label,
+.form-group .p2-tr-row.p2-nr-emp div[class*=textArea] > .control-label,
+.p2-tr-row.p2-nr-emp .form-group div[class*=datePicker] > .control-label,
+.form-group .p2-tr-row.p2-nr-emp div[class*=datePicker] > .control-label {
+  padding-top: var(--spacing-sm);
+}
+
 .p2-tr-row {
   display: flex;
   gap: var(--spacing-lg);

@@ -425,6 +425,12 @@
     return (state.sharp || []).filter(function (r) { return r.tent === tent; }).concat(out);
   };
   P2.addSharpening = function (r) { state.sharp = state.sharp || []; r.id = "RF-" + (240 + state.sharp.length); r.at = P2.today.toISOString().slice(0, 10); r.status = "P"; state.sharp.unshift(r); save(); return r.id; };
+  /* Mock employee lookup for new loan requests (L07a P04/P05): name, area and cost center. Unknown badges still resolve (prototype: any plausible input moves on). */
+  P2.employee = function (chapa) {
+    if (!/^\d{4,7}$/.test(chapa || "")) return null;
+    var o = (P2.operators || []).filter(function (x) { return x[0] === chapa; })[0];
+    return { name: o ? o[1] : "Funcionário " + chapa, area: o ? o[2] : "", cr: "CR " + String(4000 + parseInt(chapa.slice(-3), 10)) };
+  };
   P2.userName = function (chapa) {
     if (chapa === "152877") return "Rafael Oliveira";
     var o = (P2.operators || []).filter(function (x) { return x[0] === chapa; })[0];

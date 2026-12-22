@@ -314,7 +314,7 @@
         { type: "text", placeholder: t("p2.hist.search"), text: function (r) { return [r.req, r.docNo, r.op[0], r.op[1], r.asset].join(" "); } },
         { type: "dropdown", label: t("p2.col.status"), options: [{ value: "E", label: t("p2.hist.st.E") }, { value: "D", label: t("p2.hist.st.D") }, { value: "late", label: t("p2.hist.late") }],
           match: function (r, v) { return v === "late" ? r.late > 0 : r.status === v; } },
-        { type: "dropdown", label: t("p2.hist.kind"), options: ["common", "internal", "external", "maint"].map(function (k) { return { value: k, label: t("p2.loan." + k) }; }), match: function (r, v) { return r.kind === v; } },
+        { type: "dropdown", label: t("p2.hist.kind"), options: ["common", "kit", "internal", "external", "maint"].map(function (k) { return { value: k, label: t("p2.loan." + k) }; }), match: function (r, v) { return r.kind === v; } },
         { type: "date", label: t("p2.hist.period"), from: since.getFullYear() + "-" + z(since.getMonth() + 1) + "-" + z(since.getDate()), date: function (r) { return r.out; } }
       ],
       topEnd: function () { return U.btn(t("action.export"), "btn-default", "download-bottom", 'id="hist-exp"'); },
@@ -577,6 +577,13 @@
     paint();
   };
   // prototype control: SAP lookup response (failure state lives behind the bar, not in the flow)
+  if (document.body.dataset.p2 === "requests") {
+    var loanLab = document.createElement("label"); loanLab.className = "gff-proto-check";
+    loanLab.innerHTML = '<span data-i18n="proto.p2.loanCheck"></span><select class="gff-proto-select" id="gff-proto-loan">' + ["ok", "e01", "e03", "e04", "e05"].map(function (k) { return '<option value="' + k + '" data-i18n="proto.p2.loan.' + k + '"></option>'; }).join("") + "</select>";
+    loanLab.querySelector("select").addEventListener("change", function (e) { loanCheck = e.target.value; });
+    SH.addProtoControl(loanLab);
+  }
+
   if (document.body.dataset.p2 === "entry") {
     var lab = document.createElement("label"); lab.className = "gff-proto-check";
     lab.innerHTML = '<span data-i18n="proto.p2.sap"></span><select class="gff-proto-select" id="gff-proto-sap"><option value="found" data-i18n="proto.p2.sapFound"></option><option value="notfound" data-i18n="proto.p2.sapMiss"></option></select>';
@@ -962,23 +969,44 @@
       } }]
     });
   }
-  /* L07 Solicitar Empréstimo (tent pre-filled from the scope; one tool line, prototype keeps it simple) */
+  /* L07a Solicitar Empréstimo (tent pre-filled from the scope; one tool line, prototype keeps it simple).
+     Employee lookup shows name + cost center (P05). The loan check (E01, E03, E04, E05) is mocked: prototype-bar "Verificação do empréstimo" picks the answer. */
+  var loanCheck = "ok";
   function newRequestModal(tent, done) {
     var items = P2.items(tent).filter(function (i) { return i.kind === "tool"; });
+    var req = ' <span class="p2-req">*</span>';
+    var field = function (id, label, input, required) { return '<div class="form-group no-columns' + (required ? " required" : "") + '" id="' + id + '-g"><label class="control-label" for="' + id + '">' + label + "</label>" + input + '<div class="has-error-text text-danger" id="' + id + '-e" hidden></div></div>'; };
     U.modal({
       icon: "add-circle", wide: true, title: t("p2.rq.new"),
-      body: '<div class="p2-tr-row"><div class="form-group no-columns"><label class="control-label">' + t("p2.tent") + "</label>" + U.tentReadonly() + "</div>" +
-        '<div class="mx-dropdown form-group no-columns"><label class="control-label" for="nr-kind">' + t("p2.hist.kind") + ' <span class="p2-req">*</span></label><select class="form-control" id="nr-kind">' +
-          ["common", "internal", "external", "maint"].map(function (k) { return '<option value="' + k + '">' + t("p2.loan." + k) + "</option>"; }).join("") + "</select></div></div>" +
-        '<div class="p2-tr-row"><div class="mx-textbox form-group no-columns"><label class="control-label" for="nr-op">' + t("p2.rq.badge") + ' <span class="p2-req">*</span></label><input class="form-control gff-code" id="nr-op" value="' + P2.operators[0][0] + '"></div>' +
-        '<div class="mx-textbox form-group no-columns"><label class="control-label" for="nr-doc">OP/OM <span class="p2-req">*</span></label><input class="form-control gff-code" id="nr-doc" placeholder="10XXXXXXXX"></div></div>' +
-        '<div class="p2-tr-row"><div class="mx-dropdown form-group no-columns p2-grow"><label class="control-label" for="nr-tool">' + t("p2.tool") + ' <span class="p2-req">*</span></label><select class="form-control" id="nr-tool">' +
-          items.map(function (i) { return '<option value="' + i.cemb + '">' + i.cemb + " · " + esc(i.desc) + "</option>"; }).join("") + "</select></div>" +
-        '<div class="mx-textbox form-group no-columns"><label class="control-label" for="nr-qty">' + t("p2.qty") + '</label><input class="form-control" id="nr-qty" type="number" min="1" value="1"></div></div>',
+      body: '<div id="nr-banner"></div>' +
+        '<div class="p2-tr-row"><div class="form-group no-columns"><label class="control-label">' + t("p2.tent") + "</label>" + U.tentReadonly() + "</div>" +
+        field("nr-kind", t("p2.rq.type"), '<select class="form-control" id="nr-kind">' + ["kit", "maint", "internal", "external"].map(function (k) { return '<option value="' + k + '">' + t("p2.loan." + k) + "</option>"; }).join("") + "</select>", true) + "</div>" +
+        '<div class="p2-tr-row p2-nr-emp">' + field("nr-op", t("p2.rq.badge"), '<input class="form-control gff-code" id="nr-op" inputmode="numeric" placeholder="267623">', true) +
+        '<div class="form-group no-columns p2-grow"><label class="control-label">' + t("p2.rq.employee") + '</label><div class="form-control-static" id="nr-name">—</div></div>' +
+        '<div class="form-group no-columns"><label class="control-label">' + t("p2.rq.cr") + '</label><div class="form-control-static gff-code" id="nr-cr">—</div></div></div>' +
+        '<div class="p2-tr-row">' + field("nr-dt", t("p2.rq.docType"), '<select class="form-control" id="nr-dt"><option>OP</option><option>OM</option></select>', true) +
+        field("nr-doc", t("p2.rq.docNo"), '<input class="form-control gff-code" id="nr-doc" placeholder="10XXXXXXXX">', true) +
+        field("nr-act", t("p2.rq.activity"), '<input class="form-control" id="nr-act">', false) + "</div>" +
+        '<div class="p2-tr-row">' + field("nr-tool", t("p2.tool"), '<select class="form-control" id="nr-tool">' + items.map(function (i) { return '<option value="' + i.cemb + '">' + i.cemb + " · " + esc(i.desc) + "</option>"; }).join("") + "</select>", true).replace('class="form-group no-columns required"', 'class="form-group no-columns required p2-grow"') +
+        field("nr-qty", t("p2.qty"), '<input class="form-control" id="nr-qty" type="number" min="1" value="1">', true) + "</div>",
+      onOpen: function (dlg) {
+        var chapa = $("#nr-op", dlg), kind = $("#nr-kind", dlg);
+        var look = function () { var c = chapa.value.trim(), emp = P2.employee(c); $("#nr-name", dlg).textContent = emp ? emp.name : "—"; $("#nr-cr", dlg).textContent = emp ? emp.cr : "—"; };
+        var actReq = function () { $("#nr-act-g", dlg).classList.toggle("required", kind.value === "external"); };
+        chapa.addEventListener("input", look); kind.addEventListener("change", actReq); actReq();
+      },
       buttons: [{ label: t("action.cancel") }, { label: t("action.save"), cls: "btn-primary", icon: "checkmark", onClick: function (dlg) {
-        var it = items.filter(function (i) { return i.cemb === $("#nr-tool", dlg).value; })[0]; if (!it) return;
-        var chapa = $("#nr-op", dlg).value.trim(), op = P2.operators.filter(function (o) { return o[0] === chapa; })[0] || [chapa || "—", "—", ""];
-        var id = P2.addRequest({ kind: $("#nr-kind", dlg).value, tent: tent, op: op, doc: "OP", docNo: $("#nr-doc", dlg).value.trim() || "1000000000", lines: [{ cemb: it.cemb, desc: it.desc, qty: parseInt($("#nr-qty", dlg).value, 10) || 1, asset: "—" }], assembled: false });
+        var bad = false;
+        var err = function (id, key) { var e = $("#" + id + "-e", dlg); e.hidden = !key; e.textContent = key ? t(key) : ""; $("#" + id + "-g", dlg).classList.toggle("has-error", !!key); if (key) bad = true; };
+        var chapa = $("#nr-op", dlg).value.trim(), docNo = $("#nr-doc", dlg).value.trim(), ext = $("#nr-kind", dlg).value === "external";
+        err("nr-op", chapa ? "" : "p2.rq.err.required"); err("nr-doc", docNo ? "" : "p2.rq.err.required"); err("nr-act", ext && !$("#nr-act", dlg).value.trim() ? "p2.rq.err.activity" : "");
+        if (bad) return false;
+        var it = items.filter(function (i) { return i.cemb === $("#nr-tool", dlg).value; })[0]; if (!it) return false;
+        var bn = $("#nr-banner", dlg);
+        if (loanCheck !== "ok") { bn.innerHTML = '<div class="p2-banner p2-banner-low">' + ic("alert-triangle", true) + "<span>" + t("p2.rq.chk." + loanCheck, { tool: it.cemb }) + "</span></div>"; return false; }
+        bn.innerHTML = "";
+        var emp = P2.employee(chapa), op = [chapa, emp ? emp.name : "—", emp ? emp.area : ""];
+        var id = P2.addRequest({ kind: $("#nr-kind", dlg).value, tent: tent, op: op, cr: emp ? emp.cr : "", doc: $("#nr-dt", dlg).value, docNo: docNo, activity: $("#nr-act", dlg).value.trim(), lines: [{ cemb: it.cemb, desc: it.desc, qty: parseInt($("#nr-qty", dlg).value, 10) || 1, asset: "—" }], assembled: false });
         SH.toast("p2.rq.created", { id: id }, "success"); done();
       } }]
     });
