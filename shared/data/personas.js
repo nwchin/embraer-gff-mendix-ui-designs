@@ -37,7 +37,7 @@
       { key: "nav.locationMap", href: "#location-map", cdu: "D15 by location (inferred, not in the deck)" },
       { key: "nav.labels", href: "#labels", cdu: "D03 / L18 (location labels), L14–L17 (other labels)" }
     ] },
-    // Tools group trimmed to Tool registration for now (Nick, 10 Dec). Removed, to come back: L01 identification, L02 numbering, D21 suppliers, L20 activate/deactivate, D04/D05 tool holders.
+    // Tools group trimmed to Tool registration for now (Nick, 10 Dec). Removed, to come back: L01 identification, L02 numbering, L20 activate/deactivate, D04/D05 tool holders.
     { key: "nav.setupTools", icon: "wrench", href: "#tools", children: [
       { key: "nav.toolRegistration", href: "#tool-registration", cdu: "D02 / L05a, D06 / L06a" },
       { key: "nav.toolHolders", href: "#tool-holders", cdu: "D04", env: "machining" },
@@ -49,6 +49,8 @@
       { key: "nav.loans", href: "#loans", cdu: "L07a, L08a, D08–D11, D12 (tab on tool page), U01 queue (to confirm)" },
       { key: "nav.resharpening", href: "#resharpening", cdu: "D19, D20", env: "machining" }
     ] },
+    // Own item (Nick, 22 Dec): suppliers for resharpening requests, CDU-D21 (not tent-scoped).
+    { key: "nav.suppliers", icon: "handshake-business", href: "#suppliers", cdu: "D21" },
     { key: "nav.stockConsult", icon: "shipment-box", href: "#stock", children: [
       { key: "nav.stockBalance", href: "#stock-balance", cdu: "D15, D16" },
       // D07 Saída de Ferramenta no Estoque: on hold until Embraer confirms the stock-removal workflow (README)
@@ -71,7 +73,7 @@
   }
   var P2_LIVE = {
     "nav.locations": "locations.html", "nav.locationMap": "map.html", "nav.labels": "labels.html",
-    "nav.toolRegistration": "stock-entry.html", "nav.toolHolders": "holders.html", "nav.holderReprint": "holder-reprint.html", "nav.kits": "kits.html",
+    "nav.toolRegistration": "stock-entry.html", "nav.toolHolders": "holders.html", "nav.holderReprint": "holder-reprint.html", "nav.kits": "kits.html", "nav.suppliers": "suppliers.html",
     "nav.loans": "requests.html", "nav.resharpening": "requests.html?tab=sharp", "nav.stockBalance": "stock.html", "nav.transfers": "transfers.html", "nav.movements": "movements.html"
   };
 
