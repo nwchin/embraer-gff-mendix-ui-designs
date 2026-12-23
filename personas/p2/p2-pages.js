@@ -7,7 +7,6 @@
   var $ = U.$, $$ = U.$$, esc = U.esc, ic = U.ic, N = U.n;
   var pages = {};
   var qs = new URLSearchParams(location.search);
-  if (document.body.dataset.p2 === "requests" && qs.get("tab") === "sharp") document.body.dataset.nav = "nav.resharpening";
   var persona = window.GFF_PERSONA("p2");
 
   U.protoReset();
@@ -200,6 +199,7 @@
     var cnt = { avail: 0, loan: 0, maint: 0, deact: 0 };
     assets.forEach(function (a) { cnt[a.status] += a.qty; });
     var shortage = it.flag === "low";
+    var canSharp = it.kind === "tool" && U.tentInfo(it.tent).type === "machining";   /* D19 / D20: resharpening requested from the tool page, machining tents only */
     var canLoan = it.kind !== "kit"; /* CDU-L21: P1 and P2 (P1 acts as P2); P3 has no tool page yet */
     var loanLim = P2.getLoanLimit(it);
     var loanPane = function () {
@@ -222,6 +222,7 @@
         '<div class="gff-page-header-actions">' + U.btn(t("p2.act.printLabel"), "btn-default", "print", 'id="tl-label"') +
         U.btn(t("p2.act.transfer"), "btn-default", "arrows-retweet", 'id="tl-tr"') + U.btn(t("p2.smv.toolLink"), "btn-default", "analytics-bars", 'data-go="movements.html?cemb=' + encodeURIComponent(it.cemb) + '"') +
         (it.kind === "tool" && U.tentInfo(it.tent).type === "machining" ? U.btn(t("p2.tpn.toolLink"), "btn-default", "search", 'data-go="tools-by-pn.html?tool=' + encodeURIComponent(it.cemb) + '"') : "") +
+        (canSharp ? U.btn(t("p2.res.new"), "btn-default", "wrench", 'id="tl-sharp"') : "") +
         (shortage ? (it.requested ? '<span class="gff-status gff-status-info">' + t("p2.requested") + "</span>" : U.btn(t("p2.act.request"), "btn-primary", "shipment-box", 'id="tl-rq"')) : "") + "</div></div>" +
       (shortage ? '<div class="p2-banner p2-banner-low">' + ic("alert-triangle", true) + "<span>" + t("p2.banner.low", { ok: it.ok, min: it.min }) + "</span></div>" : "") +
       '<section class="p2-sumstrip">' +
@@ -230,11 +231,12 @@
         }).join("") + "</section>" +
       '<section class="p2-cols p2-tool-layout">' +
         '<div class="gff-card p2-card p2-card-flush"><div class="mx-tabcontainer p2-tabs"><ul class="mx-tabcontainer-tabs nav nav-tabs" role="tablist">' +
-          [["assets", "p2.assets.title"], ["history", "p2.hist.tab"]].concat(canLoan ? [["loan", "p2.loan.tab"]] : []).map(function (x) {
+          [["assets", "p2.assets.title"], ["history", "p2.hist.tab"]].concat(canLoan ? [["loan", "p2.loan.tab"]] : []).concat(canSharp ? [["sharp", "p2.res.tab"]] : []).map(function (x) {
             return '<li role="presentation" class="' + (toolTab === x[0] ? "active" : "") + '"><a href="#" role="tab" aria-selected="' + (toolTab === x[0]) + '" data-tab="' + x[0] + '">' + t(x[1]) + "</a></li>";
           }).join("") + '</ul><div class="mx-tabcontainer-content tab-content">' +
           '<div class="tab-pane mx-tabcontainer-pane' + (toolTab === "assets" ? " active" : "") + '" role="tabpanel" data-pane="assets"><div id="dg-assets"></div></div>' +
           '<div class="tab-pane mx-tabcontainer-pane' + (toolTab === "history" ? " active" : "") + '" role="tabpanel" data-pane="history"><p class="p2-sub p2-pad p2-hist-note">' + t(it.kind === "kit" ? "p2.hist.noteKit" : it.numbered ? "p2.hist.noteAsset" : "p2.hist.noteQty") + '</p><div id="dg-history"></div></div>' +
+        (canSharp ? '<div class="tab-pane mx-tabcontainer-pane' + (toolTab === "sharp" ? " active" : "") + '" role="tabpanel" data-pane="sharp"><p class="p2-sub p2-pad p2-hist-note">' + t("p2.res.sub") + '</p><div id="dg-sharp"></div></div>' : "") +
         (canLoan ? '<div class="tab-pane mx-tabcontainer-pane' + (toolTab === "loan" ? " active" : "") + '" role="tabpanel" data-pane="loan">' + loanPane() + "</div>" : "") +
         "</div></div></div>" +
         '<div class="p2-stack">' +
@@ -341,6 +343,19 @@
         { id: "cond", title: t("p2.hist.condShort"), width: "minmax(92px, .6fr)", custom: true, sort: function (r) { return r.cond; }, cell: function (r) {
           return r.cond === "damaged" ? '<span class="gff-status gff-status-danger">' + t("p2.hist.damaged") + "</span>" : r.cond === "ok" ? t("p2.hist.ok") : "—"; } }
       ].filter(Boolean) });
+    if (canSharp) {
+      GFF_GRID.mount($("#dg-sharp", page), { id: "sharp-" + it.cemb, rows: P2.sharpening(it.tent).filter(function (r) { return r.cemb === it.cemb; }), rowKey: function (r) { return r.id; }, emptyKey: "p2.res.empty",
+        topEnd: function () { return U.btn(t("p2.res.new"), "btn-primary", "add-circle", 'id="rq-sharp"'); },
+        onRender: function (root) { var b = $("#rq-sharp", root); if (b) b.addEventListener("click", function () { toolTab = "sharp"; sharpModal(it.tent, again, it); }); },
+        columns: [
+          { id: "id", title: t("p2.col.request"), width: "minmax(90px, .5fr)", sort: function (r) { return r.id; }, cell: function (r) { return '<span class="gff-code">' + r.id + "</span>"; } },
+          { id: "what", title: t("p2.rq.sharpItem"), width: "minmax(160px, 1fr)", sort: function (r) { return r.what; }, cell: function (r) { return esc(r.what); } },
+          { id: "qty", title: t("p2.col.qty"), align: "right", width: "minmax(64px, .3fr)", sort: function (r) { return r.qty; }, cell: function (r) { return r.qty; } },
+          { id: "at", title: t("p2.rq.date"), width: "minmax(96px, .6fr)", sort: function (r) { return r.at; }, cell: function (r) { return U.d(r.at); } },
+          { id: "st", title: t("p2.col.status"), width: "minmax(130px, .7fr)", custom: true, cell: function (r) { return '<span class="gff-status gff-status-' + (r.status === "D" ? "success" : "info") + '">' + t("p2.rq.sharp." + r.status) + "</span>"; } }
+        ] });
+      $("#tl-sharp", page).addEventListener("click", function () { toolTab = "sharp"; sharpModal(it.tent, again, it); });
+    }
     if ($("#ln-qty", page)) {
       var lq = $("#ln-qty", page), lw = $("#ln-warn", page), ls = $("#ln-save", page);
       var lchk = function () {
@@ -639,13 +654,6 @@
     paint();
   };
   // prototype control: SAP lookup response (failure state lives behind the bar, not in the flow)
-  if (document.body.dataset.p2 === "requests") {
-    var loanLab = document.createElement("label"); loanLab.className = "gff-proto-check";
-    loanLab.innerHTML = '<span data-i18n="proto.p2.loanCheck"></span><select class="gff-proto-select" id="gff-proto-loan">' + ["ok", "e01", "e03", "e04", "e05"].map(function (k) { return '<option value="' + k + '" data-i18n="proto.p2.loan.' + k + '"></option>'; }).join("") + "</select>";
-    loanLab.querySelector("select").addEventListener("change", function (e) { loanCheck = e.target.value; });
-    SH.addProtoControl(loanLab);
-  }
-
   if (document.body.dataset.p2 === "entry") {
     var lab = document.createElement("label"); lab.className = "gff-proto-check";
     lab.innerHTML = '<span data-i18n="proto.p2.sap"></span><select class="gff-proto-select" id="gff-proto-sap"><option value="found" data-i18n="proto.p2.sapFound"></option><option value="notfound" data-i18n="proto.p2.sapMiss"></option></select>';
@@ -956,143 +964,14 @@
   };
 
 
-  /* ------------------------------------------------------------------ Requests (L07 · L08 · D08–D11 · D19/D20) */
-  var rq = { tab: qs.get("tab") === "sharp" ? "sharp" : "requests" };
-  pages.requests = function (page) {
-    var tent = U.tent(), info = U.tentInfo(tent), mach = info.type === "machining", again = function () { pages.requests(page); I.apply(page); };
-    if (rq.tab === "sharp" && !mach) rq.tab = "requests";
-    var reqs = P2.requests(tent), sharp = mach ? P2.sharpening(tent) : [];
-    var cnt = { L: reqs.filter(function (r) { return r.status === "L"; }).length, E: reqs.filter(function (r) { return r.status === "E"; }).length, late: reqs.filter(function (r) { return r.late > 0; }).length };
-    var tabs = [["requests", "p2.rq.tab.requests"]].concat(mach ? [["sharp", "p2.rq.tab.sharp"]] : []);
-    page.innerHTML = U.header("CDU-L07 · L08 · " + (mach ? "D08–D11 · D19 · D20" : ""), t("nav.requestMgmt"),
-        U.btn(t("p2.rq.new"), "btn-primary", "add-circle", 'id="rq-new"'), t("p2.rq.sub")) +
-      '<section class="p2-kpis p2-kpis-3">' + [["L", "p2.rq.st.L", "info"], ["E", "p2.rq.st.E", "info"], ["late", "p2.rq.lateN", "danger"]].map(function (x) {
-        return '<div class="p2-stat"><div class="p2-stat-head"><span>' + t(x[1]) + '</span></div><div class="p2-stat-value p2-stat-n">' + cnt[x[0]] + "</div></div>"; }).join("") + "</section>" +
-      '<div class="gff-card p2-card p2-card-flush"><div class="mx-tabcontainer p2-tabs"><ul class="mx-tabcontainer-tabs nav nav-tabs" role="tablist">' +
-        tabs.map(function (x) { return '<li role="presentation" class="' + (rq.tab === x[0] ? "active" : "") + '"><a href="#" role="tab" aria-selected="' + (rq.tab === x[0]) + '" data-tab="' + x[0] + '">' + t(x[1]) + "</a></li>"; }).join("") +
-        '</ul><div class="mx-tabcontainer-content tab-content"><div class="tab-pane mx-tabcontainer-pane active" role="tabpanel"><div id="dg-rq"></div></div></div></div></div>';
-
-    var act = function (r) {
-      if (r.status === "L" || (r.status === "S" && r.part)) return U.btn(t(mach && r.assembled ? "p2.rq.checkoutAsm" : "p2.rq.checkout"), "btn-primary p2-sm", "arrow-right", 'data-rq="' + r.id + '" data-do="out"');
-      if (r.status === "E") return U.btn(t("p2.rq.return"), "btn-default p2-sm", "undo", 'data-rq="' + r.id + '" data-do="back"');
-      return "";
-    };
-    var bind = function (root) {
-      $$("[data-rq]", root).forEach(function (b) { b.addEventListener("click", function () { requestFlow(P2.requests(tent).filter(function (r) { return r.id === b.dataset.rq; })[0], b.dataset.do, again, mach); }); });
-    };
-    if (rq.tab === "requests") {
-      GFF_GRID.mount($("#dg-rq", page), { id: "requests", rows: reqs, rowKey: function (r) { return r.id; }, emptyKey: "p2.rq.empty", onRender: bind,
-        filters: [
-          { type: "text", placeholder: t("p2.hist.search"), text: function (r) { return [r.id, r.docNo, r.op[0], r.op[1]].concat(r.lines.map(function (l) { return l.cemb + " " + l.desc; })).join(" "); } },
-          { type: "dropdown", label: t("p2.col.status"), options: ["S", "L", "E", "D"].map(function (k) { return { value: k, label: t("p2.rq.st." + k) }; }).concat([{ value: "late", label: t("p2.hist.late") }]),
-            match: function (r, v) { return v === "late" ? r.late > 0 : r.status === v; } }
-        ],
-        columns: [
-          { id: "id", title: t("p2.col.request"), width: "minmax(104px, .6fr)", sort: function (r) { return r.id; }, cell: function (r) { return '<span class="gff-code">' + r.id + "</span>"; } },
-          { id: "kind", title: t("p2.hist.kindShort"), width: "minmax(96px, .6fr)", sort: function (r) { return r.kind; }, cell: function (r) { return t("p2.loan." + r.kind); } },
-          { id: "op", title: t("p2.hist.user"), width: "minmax(150px, 1.1fr)", wrap: true, sort: function (r) { return r.op[1]; }, cell: function (r) { return '<span class="gff-code">' + r.op[0] + "</span> · " + esc(r.op[1]); } },
-          { id: "doc", title: "OP/OM", width: "minmax(116px, .7fr)", sort: function (r) { return r.docNo; }, cell: function (r) { return '<span class="gff-code">' + r.docNo + "</span>"; } },
-          { id: "items", title: t("p2.rq.items"), width: "minmax(220px, 1.6fr)", wrap: true, cell: function (r) { return r.lines.map(function (l) { return '<span class="gff-code">' + l.cemb + "</span> " + esc(l.desc) + " ×" + l.qty; }).join("<br>"); } },
-          { id: "at", title: t("p2.rq.date"), width: "minmax(96px, .6fr)", sort: function (r) { return r.at; }, cell: function (r) { return U.d(r.at); } },
-          { id: "st", title: t("p2.col.status"), width: "minmax(150px, .8fr)", custom: true, sort: function (r) { return r.status; }, cell: function (r) {
-            return '<span class="gff-status gff-status-' + ({ S: "neutral", L: "warning", E: "info", D: "success" }[r.status]) + '">' + t("p2.rq.st." + r.status) + "</span>" + (r.late ? ' <span class="gff-status gff-status-danger">' + r.late + " d</span>" : ""); } },
-          { id: "act", title: "", width: "minmax(150px, .8fr)", custom: true, cell: act }
-        ] });
-    } else {
-      GFF_GRID.mount($("#dg-rq", page), { id: "sharp", rows: sharp, rowKey: function (r) { return r.id; }, emptyKey: "p2.rq.empty",
-        topEnd: function () { return U.btn(t("p2.rq.sharpNew"), "btn-primary", "add-circle", 'id="rq-sharp"'); },
-        onRender: function (root) { var b = $("#rq-sharp", root); if (b) b.addEventListener("click", function () { sharpModal(tent, again); }); },
-        columns: [
-          { id: "id", title: t("p2.col.request"), width: "minmax(90px, .5fr)", sort: function (r) { return r.id; }, cell: function (r) { return '<span class="gff-code">' + r.id + "</span>"; } },
-          { id: "cemb", title: t("p2.tool"), width: "minmax(240px, 1.6fr)", wrap: true, sort: function (r) { return r.cemb; }, cell: function (r) { return '<span class="gff-code">' + r.cemb + "</span> " + esc(r.desc); } },
-          { id: "what", title: t("p2.rq.sharpItem"), width: "minmax(160px, 1fr)", sort: function (r) { return r.what; }, cell: function (r) { return esc(r.what); } },
-          { id: "qty", title: t("p2.col.qty"), align: "right", width: "minmax(64px, .3fr)", sort: function (r) { return r.qty; }, cell: function (r) { return r.qty; } },
-          { id: "at", title: t("p2.rq.date"), width: "minmax(96px, .6fr)", sort: function (r) { return r.at; }, cell: function (r) { return U.d(r.at); } },
-          { id: "st", title: t("p2.col.status"), width: "minmax(130px, .7fr)", custom: true, cell: function (r) { return '<span class="gff-status gff-status-' + (r.status === "D" ? "success" : "info") + '">' + t("p2.rq.sharp." + r.status) + "</span>"; } }
-        ] });
-    }
-    $$("[data-tab]", page).forEach(function (a) { a.addEventListener("click", function (e) { e.preventDefault(); rq.tab = a.dataset.tab; again(); }); });
-    $("#rq-new", page).addEventListener("click", function () { newRequestModal(tent, again); });
-  };
-
-  /* D08/D10 retirar · D09/D11 devolver: pick the request's tools, optional note, save */
-  function requestFlow(r, what, done, mach) {
-    if (!r) return;
-    var out = what === "out";
-    U.modal({
-      icon: out ? "arrow-right" : "undo", title: t(out ? "p2.rq.checkoutTitle" : "p2.rq.returnTitle") + " · " + r.id,
-      body: '<p class="p2-modal-lead"><span class="gff-code">' + r.op[0] + "</span> · " + esc(r.op[1]) + " · OP/OM <span class=\"gff-code\">" + r.docNo + "</span>" +
-        (mach ? '<br><span class="text-muted">' + t(r.assembled ? "p2.rq.assembled" : "p2.rq.loose") + "</span>" : "") + "</p>" +
-        '<ul class="p2-rq-lines">' + r.lines.map(function (l, i) {
-          return '<li><label class="mx-checkbox"><input type="checkbox" checked data-ln="' + i + '"> <span class="gff-code">' + l.cemb + "</span> " + esc(l.desc) + " ×" + l.qty + "</label></li>"; }).join("") + "</ul>" +
-        '<div class="mx-textbox form-group no-columns"><label class="control-label" for="rq-obs">' + t("p2.transfer.note") + '</label><input class="form-control" id="rq-obs" type="text" placeholder="' + t("p2.optional") + '"></div>',
-      buttons: [{ label: t("action.cancel") }, { label: t("action.save"), cls: "btn-primary", icon: "checkmark", onClick: function () {
-        if (out && r.part) r.lines.forEach(function (l) { P2.addUsage({ tent: r.tent, cemb: l.cemb, part: r.part.pn, op: r.part.op, rev: r.part.rev, wc: r.part.wc, cr: r.part.cr, user: "152877", at: P2.today.toISOString().slice(0, 10), request: r.id }); });   // D14 history record
-        P2.setRequestStatus(r.id, out ? "E" : "D"); SH.toast(out ? "p2.rq.doneOut" : "p2.rq.doneBack", { id: r.id }, "success"); done();
-      } }]
-    });
-  }
-  /* L07a Solicitar Empréstimo (tent pre-filled from the scope; one tool line, prototype keeps it simple).
-     Employee lookup shows name + cost center (P05). The loan check (E01, E03, E04, E05) is mocked: prototype-bar "Verificação do empréstimo" picks the answer. */
-  var loanCheck = "ok";
-  function newRequestModal(tent, done) {
-    var items = P2.items(tent).filter(function (i) { return i.kind === "tool"; }), mach = U.tentInfo(tent).type === "machining", partDoc = null;
-    var req = ' <span class="p2-req">*</span>';
-    var field = function (id, label, input, required) { return '<div class="form-group no-columns' + (required ? " required" : "") + '" id="' + id + '-g"><label class="control-label" for="' + id + '">' + label + "</label>" + input + '<div class="has-error-text text-danger" id="' + id + '-e" hidden></div></div>'; };
-    U.modal({
-      icon: "add-circle", wide: true, title: t("p2.rq.new"),
-      body: '<div id="nr-banner"></div>' +
-        '<div class="p2-tr-row"><div class="form-group no-columns"><label class="control-label">' + t("p2.tent") + "</label>" + U.tentReadonly() + "</div>" +
-        field("nr-kind", t("p2.rq.type"), '<select class="form-control" id="nr-kind">' + ["kit", "maint", "internal", "external"].map(function (k) { return '<option value="' + k + '">' + t("p2.loan." + k) + "</option>"; }).join("") + "</select>", true) + "</div>" +
-        '<div class="p2-tr-row p2-nr-emp">' + field("nr-op", t("p2.rq.badge"), '<input class="form-control gff-code" id="nr-op" inputmode="numeric" placeholder="267623">', true) +
-        '<div class="form-group no-columns p2-grow"><label class="control-label">' + t("p2.rq.employee") + '</label><div class="form-control-static" id="nr-name">—</div></div>' +
-        '<div class="form-group no-columns"><label class="control-label">' + t("p2.rq.cr") + '</label><div class="form-control-static gff-code" id="nr-cr">—</div></div></div>' +
-        '<div class="p2-tr-row">' + field("nr-dt", t("p2.rq.docType"), '<select class="form-control" id="nr-dt"><option>OP</option><option>OM</option></select>', true) +
-        field("nr-doc", t("p2.rq.docNo"), '<input class="form-control gff-code" id="nr-doc" placeholder="10XXXXXXXX">', true) +
-        field("nr-act", t("p2.rq.activity"), '<input class="form-control" id="nr-act">', false) + "</div>" +
-        (mach ? '<div class="p2-tr-row p2-nr-part">' + '<div class="form-group no-columns"><label class="control-label">' + t("p2.tpn.part") + '</label><div class="form-control-static gff-code" id="nr-part">—</div></div>' +
-          field("nr-pop", t("p2.tpn.op"), '<select class="form-control" id="nr-pop" disabled></select>', false) +
-          '<div class="form-group no-columns"><label class="control-label">' + t("p2.tpn.rev") + '</label><div class="form-control-static gff-code" id="nr-prev">—</div></div>' +
-          '<div class="form-group no-columns"><label class="control-label">' + t("p2.tpn.wc") + '</label><div class="form-control-static gff-code" id="nr-pwc">—</div></div></div>' : "") +
-        '<div class="p2-tr-row">' + field("nr-tool", t("p2.tool"), '<select class="form-control" id="nr-tool">' + items.map(function (i) { return '<option value="' + i.cemb + '">' + i.cemb + " · " + esc(i.desc) + "</option>"; }).join("") + "</select>", true).replace('class="form-group no-columns required"', 'class="form-group no-columns required p2-grow"') +
-        field("nr-qty", t("p2.qty"), '<input class="form-control" id="nr-qty" type="number" min="1" value="1">', true) + "</div>",
-      onOpen: function (dlg) {
-        var chapa = $("#nr-op", dlg), kind = $("#nr-kind", dlg);
-        var look = function () { var c = chapa.value.trim(), emp = P2.employee(c); $("#nr-name", dlg).textContent = emp ? emp.name : "—"; $("#nr-cr", dlg).textContent = emp ? emp.cr : "—"; };
-        var actReq = function () { $("#nr-act-g", dlg).classList.toggle("required", kind.value === "external"); };
-        chapa.addEventListener("input", look); kind.addEventListener("change", actReq); actReq();
-        if (mach) {   // OP/OM lookup (mock SAP routing): part PN, operation list, revision and work center follow the chosen operation
-          var sel = $("#nr-pop", dlg), showOp = function () { var o = partDoc && partDoc.ops[sel.selectedIndex]; $("#nr-prev", dlg).textContent = o ? o[1] : "—"; $("#nr-pwc", dlg).textContent = o ? o[2] : "—"; };
-          var lookDoc = function () {
-            partDoc = P2.partFromDoc($("#nr-doc", dlg).value); $("#nr-part", dlg).textContent = partDoc ? partDoc.pn : "—";
-            sel.innerHTML = partDoc ? partDoc.ops.map(function (o) { return "<option>" + o[0] + "</option>"; }).join("") : ""; sel.disabled = !partDoc; showOp();
-          };
-          $("#nr-doc", dlg).addEventListener("input", lookDoc); sel.addEventListener("change", showOp);
-        }
-      },
-      buttons: [{ label: t("action.cancel") }, { label: t("action.save"), cls: "btn-primary", icon: "checkmark", onClick: function (dlg) {
-        var bad = false;
-        var err = function (id, key) { var e = $("#" + id + "-e", dlg); e.hidden = !key; e.textContent = key ? t(key) : ""; $("#" + id + "-g", dlg).classList.toggle("has-error", !!key); if (key) bad = true; };
-        var chapa = $("#nr-op", dlg).value.trim(), docNo = $("#nr-doc", dlg).value.trim(), ext = $("#nr-kind", dlg).value === "external";
-        err("nr-op", chapa ? "" : "p2.rq.err.required"); err("nr-doc", docNo ? "" : "p2.rq.err.required"); err("nr-act", ext && !$("#nr-act", dlg).value.trim() ? "p2.rq.err.activity" : "");
-        if (bad) return false;
-        var it = items.filter(function (i) { return i.cemb === $("#nr-tool", dlg).value; })[0]; if (!it) return false;
-        var bn = $("#nr-banner", dlg);
-        if (loanCheck !== "ok") { bn.innerHTML = '<div class="p2-banner p2-banner-low">' + ic("alert-triangle", true) + "<span>" + t("p2.rq.chk." + loanCheck, { tool: it.cemb }) + "</span></div>"; return false; }
-        bn.innerHTML = "";
-        var emp = P2.employee(chapa), op = [chapa, emp ? emp.name : "—", emp ? emp.area : ""];
-        var id = P2.addRequest({ kind: $("#nr-kind", dlg).value, tent: tent, op: op, cr: emp ? emp.cr : "", doc: $("#nr-dt", dlg).value, docNo: docNo, activity: $("#nr-act", dlg).value.trim(), lines: [{ cemb: it.cemb, desc: it.desc, qty: parseInt($("#nr-qty", dlg).value, 10) || 1, asset: "—" }], assembled: false,
-          part: mach && partDoc ? (function () { var o = partDoc.ops[$("#nr-pop", dlg).selectedIndex]; return { pn: partDoc.pn, op: o[0], rev: o[1], wc: o[2], cr: o[3] }; })() : null });
-        SH.toast("p2.rq.created", { id: id }, "success"); done();
-      } }]
-    });
-  }
+  /* Requests (L07 · L08 · D08–D11) now live in requests.html / request.html / return.html / transfer.html / new-request.html:
+     the P6 request screens in coordinator mode (personas/p6/kiosk.js). Resharpening (D19 · D20) is requested from the tool page. */
   /* D19 Solicitar Reafiação · D20 itens de reafiação (machining tents) */
-  function sharpModal(tent, done) {
-    var items = P2.items(tent).filter(function (i) { return i.kind === "tool"; });
+  function sharpModal(tent, done, fixed) {
+    var items = P2.items(tent).filter(function (i) { return i.kind === "tool" && (!fixed || i.cemb === fixed.cemb); });
     U.modal({
       icon: "add-circle", title: t("p2.rq.sharpNew"),
-      body: '<div class="mx-dropdown form-group no-columns"><label class="control-label" for="sh-tool">' + t("p2.tool") + '</label><select class="form-control" id="sh-tool">' + items.map(function (i) { return '<option value="' + i.cemb + '">' + i.cemb + " · " + esc(i.desc) + "</option>"; }).join("") + "</select></div>" +
+      body: '<div class="mx-dropdown form-group no-columns"><label class="control-label" for="sh-tool">' + t("p2.tool") + '</label><select class="form-control" id="sh-tool"' + (fixed ? " disabled" : "") + ">" + items.map(function (i) { return '<option value="' + i.cemb + '">' + i.cemb + " · " + esc(i.desc) + "</option>"; }).join("") + "</select></div>" +
         '<div class="mx-dropdown form-group no-columns"><label class="control-label" for="sh-what">' + t("p2.rq.sharpItem") + '</label><select class="form-control" id="sh-what">' + P2.sharpItems.map(function (x) { return "<option>" + x + "</option>"; }).join("") + "</select></div>" +
         '<div class="mx-textbox form-group no-columns p2-narrow"><label class="control-label" for="sh-qty">' + t("p2.qty") + '</label><input class="form-control" id="sh-qty" type="number" min="1" value="1"></div>',
       buttons: [{ label: t("action.cancel") }, { label: t("action.save"), cls: "btn-primary", icon: "checkmark", onClick: function (dlg) {

@@ -193,6 +193,11 @@
     "p2.labels.ruleLoc": ["Uma etiqueta por local (CDU-L18).", "One label per location (CDU-L18)."],
     "p2.print.title": ["Etiquetas para impressão", "Labels to print"], "p2.print.send": ["Enviar para impressora", "Send to printer"], "p2.print.hint": ["{n} etiqueta(s) serão enviadas à impressora da tenda.", "{n} label(s) will be sent to the tent printer."],
 
+    /* Resharpening on the tool page (D19 / D20) */
+    "p2.res.title": ["Reafiação", "Resharpening"], "p2.res.tab": ["Reafiação", "Resharpening"],
+    "p2.res.sub": ["Pedidos de reafiação desta ferramenta.", "Resharpening requests for this tool."],
+    "p2.res.new": ["Solicitar reafiação", "Request resharpening"], "p2.res.empty": ["Nenhum pedido de reafiação para esta ferramenta.", "No resharpening requests for this tool."],
+
     "p2.toast.saved": ["Registro salvo.", "Record saved."], "p2.toast.deleted": ["Local excluído.", "Location deleted."], "p2.toast.moved": ["{n} movido(s) para {loc}.", "{n} moved to {loc}."],
     "p2.toast.transferred": ["{n} un. transferida(s) para {tent}.", "{n} pcs transferred to {tent}."], "p2.toast.requested": ["Reposição de {cemb} solicitada.", "Replenishment of {cemb} requested."],
     "p2.toast.printed": ["{n} etiqueta(s) enviada(s) à impressora.", "{n} label(s) sent to the printer."], "p2.toast.exported": ["Exportação para Excel iniciada.", "Excel export started."],

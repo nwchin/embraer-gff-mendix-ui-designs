@@ -258,8 +258,9 @@
   function find(no) { return state.requests.filter(function (r) { return r.no === no; })[0]; }
   function login(badge) { state.user = badge; save(); }
   function logout() { state.user = null; save(); }
-  function returnItems(nos, checked) {
+  function returnItems(nos, checked, keepOpen) {
     // checked: { "<reqNo>|<toolNo>": "rfid"|"manual" }
+    // keepOpen (tent desk, P2/P1): items not checked stay out on loan instead of being reported missing (FOE)
     var now = new Date().toISOString(), missingTotal = 0, returnedTotal = 0, foeNo = null;
     nos.forEach(function (no) {
       var r = find(no); if (!r) return;
@@ -268,7 +269,7 @@
         if (i.st !== "E") return;
         var how = checked[no + "|" + i.toolNo];
         if (how) { i.st = "D"; i.at = now; i.how = how; ret++; }
-        else { i.st = "F"; i.at = now; miss++; }
+        else if (!keepOpen) { i.st = "F"; i.at = now; miss++; }
       });
       returnedTotal += ret; missingTotal += miss;
       if (miss) {
@@ -276,6 +277,8 @@
         r.foe = foeNo;
         if (ret) r.history.push({ k: "partial", at: now, n: ret });
         r.history.push({ k: "foe", at: now, no: foeNo, n: miss });
+      } else if (r.items.some(function (i) { return i.st === "E"; })) {
+        if (ret) r.history.push({ k: "partial", at: now, n: ret });   // desk return of part of the request: the rest stays open
       } else {
         r.closedAt = now;
         r.history.push({ k: "closed", at: now });
@@ -297,6 +300,7 @@
     save();
   }
   function create(data) {
+    var owner = data.owner || state.user;
     var now = Date.now();
     var no = String(state.reqSeq++);
     var list = [];
@@ -305,10 +309,10 @@
       else if (looseTools[code]) list.push(loose(code));
     });
     var due = data.dueAt ? new Date(data.dueAt).getTime() : now + 8 * HOUR;
-    var r = { no: no, owner: state.user, type: data.type, docType: data.docType, docNo: data.docNo, activity: data.activity || "",
+    var r = { no: no, owner: owner, type: data.type, docType: data.docType, docNo: data.docNo, activity: data.activity || "",
       operation: data.operation || "", revision: data.revision || "", partPn: data.partPn || "",
-      loanAt: new Date(now).toISOString(), dueAt: new Date(due).toISOString(), items: list, createdBy: state.user,
-      history: [{ k: "created", at: new Date(now).toISOString(), by: state.user }] };
+      loanAt: new Date(now).toISOString(), dueAt: new Date(due).toISOString(), items: list, createdBy: data.createdBy || owner,
+      history: [{ k: "created", at: new Date(now).toISOString(), by: data.createdBy || owner }] };
     state.requests.unshift(r);
     save();
     return r;

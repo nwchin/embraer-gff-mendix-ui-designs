@@ -45,10 +45,9 @@
     ] },
     // One Kits item (Nick, 21 Dec): accordion list of kits, with Register new kit and open/edit inside the flow.
     { key: "nav.kits", icon: "blocks", href: "#kits", cdu: "L04, L10" },
-    { key: "nav.requestMgmt", icon: "user-neutral-sync", href: "#requests", children: [
-      { key: "nav.loans", href: "#loans", cdu: "L07a, L08a, D08–D11, D12 (tab on tool page), U01 queue (to confirm)" },
-      { key: "nav.resharpening", href: "#resharpening", cdu: "D19, D20", env: "machining" }
-    ] },
+    // One Requests item (Nick, 23 Dec): the P6 request screens served from the tent desk (all requests, new, return, change owner).
+    // Resharpening (D19/D20) moved to the tool page under Stock balance.
+    { key: "nav.loans", icon: "user-neutral-sync", href: "#loans", cdu: "L07a, L08a, D08–D11, D12 (tab on tool page), U01 queue (to confirm)" },
     // Own item (Nick, 22 Dec): suppliers for resharpening requests, CDU-D21 (not tent-scoped).
     { key: "nav.suppliers", icon: "handshake-business", href: "#suppliers", cdu: "D21" },
     { key: "nav.stockConsult", icon: "shipment-box", href: "#stock", children: [
@@ -73,7 +72,7 @@
   var P2_LIVE = {
     "nav.locations": "locations.html", "nav.locationMap": "map.html", "nav.labels": "labels.html",
     "nav.toolRegistration": "stock-entry.html", "nav.toolHolders": "holders.html", "nav.holderReprint": "holder-reprint.html", "nav.kits": "kits.html", "nav.suppliers": "suppliers.html",
-    "nav.loans": "requests.html", "nav.resharpening": "requests.html?tab=sharp", "nav.stockBalance": "stock.html", "nav.transfers": "transfers.html", "nav.movements": "movements.html", "nav.toolsByPn": "tools-by-pn.html"
+    "nav.loans": "requests.html", "nav.stockBalance": "stock.html", "nav.transfers": "transfers.html", "nav.movements": "movements.html", "nav.toolsByPn": "tools-by-pn.html"
   };
 
   // P1 acts as P2 (and P3): same screens, reached through personas/p2/. "@" hrefs are relative to the prototype root. The shell keeps the P1 menu on those pages (see gff-shell "actAs").

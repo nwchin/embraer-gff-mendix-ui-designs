@@ -20,6 +20,9 @@
   var params = new URLSearchParams(window.location.search);
   // Scripts run in <head>, before <body> exists, so the page comes from the file name
   var file = (window.location.pathname.split("/").pop() || "index.html").toLowerCase();
+  // Coordinator mode: the same screens served from personas/p2/ (P2, and P1 acting as P2). A desk operator coordinates the
+  // tent's requests centrally instead of a self-managed kiosk: no sign-in, every request of the tent, return/transfer on behalf of the employee.
+  var COORD = window.location.pathname.indexOf("/personas/p2/") >= 0;
   var page = { "index.html": "login", "requests.html": "list", "request.html": "detail", "return.html": "return", "transfer.html": "transfer", "new-request.html": "new" }[file] || "login";
 
   function initials(name) { return name.split(/\s+/).filter(Boolean).slice(0, 2).map(function (s) { return s[0]; }).join("").toUpperCase(); }
@@ -124,7 +127,7 @@
   }
 
   // --- Guard: every page but login needs a signed-in operator -------------
-  if (page !== "login" && !me()) { go("index.html"); return; }
+  if (!COORD && page !== "login" && !me()) { go("index.html"); return; }
 
   // ==========================================================================
   // LOGIN
@@ -222,9 +225,10 @@
   }
 
   // Every signed-in page
-  addCommonProto();
+  if (COORD) S.addProtoControl(protoBtn("proto.p6.reset", function () { P6.reset(); window.location.reload(); }));
+  else addCommonProto();
   document.addEventListener("DOMContentLoaded", function () {
-    sessionTimer();
+    if (!COORD) sessionTimer();
     var msg = P6.flash();
     if (msg) setTimeout(function () { S.toast(msg.key, msg.vars, msg.tone || "success"); }, 250);
   });
@@ -233,7 +237,7 @@
   // LIST
   // ==========================================================================
   if (page === "list") {
-    var ui = P6.state.ui || (P6.state.ui = { status: "open", owner: "mine" });
+    var ui = COORD ? (P6.state.coord || (P6.state.coord = { status: "open", owner: "all" })) : (P6.state.ui || (P6.state.ui = { status: "open", owner: "mine" }));
     var selected = {};
     var query = ui.q || "";
 
@@ -243,21 +247,21 @@
         if (ui.status === "open" ? !open : open) return false;
         if (ui.owner === "mine" && r.owner !== me()) return false;
         var q = query.trim().toLowerCase();
-        if (q && (r.no + " " + r.docNo).toLowerCase().indexOf(q) < 0) return false;
+        if (q) { var o = P6.op(r.owner) || {}; if ((r.no + " " + r.docNo + " " + r.owner + " " + (o.name || "")).toLowerCase().indexOf(q) < 0) return false; }
         return true;
       }).sort(function (a, b) {
         // mine first, then problems first, then newest
         var rank = { foe: 0, overdue: 1, partial: 2, open: 3, closed: 4 };
-        if ((a.owner === me()) !== (b.owner === me())) return a.owner === me() ? -1 : 1;
+        if (!COORD && (a.owner === me()) !== (b.owner === me())) return a.owner === me() ? -1 : 1;
         if (rank[P6.status(a)] !== rank[P6.status(b)]) return rank[P6.status(a)] - rank[P6.status(b)];
         return new Date(b.loanAt) - new Date(a.loanAt);
       });
     }
     // Any open request with items still out can be ticked: mine to return, a peer's to take over (pull model)
     function selectable(r) { return P6.isOpen(r) && P6.counts(r).out > 0; }
-    function isMine(no) { var r = P6.find(no); return !!r && r.owner === me(); }
+    function isMine(no) { if (COORD) return true; var r = P6.find(no); return !!r && r.owner === me(); }
     // the group the "select all" box acts on: my own when filtered to Mine, colleagues' on Whole tent
-    function inGroup(r) { return ui.owner === "mine" ? r.owner === me() : r.owner !== me(); }
+    function inGroup(r) { return COORD || (ui.owner === "mine" ? r.owner === me() : r.owner !== me()); }
     function selNos() { return Object.keys(selected).filter(function (k) { return selected[k]; }); }
     function count(status, owner) {
       return P6.state.requests.filter(function (r) {
@@ -272,7 +276,7 @@
 
     function rowHtml(r) {
       var st = P6.status(r), c = P6.counts(r), o = P6.op(r.owner) || { name: r.owner, area: "" };
-      var mine = r.owner === me(), can = selectable(r);
+      var mine = COORD || r.owner === me(), can = selectable(r);
       var tone = st === "foe" ? "tone-danger" : st === "overdue" ? "tone-warning" : st === "closed" ? "tone-neutral" : "";
       var od = overdueText(r);
       var due = st === "closed" ? t("list.closedAt", { t: fmt(r.closedAt) }) : od || t("list.dueIn", { t: fmt(r.dueAt) });
@@ -284,7 +288,7 @@
       return '<li class="mx-listview-item ' + tone + (mine ? "" : " is-other") + (selected[r.no] ? " is-selected" : "") + '" data-open="' + r.no + '" tabindex="0" role="link" aria-label="' + esc(t("list.open", { no: r.no })) + '">' +
         check +
         '<div><span class="gff-cell-main gff-code">' + r.no + '</span><span class="gff-cell-sub">' + esc(kitSummary(r)) + "</span></div>" +
-        '<div><span class="gff-cell-label">' + t("f.owner") + '</span><span class="gff-cell-main">' + esc(o.name) + (mine ? '<span class="gff-you">' + t("list.you") + "</span>" : "") + '</span><span class="gff-cell-sub"><span class="gff-code">' + r.owner + "</span> · " + esc(o.area) + "</span></div>" +
+        '<div><span class="gff-cell-label">' + t("f.owner") + '</span><span class="gff-cell-main">' + esc(o.name) + (mine && !COORD ? '<span class="gff-you">' + t("list.you") + "</span>" : "") + '</span><span class="gff-cell-sub"><span class="gff-code">' + r.owner + "</span> · " + esc(o.area) + "</span></div>" +
         '<div class="gff-col-hide-md"><span class="gff-cell-label">' + t("f.document") + '</span><span class="gff-cell-main"><span class="gff-code">' + esc(r.docType) + " " + esc(r.docNo) + '</span></span><span class="gff-cell-sub">' + t("type." + r.type) + "</span></div>" +
         '<div class="gff-col-hide-md"><span class="gff-cell-label">' + t("f.loanDate") + '</span><span class="gff-cell-main">' + fmt(r.loanAt) + '</span><span class="gff-cell-sub' + (od && st !== "closed" ? " text-danger" : "") + '">' + due + "</span></div>" +
         '<div><div class="gff-ratio' + (c.missing ? " has-missing" : "") + '"><span class="gff-cell-label">' + t("f.returned") + '</span><span class="gff-ratio-text">' + c.returned + "/" + c.total + "</span>" +
@@ -295,7 +299,7 @@
     }
 
     function render() {
-      var u = P6.op(me()), list = rows(), block = P6.userBlock(me());
+      var u = COORD ? null : P6.op(me()), list = rows(), block = COORD ? null : P6.userBlock(me());
       var n = selNos().length;
       var mineSelectable = list.filter(selectable).filter(inGroup);
       var allSel = mineSelectable.length && mineSelectable.every(function (r) { return selected[r.no]; });
@@ -303,25 +307,25 @@
       var emptyMine = !list.length && ui.status === "open" && ui.owner === "mine";
 
       var html =
-        '<div class="gff-page-header"><div><span class="text-eyebrow">' + t("list.title") + "</span>" +
-        '<h1 class="mx-title">' + t("list.greeting", { name: esc(u.name.split(" ")[0]) }) + "</h1>" +
-        '<p class="gff-page-header-context">' + t("list.subtitle") + "</p></div></div>" +
+        '<div class="gff-page-header"><div><span class="text-eyebrow">' + (COORD ? "CDU-L07 · L08 · D08–D11" : t("list.title")) + "</span>" +
+        '<h1 class="mx-title">' + (COORD ? t("co.title") : t("list.greeting", { name: esc(u.name.split(" ")[0]) })) + "</h1>" +
+        '<p class="gff-page-header-context">' + (COORD ? t("co.subtitle") : t("list.subtitle")) + "</p></div></div>" +
         (block ? '<div class="alert alert-' + (block === "foe" ? "danger" : "warning") + '" role="alert">' + ic("alert-triangle", true) + " " + t("block." + block) + "</div>" : "") +
         '<div class="gff-action-bar"' + (emptyMine ? " hidden" : "") + ">" +
           '<button type="button" class="btn mx-button btn-primary gff-btn-tile" id="act-new"' + (block ? ' aria-disabled="true"' : "") + ">" + ic("add-circle") + "<span>" + t("act.new") + "</span></button>" +
-          '<button type="button" class="btn mx-button btn-default gff-btn-tile" id="act-transfer"' + (nPeer && !nMine ? "" : " disabled") + ">" + ic("user-neutral-sync") + "<span>" + t("act.claim") + "</span>" + (nPeer ? '<span class="gff-btn-count">' + nPeer + "</span>" : "") + "</button>" +
+          '<button type="button" class="btn mx-button btn-default gff-btn-tile" id="act-transfer"' + (COORD ? (n ? "" : " disabled") : (nPeer && !nMine ? "" : " disabled")) + ">" + ic("user-neutral-sync") + "<span>" + t(COORD ? "co.changeOwner" : "act.claim") + "</span>" + (COORD ? (n ? '<span class="gff-btn-count">' + n + "</span>" : "") : (nPeer ? '<span class="gff-btn-count">' + nPeer + "</span>" : "")) + "</button>" +
           '<button type="button" class="btn mx-button btn-default gff-btn-tile" id="act-return"' + (nMine && !nPeer ? "" : " disabled") + ">" + ic("download-bottom") + "<span>" + t("act.return") + "</span>" + (nMine ? '<span class="gff-btn-count">' + nMine + "</span>" : "") + "</button>" +
         "</div>" +
         '<div class="gff-list-toolbar">' +
           '<div class="form-group no-columns gff-list-search"><label class="sr-only" for="l-q">' + t("list.search") + "</label>" +
             '<span class="gff-list-search-icon" aria-hidden="true">' + ic("search") + "</span>" +
-            '<input class="form-control" id="l-q" type="search" autocomplete="off" value="' + esc(query) + '" placeholder="' + esc(t("list.searchPh")) + '"></div>' +
+            '<input class="form-control" id="l-q" type="search" autocomplete="off" value="' + esc(query) + '" placeholder="' + esc(t(COORD ? "co.searchPh" : "list.searchPh")) + '"></div>' +
           '<div class="mx-radiobuttons gff-segmented" role="group" aria-label="' + esc(t("list.filter.status")) + '"><div class="mx-radiogroup" role="radiogroup">' +
             seg("status", "open", ui.status, "list.filter.open", count("open", ui.owner)) + seg("status", "closed", ui.status, "list.filter.closed", count("closed", ui.owner)) + "</div></div>" +
-          '<div class="mx-radiobuttons gff-segmented" role="group" aria-label="' + esc(t("list.filter.owner")) + '"><div class="mx-radiogroup" role="radiogroup">' +
-            seg("owner", "mine", ui.owner, "list.filter.mine") + seg("owner", "all", ui.owner, "list.filter.all") + "</div></div>" +
+          (COORD ? "" : '<div class="mx-radiobuttons gff-segmented" role="group" aria-label="' + esc(t("list.filter.owner")) + '"><div class="mx-radiogroup" role="radiogroup">' +
+            seg("owner", "mine", ui.owner, "list.filter.mine") + seg("owner", "all", ui.owner, "list.filter.all") + "</div></div>") +
           '<div class="gff-list-select">' +
-            (mineSelectable.length ? '<label class="gff-check-label"><span class="gff-check"><input type="checkbox" id="sel-all"' + (allSel ? " checked" : "") + "></span>" + t(ui.owner === "mine" ? "list.selectAll" : "list.selectAllPeers") + "</label>" : "") +
+            (mineSelectable.length ? '<label class="gff-check-label"><span class="gff-check"><input type="checkbox" id="sel-all"' + (allSel ? " checked" : "") + "></span>" + t(COORD ? "co.selectAll" : ui.owner === "mine" ? "list.selectAll" : "list.selectAllPeers") + "</label>" : "") +
             (n ? '<span class="gff-sel-count" role="status">' + t("list.selected", { n: n }) + '</span><button type="button" class="btn mx-button btn-link" id="sel-clear">' + t("list.clearSelection") + "</button>" : "") +
           "</div>" +
         "</div>";
@@ -421,7 +425,7 @@
       var r = P6.find(params.get("no"));
       if (!r) { go("requests.html"); return; }
       var st = P6.status(r), c = P6.counts(r), o = P6.op(r.owner) || { name: r.owner, area: "", cr: "" };
-      var mine = r.owner === me(), canAct = mine && P6.isOpen(r) && c.out > 0, canClaim = !mine && P6.isOpen(r) && c.out > 0;
+      var mine = COORD || r.owner === me(), canAct = mine && P6.isOpen(r) && c.out > 0, canClaim = !mine && P6.isOpen(r) && c.out > 0;
       var od = st !== "closed" ? overdueText(r) : null;
       $("#gff-page").innerHTML =
         '<button type="button" class="btn mx-button btn-link gff-back" id="back">' + ic("arrow-left") + " <span>" + t("act.back") + "</span></button>" +
@@ -429,6 +433,7 @@
           '<h1 class="mx-title">' + t("detail.title", { no: '<span class="gff-code">' + r.no + "</span>" }) + " " + statusBadge(st) + "</h1>" +
           '<p class="gff-page-header-context">' + esc(kitSummary(r)) + "</p></div>" +
           (canAct ? '<div class="gff-page-header-actions">' +
+            (COORD ? '<button type="button" class="btn mx-button btn-default" id="d-transfer">' + ic("user-neutral-sync") + " <span>" + t("co.changeOwner") + "</span></button>" : "") +
             '<button type="button" class="btn mx-button btn-primary" id="d-return">' + ic("download-bottom") + " <span>" + t("act.return") + "</span></button></div>" : "") +
           (canClaim ? '<div class="gff-page-header-actions">' +
             '<button type="button" class="btn mx-button btn-primary" id="d-transfer">' + ic("user-neutral-sync") + " <span>" + t("act.claim") + "</span></button></div>" : "") +
@@ -437,9 +442,9 @@
         (r.foe && c.missing ? '<div class="alert alert-danger" role="alert">' + ic("alert-triangle", true) + " " + t("detail.foe", { no: r.foe, n: c.missing }) + "</div>" : "") +
         '<div class="gff-detail-grid">' +
           '<section class="gff-card"><h2 class="h6">' + t("detail.info") + '</h2><dl class="gff-dl">' +
-            "<dt>" + t("f.owner") + "</dt><dd>" + esc(o.name) + (mine ? '<span class="gff-you">' + t("list.you") + "</span>" : "") + ' · <span class="gff-code">' + r.owner + "</span></dd>" +
+            "<dt>" + t("f.owner") + "</dt><dd>" + esc(o.name) + (mine && !COORD ? '<span class="gff-you">' + t("list.you") + "</span>" : "") + ' · <span class="gff-code">' + r.owner + "</span></dd>" +
             "<dt>" + t("f.ownerArea") + "</dt><dd>" + esc(o.area) + "</dd>" +
-            "<dt>" + t("f.tent") + '</dt><dd><span class="gff-code">L210/1</span> · Tenda FOE – Hangar F55</dd>' +
+            "<dt>" + t("f.tent") + '</dt><dd>' + tentHtml() + '</dd>' +
             "<dt>" + t("f.requestType") + "</dt><dd>" + t("type." + r.type) + "</dd>" +
             "<dt>" + t("f.document") + '</dt><dd><span class="gff-code">' + esc(r.docType) + " · " + esc(r.docNo) + "</span></dd>" +
             (r.operation
@@ -458,6 +463,7 @@
       if (canAct) {
         $("#d-return").addEventListener("click", function () { go("return.html?nos=" + r.no); });
       }
+      if (COORD && canAct) $("#d-transfer").addEventListener("click", function () { go("transfer.html?nos=" + r.no); });
       if (canClaim) $("#d-transfer").addEventListener("click", function () { go("transfer.html?nos=" + r.no); });
     }
     document.addEventListener("DOMContentLoaded", function () { renderDetail(); I.onChange(renderDetail); });
@@ -467,8 +473,13 @@
   // Requests from ?nos= that the signed-in operator can act on
   function actionable() {
     return (params.get("nos") || "").split(",").map(P6.find).filter(function (r) {
-      return r && r.owner === me() && P6.isOpen(r) && P6.counts(r).out > 0;
+      return r && (COORD || r.owner === me()) && P6.isOpen(r) && P6.counts(r).out > 0;
     });
+  }
+  // Tent shown on the cards: the P6 kiosk is fixed to L210/1, a P2/P1 desk follows the tent chosen in the shell
+  function tentHtml() {
+    var x = COORD && window.GFF_TENT ? window.GFF_TENT.info(window.GFF_TENT.current()) : { code: "L210/1", name: "Tenda FOE – Hangar F55" };
+    return '<span class="gff-code">' + esc(x.code) + "</span> · " + esc(x.name);
   }
 
   // ==========================================================================
@@ -503,7 +514,7 @@
       var html =
         '<button type="button" class="btn mx-button btn-link gff-back" id="back">' + ic("arrow-left") + " <span>" + t("act.back") + "</span></button>" +
         '<div class="gff-page-header"><div><span class="text-eyebrow">' + reqs.map(function (r) { return r.no; }).join(" · ") + "</span>" +
-        '<h1 class="mx-title">' + t("ret.title") + '</h1><p class="gff-page-header-context">' + t("ret.subtitle") + "</p></div></div>" +
+        '<h1 class="mx-title">' + t("ret.title") + '</h1><p class="gff-page-header-context">' + t(COORD ? "co.ret.subtitle" : "ret.subtitle") + "</p></div></div>" +
         '<div class="gff-return-top">' +
           '<div class="gff-scan is-compact" id="rfid" role="button" tabindex="0">' +
             '<div class="gff-scan-icon">' + ic("data-transfer") + '</div><div><p class="gff-scan-title">' + t("ret.reader") + '</p><p class="gff-scan-hint">' + t("ret.readerHint") + "</p></div></div>" +
@@ -540,7 +551,7 @@
         });
       });
       html += '<div class="gff-footer-bar gff-footer-float" role="region" aria-label="' + esc(t("ret.title")) + '"><div class="gff-footer-actions"><button type="button" class="btn mx-button btn-default" id="r-cancel">' + t("act.cancel") + "</button>" +
-        '<button type="button" class="btn mx-button btn-primary" id="r-finish">' + ic("checkmark-circle") + " <span>" + t("act.finishReturn") + '</span><span class="gff-btn-count">' + done + "/" + all.length + "</span></button></div></div>";
+        '<button type="button" class="btn mx-button btn-primary" id="r-finish">' + ic("checkmark-circle") + " <span>" + t(COORD ? "co.returnSelected" : "act.finishReturn") + '</span><span class="gff-btn-count">' + done + "/" + all.length + "</span></button></div></div>";
       $("#gff-page").innerHTML = '<div class="gff-has-dock">' + html + "</div>";
 
       $("#back").addEventListener("click", function () { go("requests.html"); });
@@ -566,7 +577,9 @@
           var again = $('.gff-item-row[data-key="' + k + '"]'); if (again) again.focus();
         });
       });
+      if (COORD && !done) $("#r-finish").disabled = true;
       $("#r-finish").addEventListener("click", function () {
+        if (COORD) return commit();   // desk: only the checked items are returned, the rest stays out on loan (no missing-item stop)
         var missing = pending().filter(function (k) { return !checked[k]; });
         if (!missing.length) return commit();
         var names = missing.map(function (k) {
@@ -587,7 +600,8 @@
     function commit() {
       var map = {};
       Object.keys(checked).forEach(function (k) { map[k] = checked[k].how; });
-      result = P6.returnItems(reqs.map(function (r) { return r.no; }), map);
+      result = P6.returnItems(reqs.map(function (r) { return r.no; }), map, COORD);
+      if (COORD) result.left = reqs.reduce(function (n, r) { return n + P6.counts(r).out; }, 0);
       renderResult();
     }
     function renderResult() {
@@ -596,13 +610,13 @@
         '<div class="gff-result' + (foe ? " is-danger" : "") + '" role="status">' +
           '<span class="gff-result-icon">' + ic(foe ? "alert-triangle" : "checkmark-circle", true) + "</span>" +
           '<h1 class="mx-title">' + (foe ? t("ret.foeTitle", { no: '<span class="gff-code">' + result.foe + "</span>" }) : t("ret.successTitle")) + "</h1>" +
-          "<p>" + (foe ? t("ret.foeBody", { returned: result.returned, missing: result.missing }) : t("ret.successBody", { n: result.returned })) + "</p>" +
-          '<p class="text-detail">' + t("ret.signOutHint") + "</p>" +
-          '<div class="gff-result-actions"><button type="button" class="btn mx-button btn-default" id="res-back">' + t("act.back") + "</button>" +
-          '<button type="button" class="btn mx-button btn-primary" id="res-out">' + ic("logout") + " <span>" + t("act.signOut") + "</span></button></div>" +
+          "<p>" + (foe ? t("ret.foeBody", { returned: result.returned, missing: result.missing }) : COORD && result.left ? t("co.ret.partialBody", { n: result.returned, left: result.left }) : t("ret.successBody", { n: result.returned })) + "</p>" +
+          (COORD ? "" : '<p class="text-detail">' + t("ret.signOutHint") + "</p>") +
+          '<div class="gff-result-actions"><button type="button" class="btn mx-button ' + (COORD ? "btn-primary" : "btn-default") + '" id="res-back">' + t(COORD ? "co.backToRequests" : "act.back") + "</button>" +
+          (COORD ? "" : '<button type="button" class="btn mx-button btn-primary" id="res-out">' + ic("logout") + " <span>" + t("act.signOut") + "</span></button>") + "</div>" +
         "</div>";
       $("#res-back").addEventListener("click", function () { go("requests.html"); });
-      $("#res-out").addEventListener("click", function () { P6.logout(); go("index.html"); });
+      var ro = $("#res-out"); if (ro) ro.addEventListener("click", function () { P6.logout(); go("index.html"); });
     }
     document.addEventListener("DOMContentLoaded", function () { renderReturn(); I.onChange(function () { renderReturn(); }); });
     return;
@@ -611,6 +625,94 @@
   // ==========================================================================
   // TRANSFER (change owner)
   // ==========================================================================
+  // Tent desk (P2 / P1 as P2): original push-style "Change owner". The operator selects requests on the main list and hands them to
+  // another employee, typically at the end of the shift / start of the next. Recipient by badge (chapa) or search, plus the mandatory Motivo.
+  if (page === "transfer" && COORD) {
+    var creqs = actionable();
+    var target = null, query = "", reasonC = "", reasonErrC = false;
+    S.addProtoControl(protoBadgeSelect(false));
+    S.addProtoControl(protoBtn("proto.p6.scan", function () { var sel = $("#gff-proto-badge"); pick(sel ? sel.value : null); }));
+    function pick(badge) {
+      if (!badge) return;
+      var o = P6.op(badge) || P6.addGuest(badge);
+      if (creqs.length && creqs.every(function (r) { return r.owner === badge; })) { S.toast("co.tr.same", null, "warning"); return; }
+      if (P6.userBlock(badge)) { S.toast("co.tr.blocked", { name: o.name }, "warning"); return; }
+      target = badge; renderCoordTransfer();
+    }
+    function renderCoordTransfer() {
+      var back = '<button type="button" class="btn mx-button btn-link gff-back" id="back">' + ic("arrow-left") + " <span>" + t("act.back") + "</span></button>";
+      if (!creqs.length) {
+        $("#gff-page").innerHTML = back + '<div class="gff-empty"><p>' + t("ret.nothing") + "</p></div>";
+        $("#back").addEventListener("click", function () { go("requests.html"); });
+        return;
+      }
+      var items = creqs.reduce(function (a, r) { return a + P6.counts(r).out; }, 0);
+      var from = []; creqs.forEach(function (r) { if (from.indexOf(r.owner) < 0) from.push(r.owner); });
+      var fromOps = from.map(function (b) { return P6.op(b) || { name: b, area: "", badge: b }; });
+      var html = back +
+        '<div class="gff-page-header"><div><span class="text-eyebrow">' + t("co.tr.selected") + "</span>" +
+        '<h1 class="mx-title">' + t("co.changeOwner") + '</h1><p class="gff-page-header-context">' + t("co.tr.subtitle") + "</p></div></div>" +
+        '<div class="gff-chips">' + creqs.map(function (r) {
+          return '<a class="gff-chip gff-chip-link" href="request.html?no=' + r.no + '" aria-label="' + esc(t("tr.view") + " " + r.no) + '"><span class="gff-code">' + r.no + "</span> · " + esc(kitSummary(r)) + " · " + esc((P6.op(r.owner) || { name: r.owner }).name) + " · " + t("list.items", { n: P6.counts(r).out }) + "</a>";
+        }).join("") + "</div>";
+      if (!target) {
+        var q = query.trim().toLowerCase(), digits = query.replace(/\D/g, "");
+        var people = P6.operators.filter(function (o) { return !q || o.name.toLowerCase().indexOf(q) >= 0 || o.badge.indexOf(q) >= 0; });
+        html += '<h2 class="h5 gff-section-title">' + t("co.tr.who") + "</h2>" +
+          '<div class="form-group no-columns gff-tr-search"><label class="control-label" for="tr-q">' + t("co.tr.search") + "</label>" +
+          '<input class="form-control" id="tr-q" type="search" autocomplete="off" value="' + esc(query) + '" placeholder="' + esc(t("co.tr.searchPh")) + '"></div>' +
+          '<ul class="gff-pick-list">' + people.map(function (o) {
+            var bl = !!P6.userBlock(o.badge);
+            return '<li><button type="button" data-badge="' + o.badge + '"' + (bl ? " disabled" : "") + ">" +
+              '<span class="gff-avatar" aria-hidden="true">' + initials(o.name) + "</span>" +
+              '<span><span class="gff-cell-main">' + esc(o.name) + '</span><br><span class="gff-cell-sub"><span class="gff-code">' + o.badge + "</span> · " + esc(o.area) + "</span>" +
+              (bl ? '<br><span class="text-danger" style="font-size:13px">' + t("co.tr.blocked", { name: esc(o.name.split(" ")[0]) }) + "</span>" : "") + "</span></button></li>";
+          }).join("") +
+          (!people.length && digits.length >= 4 ? '<li><button type="button" data-badge="' + digits + '"><span class="gff-avatar" aria-hidden="true">' + ic("user-neutral") + '</span><span><span class="gff-cell-main">' + t("co.tr.useBadge", { badge: digits }) + "</span></span></button></li>" : "") +
+          "</ul>";
+      } else {
+        var o = P6.op(target);
+        html += '<h2 class="h5 gff-section-title">' + t("tr.summary", { n: creqs.length, items: items }) + "</h2>" +
+          '<div class="gff-handover">' +
+            '<div class="gff-person"><span class="gff-avatar-lg" aria-hidden="true">' + (fromOps.length === 1 ? initials(fromOps[0].name) : fromOps.length) + '</span><p class="text-eyebrow">' + t("tr.from") + '</p><span class="gff-person-name">' +
+              (fromOps.length === 1 ? esc(fromOps[0].name) : t("tr.fromMany", { n: fromOps.length })) + "</span>" + (fromOps.length === 1 ? '<span class="gff-person-meta gff-code">' + esc(fromOps[0].badge) + "</span>" : "") + "</div>" +
+            '<span class="gff-handover-arrow" aria-hidden="true">' + ic("arrow-right") + "</span>" +
+            '<div class="gff-person"><span class="gff-avatar-lg is-target" aria-hidden="true">' + initials(o.name) + '</span><p class="text-eyebrow">' + t("co.tr.to") + '</p><span class="gff-person-name">' + esc(o.name) + '</span><span class="gff-person-meta gff-code">' + o.badge + "</span></div>" +
+          "</div>" +
+          '<button type="button" class="btn mx-button btn-link" id="tr-change">' + ic("user-neutral-sync") + " <span>" + t("co.tr.changeRecipient") + "</span></button>" +
+          '<div class="alert alert-info gff-section-title" role="note">' + t("co.tr.notice", { name: esc(o.name) }) + "</div>" +
+          '<div class="form-group no-columns required' + (reasonErrC ? " has-error" : "") + '"><label class="control-label" for="tr-reason">' + t("f.reason") + "</label>" +
+            '<select class="form-control" id="tr-reason" aria-required="true"><option value="">' + t("tr.reasonPh") + "</option>" +
+            P6.transferReasons.map(function (c) { return '<option value="' + c + '"' + (reasonC === c ? " selected" : "") + ">" + c + " · " + t("tr.reason." + c) + "</option>"; }).join("") + "</select>" +
+            (reasonErrC ? '<div class="alert alert-danger mx-validation-message">' + t("tr.reasonReq") + "</div>" : "") + "</div>" +
+          '<div class="gff-footer-bar gff-footer-float" role="region" aria-label="' + esc(t("co.changeOwner")) + '"><div class="gff-footer-actions">' +
+            '<button type="button" class="btn mx-button btn-default" id="tr-cancel">' + t("act.cancel") + "</button>" +
+            '<button type="button" class="btn mx-button btn-primary" id="tr-confirm">' + ic("user-neutral-sync") + " <span>" + t("act.confirmTransfer") + "</span></button></div></div>";
+      }
+      $("#gff-page").innerHTML = target ? '<div class="gff-has-dock">' + html + "</div>" : html;
+      $("#back").addEventListener("click", function () { go("requests.html"); });
+      if (!target) {
+        var qi = $("#tr-q");
+        qi.addEventListener("input", function () { query = qi.value; renderCoordTransfer(); var again = $("#tr-q"); again.focus(); again.setSelectionRange(query.length, query.length); });
+        qi.addEventListener("keydown", function (e) { var d = qi.value.replace(/\D/g, ""); if (e.key === "Enter" && d.length >= 4) { e.preventDefault(); pick(d); } });
+        $$(".gff-pick-list button").forEach(function (b) { b.addEventListener("click", function () { pick(b.dataset.badge); }); });
+      } else {
+        $("#tr-reason").addEventListener("change", function (e) { reasonC = e.target.value; if (reasonC && reasonErrC) { reasonErrC = false; renderCoordTransfer(); $("#tr-reason").focus(); } });
+        $("#tr-change").addEventListener("click", function () { target = null; renderCoordTransfer(); });
+        $("#tr-cancel").addEventListener("click", function () { go("requests.html"); });
+        $("#tr-confirm").addEventListener("click", function () {
+          if (!reasonC) { reasonErrC = true; renderCoordTransfer(); $("#tr-reason").focus(); return; }
+          var name = P6.op(target).name;
+          P6.transfer(creqs.map(function (r) { return r.no; }), target, reasonC + " · " + t("tr.reason." + reasonC));
+          P6.flash({ key: "co.tr.done", vars: { n: creqs.length, name: name }, tone: "success" });
+          go("requests.html");
+        });
+      }
+    }
+    document.addEventListener("DOMContentLoaded", function () { renderCoordTransfer(); I.onChange(renderCoordTransfer); });
+    return;
+  }
+
   // Pull model: the incoming P6 takes over colleagues' open requests; the outgoing P6 never pushes.
   if (page === "transfer") {
     var treqs = (params.get("nos") || "").split(",").map(P6.find).filter(function (r) {
@@ -679,8 +781,16 @@
   // Accordion widget (header = kit, content = kit items).
   // ==========================================================================
   if (page === "new") {
-    var form = { type: "kit", docType: "OP/OM", docNo: "", sap: null, operation: "", revision: "", period: "default", dueAt: "", reads: [] };
-    var errors = {}, kitDraft = "", kitErr = null, expanded = {}, cb = { open: false, filter: "", hi: 0 };
+    var form = { requester: null, chapa: "", type: "kit", docType: "OP/OM", docNo: "", sap: null, operation: "", revision: "", period: "default", dueAt: "", reads: [] };
+    var errors = {}, kitDraft = "", kitErr = null, expanded = {}, cb = { open: false, filter: "", hi: 0 }, loanErr = null;
+    // Tent desk: loan checks E01/E03/E04/E05 are mocked; the prototype bar picks the answer for the next Create
+    var loanCheck = "ok";
+    if (COORD) {
+      var lw = document.createElement("label"); lw.className = "gff-proto-check";
+      lw.innerHTML = '<span data-i18n="proto.p2.loanCheck"></span><select class="gff-proto-select" id="gff-proto-loan">' + ["ok", "e01", "e03", "e04", "e05"].map(function (k) { return '<option value="' + k + '" data-i18n="proto.p2.loan.' + k + '"></option>'; }).join("") + "</select>";
+      lw.querySelector("select").addEventListener("change", function (e) { loanCheck = e.target.value; });
+      S.addProtoControl(lw);
+    }
 
     function outNow() {
       var out = {};
@@ -699,7 +809,11 @@
       // Prototype: any code is accepted; an unknown one becomes a generic kit
       if (hasRead(code)) kitErr = { key: "new.kitDup", vars: { code: code } };
       else {
-        if (!P6.kits[code] && !P6.looseTools[code]) P6.addKit(code);
+        if (!P6.kits[code] && !P6.looseTools[code]) {
+          // desk: a code that is a tool of the tent's stock becomes a loose tool, with its real description
+          var st = COORD && window.P2 && window.GFF_TENT ? window.P2.item(code, window.GFF_TENT.current()) : null;
+          if (st && st.kind === "tool") P6.looseTools[code] = [code, code, st.pn, st.desc, 1, "F"]; else P6.addKit(code);
+        }
         kitErr = null; kitDraft = ""; form.reads.push({ code: code, via: "manual" }); delete errors.reads;
       }
       renderNew("n-kit");
@@ -729,7 +843,17 @@
     var chevron = '<svg class="widget-combobox-down-arrow-icon" width="16" height="16" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 23.41L4.29004 11.71L5.71004 10.29L16 20.59L26.29 10.29L27.71 11.71L16 23.41Z"></path></svg>';
 
     // --- Blocks -------------------------------------------------------------
+    // Desk: the requester is entered by badge (chapa), then the same card as the kiosk shows who they are
+    function chapaCardHtml() {
+      return '<section class="gff-card gff-chapa"><div class="form-group no-columns required' + (errors.requester ? " has-error" : "") + '">' +
+        '<label class="control-label" for="n-chapa">' + t("co.new.chapa") + "</label>" +
+        '<div class="gff-lookup"><input class="form-control gff-code" id="n-chapa" type="text" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="' + esc(t("co.new.chapaPh")) + '" value="' + esc(form.chapa) + '">' +
+        '<button type="button" class="btn mx-button btn-primary" id="n-chapa-ok">' + ic("search") + " <span>" + t("co.new.chapaOk") + "</span></button></div>" +
+        (errors.requester ? '<div class="alert alert-danger mx-validation-message">' + t(errors.requester) + "</div>" : "") +
+        '<p class="help-block">' + t("co.new.chapaHint") + "</p></div></section>";
+    }
     function requesterHtml(u, block) {
+      if (COORD && !u) return chapaCardHtml();
       var open = P6.state.requests.filter(function (r) { return r.owner === u.badge && P6.isOpen(r); }).length;
       return '<section class="gff-card gff-requester" aria-labelledby="n-who-name">' +
         '<div class="gff-requester-avatar" aria-hidden="true">' + esc(initials(u.name)) +
@@ -738,13 +862,14 @@
           '<span class="text-eyebrow">' + t("new.who.eyebrow") + "</span>" +
           '<h2 class="gff-requester-name" id="n-who-name">' + esc(u.name) + "</h2>" +
           '<p class="gff-requester-area">' + esc(u.area) + "</p>" +
-          '<p class="gff-requester-verified">' + ic("user-neutral-shield") + " " + t("new.who.verified") + "</p>" +
+          '<p class="gff-requester-verified">' + ic("user-neutral-shield") + " " + t(COORD ? "co.new.verified" : "new.who.verified") + "</p>" +
         "</div>" +
         '<dl class="gff-requester-facts">' +
           "<div><dt>" + t("f.badge") + '</dt><dd class="gff-code">' + u.badge + "</dd></div>" +
           "<div><dt>" + t("f.costCenter") + '</dt><dd class="gff-code">' + u.cr + "</dd></div>" +
-          "<div><dt>" + t("f.tent") + '</dt><dd><span class="gff-code">L210/1</span> · Tenda FOE – Hangar F55</dd></div>' +
+          "<div><dt>" + t("f.tent") + '</dt><dd>' + tentHtml() + '</dd></div>' +
         "</dl>" +
+        (COORD ? '<button type="button" class="btn mx-button btn-link gff-requester-change" id="n-chapa-change">' + t("co.new.chapaChange") + "</button>" : "") +
         '<div class="gff-requester-status">' +
           (block ? '<span class="gff-status gff-status-danger">' + ic("lock", true) + " " + t("new.who.blocked") + "</span>"
                  : '<span class="gff-status gff-status-success">' + ic("checkmark-circle", true) + " " + t("new.who.clear") + "</span>") +
@@ -822,7 +947,7 @@
     // --- Page -----------------------------------------------------------------
     function renderNew(focusId) {
       cb.open = false;
-      var u = P6.op(me()), block = P6.userBlock(me());
+      var u = P6.op(COORD ? form.requester : me()), block = u ? P6.userBlock(u.badge) : null;
       var isOp = form.docType === "OP/OM";
       var docErr = errors.docNo ? '<div class="alert alert-danger mx-validation-message">' + t(errors.docNo) +
         (errors.docNo === "new.lookupInvalid" ? '<div class="gff-validation-hint">' + t("new.lookupInvalidHint") + "</div>" : "") + "</div>" : "";
@@ -831,9 +956,10 @@
 
       $("#gff-page").innerHTML =
         '<button type="button" class="btn mx-button btn-link gff-back" id="back">' + ic("arrow-left") + " <span>" + t("act.back") + "</span></button>" +
-        '<div class="gff-page-header"><div><span class="text-eyebrow">CDU-L07</span><h1 class="mx-title">' + t("new.title") + '</h1><p class="gff-page-header-context">' + t("new.subtitle2") + "</p></div></div>" +
+        '<div class="gff-page-header"><div><span class="text-eyebrow">CDU-L07</span><h1 class="mx-title">' + t("new.title") + '</h1><p class="gff-page-header-context">' + t(COORD ? "co.new.subtitle" : "new.subtitle2") + "</p></div></div>" +
         (block ? '<div class="alert alert-' + (block === "foe" ? "danger" : "warning") + '" role="alert">' + t("block." + block) + "</div>" : "") +
         requesterHtml(u, block) +
+        (loanErr ? '<div class="alert alert-danger" role="alert">' + ic("alert-triangle", true) + " " + esc(loanErr) + "</div>" : "") +
         '<div class="gff-new-grid gff-has-dock">' +
           '<section class="gff-card">' +
             '<div class="form-group no-columns"><span class="control-label" id="lbl-type">' + t("f.requestType") + "</span>" +
@@ -861,11 +987,11 @@
           "</section>" +
           '<section class="gff-card">' +
             '<h2 class="h6">' + t("new.tools") + "</h2>" +
-            '<div class="form-group no-columns' + (kitErr ? " has-error" : "") + '"><label class="control-label" for="n-kit">' + t("f.kitCode") + "</label>" +
+            '<div class="form-group no-columns' + (kitErr ? " has-error" : "") + '"><label class="control-label" for="n-kit">' + t(COORD ? "co.new.kitCode" : "f.kitCode") + "</label>" +
               '<div class="gff-lookup"><input class="form-control gff-code" id="n-kit" type="text" maxlength="10" autocomplete="off" placeholder="' + esc(t("new.kitCodePh")) + '" value="' + esc(kitDraft) + '" aria-describedby="n-kit-hint">' +
               '<button type="button" class="btn mx-button btn-default" id="n-kit-add">' + ic("add-circle") + " <span>" + t("new.add") + "</span></button></div>" +
               (kitErr ? '<div class="alert alert-danger mx-validation-message">' + t(kitErr.key, kitErr.vars) + "</div>" : "") +
-              '<p class="help-block" id="n-kit-hint">' + t("new.kitCodeHint") + "</p>" +
+              '<p class="help-block" id="n-kit-hint">' + t(COORD ? "co.new.kitCodeHint" : "new.kitCodeHint") + "</p>" +
             "</div>" +
             '<div class="gff-or"><span>' + t("new.or") + "</span></div>" +
             '<div class="gff-scan is-compact" id="n-scan" role="button" tabindex="0"><div class="gff-scan-icon">' + ic("data-transfer") + '</div><div><p class="gff-scan-title">' + t("new.scan") + '</p><p class="gff-scan-hint">' + t("new.scanHint") + "</p></div></div>" +
@@ -946,6 +1072,18 @@
     function wireNew() {
       $("#back").addEventListener("click", function () { go("requests.html"); });
       $("#n-cancel").addEventListener("click", function () { go("requests.html"); });
+      var ch = $("#n-chapa");
+      if (ch) {
+        var verify = function () {
+          var c = form.chapa.replace(/\D/g, "");
+          if (c.length < 4) { errors.requester = "co.new.chapaReq"; renderNew("n-chapa"); return; }   // prototype: any plausible badge resolves
+          delete errors.requester; form.requester = (P6.op(c) || P6.addGuest(c)).badge; renderNew("n-docno");
+        };
+        ch.addEventListener("input", function (e) { form.chapa = e.target.value; });
+        ch.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); verify(); } });
+        $("#n-chapa-ok").addEventListener("click", verify);
+      }
+      var chg = $("#n-chapa-change"); if (chg) chg.addEventListener("click", function () { form.requester = null; form.chapa = ""; loanErr = null; renderNew("n-chapa"); });
       $$('input[name="type"]').forEach(function (r) { r.addEventListener("change", function () { form.type = r.value; renderNew(); }); });
       $$('input[name="period"]').forEach(function (r) { r.addEventListener("change", function () { form.period = r.value; renderNew(); }); });
       $("#n-doctype").addEventListener("change", function (e) { form.docType = e.target.value; resetSap(); renderNew("n-docno"); });
@@ -975,19 +1113,33 @@
       });
       $$("[data-rm]").forEach(function (b) { b.addEventListener("click", function () { var x = form.reads.splice(+b.dataset.rm, 1)[0]; delete expanded[x.code]; renderNew(); }); });
       $("#n-create").addEventListener("click", function () {
-        errors = {};
-        if (!form.docNo.trim()) errors.docNo = "new.docRequired";
+        errors = {}; loanErr = null;
+        if (COORD && !form.requester) errors.requester = "co.new.chapaReq";
+        else if (!form.docNo.trim()) errors.docNo = "new.docRequired";
         else if (!form.sap || form.sap.status !== "ok") errors.docNo = "new.lookupFirst";
         else if (!form.operation) errors.operation = "new.opRequired";
         if (!form.reads.length) errors.reads = "new.toolsRequired";
         if (Object.keys(errors).length) {
-          var first = errors.docNo ? "n-docno" : errors.operation ? "n-op" : "n-kit";
+          var first = errors.requester ? "n-chapa" : errors.docNo ? "n-docno" : errors.operation ? "n-op" : "n-kit";
           cb.open = false; renderNew(first); return;
         }
+        if (COORD && loanCheck !== "ok") { loanErr = t("p2.rq.chk." + loanCheck, { tool: form.reads[0].code }); renderNew(); window.scrollTo(0, 0); return; }
         var opText = opLabel(form.operation);
-        var r = P6.create({ type: form.type, docType: form.docType, docNo: form.docNo.trim(), activity: opText, operation: opText, revision: form.revision.trim(),
+        var r = P6.create({ owner: COORD ? form.requester : undefined, type: form.type, docType: form.docType, docNo: form.docNo.trim(), activity: opText, operation: opText, revision: form.revision.trim(),
           partPn: form.sap.doc.pn, reads: form.reads.map(function (x) { return x.code; }), dueAt: form.period === "fixed" && form.dueAt ? form.dueAt : null });
-        (P6.state.ui || (P6.state.ui = {})).status = "open"; P6.state.ui.owner = "mine"; P6.save();
+        if (COORD) {
+          (P6.state.coord || (P6.state.coord = { owner: "all" })).status = "open";
+          // D14: on machining tents, check-out feeds the "tools x manufactured PN" history (tool codes that exist in the tent's stock)
+          var tent = window.GFF_TENT.current();
+          if (window.GFF_TENT.info(tent).type === "machining") {
+            var pd = window.P2.partFromDoc(form.docNo), opRow = pd && (pd.ops.filter(function (o) { return o[0] === form.operation; })[0] || pd.ops[0]);
+            form.reads.forEach(function (x) {
+              if (!window.P2.item(x.code, tent)) return;
+              window.P2.addUsage({ tent: tent, cemb: x.code, part: form.sap.doc.pn, op: form.operation, rev: form.revision.trim() || (opRow ? opRow[1] : ""), wc: opRow ? opRow[2] : "", cr: opRow ? opRow[3] : "", user: form.requester, at: window.P2.today.toISOString().slice(0, 10), request: r.no });
+            });
+          }
+        } else { (P6.state.ui || (P6.state.ui = {})).status = "open"; P6.state.ui.owner = "mine"; }
+        P6.save();
         P6.flash({ key: "new.created", vars: { no: r.no, t: fmt(r.dueAt) }, tone: "success" });
         go("requests.html");
       });
