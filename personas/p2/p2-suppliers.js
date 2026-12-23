@@ -21,36 +21,35 @@
     "p2.sp.desc": ["Descrição", "Description"], "p2.sp.status": ["Status", "Status"], "p2.sp.active": ["Ativo", "Active"], "p2.sp.inactive": ["Inativo", "Inactive"],
     "p2.sp.user": ["Usuário", "User"], "p2.sp.created": ["Criado em", "Created"], "p2.sp.updated": ["Atualizado em", "Updated"],
     "p2.sp.search": ["Pesquisar por código ou descrição", "Search by code or description"], "p2.sp.statusAll": ["Todos os status", "All statuses"],
-    "p2.sp.edit": ["Alterar", "Edit"], "p2.sp.del": ["Excluir", "Delete"], "p2.sp.export": ["Exportar", "Export"], "p2.sp.empty": ["Nenhum fornecedor cadastrado.", "No suppliers registered."],
+    "p2.sp.edit": ["Alterar", "Edit"], "p2.sp.openTools": ["Ferramentas em reafiação", "Tools in resharpening"],
+    "p2.sp.blocked": ["Não é possível inativar: {n} ferramenta(s) ativa(s) com este fornecedor.", "Cannot deactivate: {n} active tool(s) with this supplier."],
+    "p2.sp.canOff": ["Todas as ferramentas deste fornecedor estão inativas, ele pode ser inativado.", "All tools of this supplier are inactive, it can be deactivated."], "p2.sp.export": ["Exportar", "Export"], "p2.sp.empty": ["Nenhum fornecedor cadastrado.", "No suppliers registered."],
     "p2.sp.save": ["Salvar", "Save"], "p2.sp.e01": ["Código do Fornecedor Inválido", "Invalid Supplier Code"],
     "p2.sp.dup": ["Já existe um fornecedor com este código.", "A supplier with this code already exists."], "p2.sp.eReq": ["Informe o código e a descrição.", "Enter the code and the description."],
-    "p2.sp.delTitle": ["Excluir fornecedor", "Delete supplier"], "p2.sp.delAsk": ["Deseja excluir o registro selecionado?", "Do you want to delete the selected record?"],
-    "p2.sp.yes": ["Sim", "Yes"], "p2.sp.no": ["Não", "No"],
-    "p2.sp.tCreated": ["Fornecedor {code} cadastrado.", "Supplier {code} registered."], "p2.sp.tSaved": ["Fornecedor {code} alterado.", "Supplier {code} updated."], "p2.sp.tDeleted": ["Fornecedor {code} excluído.", "Supplier {code} deleted."]
+    "p2.sp.tCreated": ["Fornecedor {code} cadastrado.", "Supplier {code} registered."], "p2.sp.tSaved": ["Fornecedor {code} alterado.", "Supplier {code} updated."]
   };
   var out = { "pt-BR": {}, en: {} }; Object.keys(S).forEach(function (k) { out["pt-BR"][k] = S[k][0]; out.en[k] = S[k][1]; }); I.extend(out);
 
-  function seed() {
-    var d = [["10231", "Afiação Precisão Ltda.", 0], ["10244", "Reafiar Ferramentas de Corte S.A.", 0], ["20517", "Cutting Tools Service do Brasil", 0], ["30102", "Metal Duro Reafiações", 1], ["30188", "TecAfia Indústria e Comércio", 0]];
-    return d.map(function (x, i) { return { code: x[0], desc: x[1], status: x[2], user: ME, created: "2026-10-" + (10 + i * 4), updated: "2026-12-" + ("0" + (2 + i * 3)).slice(-2) }; });
-  }
-  function load() { try { rows = JSON.parse(sessionStorage.getItem(KEY) || "null"); } catch (e) { rows = null; } if (!rows) { rows = seed(); save(); } }
-  function save() { try { sessionStorage.setItem(KEY, JSON.stringify(rows)); } catch (e) { /* ignore */ } }
+  // store lives in p2-data.js (P2.suppliers) so the resharpening request can read the same list
+  function load() { rows = P2.suppliers.load(); }
+  function save() { P2.suppliers.save(rows); }
   function find(c) { return rows.filter(function (r) { return r.code === c; })[0]; }
   function pill(r) { return '<span class="gff-status gff-status-' + (r.status === 0 ? "success" : "neutral") + '">' + t(r.status === 0 ? "p2.sp.active" : "p2.sp.inactive") + "</span>"; }
 
   function dlg(r) {
-    var isNew = !r;
+    var isNew = !r, nTools = isNew ? 0 : P2.suppliers.activeTools(r.code), blocked = !isNew && r.status === 0 && nTools > 0;   // active tools tied to it: cannot be deactivated
     U.modal({ icon: isNew ? "add-circle" : "handshake-business", wide: true, title: t(isNew ? "p2.sp.dlgNew" : "p2.sp.dlgEdit") + (isNew ? "" : " · " + esc(r.code)),
       body: '<div class="p2-row2"><div class="mx-textbox form-group no-columns"><label class="control-label" for="sp-code">' + t("p2.sp.code") + ' <span class="p2-req">*</span></label>' +
           '<input class="form-control gff-code" id="sp-code" type="text" maxlength="5" inputmode="numeric" placeholder="10231" value="' + (isNew ? "" : esc(r.code)) + '">' +
           '<span class="p2-hint">' + t("p2.sp.codeHint") + '</span><span class="p2-hint p0-err" id="sp-err" hidden></span></div>' +
-        '<div class="mx-dropdown form-group no-columns"><label class="control-label" for="sp-st">' + t("p2.sp.status") + ' <span class="p2-req">*</span></label><select class="form-control" id="sp-st">' +
-          '<option value="0"' + (isNew || r.status === 0 ? " selected" : "") + ">0 · " + t("p2.sp.active") + '</option><option value="1"' + (!isNew && r.status === 1 ? " selected" : "") + ">1 · " + t("p2.sp.inactive") + "</option></select></div></div>" +
+        '<div class="form-group no-columns"><span class="control-label">' + t("p2.sp.status") + '</span><label class="p2-qe mx-switch"><input type="checkbox" id="sp-st"' + (isNew || r.status === 0 ? " checked" : "") + (blocked ? " disabled" : "") + '><span class="p2-qe-track"></span> <span id="sp-st-lbl"></span></label>' +
+          '<span class="p2-hint' + (blocked ? " p0-err" : "") + '" id="sp-st-hint"' + (blocked || (!isNew && r.status === 0) ? "" : " hidden") + ">" + (blocked ? t("p2.sp.blocked", { n: nTools }) : t("p2.sp.canOff")) + "</span></div></div>" +
         '<div class="mx-textbox form-group no-columns"><label class="control-label" for="sp-desc">' + t("p2.sp.desc") + ' <span class="p2-req">*</span></label>' +
           '<input class="form-control" id="sp-desc" type="text" maxlength="100" value="' + (isNew ? "" : esc(r.desc)) + '"></div>',
+      onOpen: function (d) { var sw = $("#sp-st", d), lb = $("#sp-st-lbl", d), paint = function () { lb.textContent = t(sw.checked ? "p2.sp.active" : "p2.sp.inactive"); }; sw.addEventListener("change", paint); paint(); },
       buttons: [{ label: t("action.cancel") }, { label: t("p2.sp.save"), cls: "btn-primary", icon: "checkmark", onClick: function (d) {
-        var c = $("#sp-code", d).value.trim(), desc = $("#sp-desc", d).value.trim(), st = +$("#sp-st", d).value, err = $("#sp-err", d);
+        var c = $("#sp-code", d).value.trim(), desc = $("#sp-desc", d).value.trim(), st = $("#sp-st", d).checked ? 0 : 1, err = $("#sp-err", d);
+        if (!isNew && st === 1 && P2.suppliers.activeTools(r.code) > 0) { err.textContent = t("p2.sp.blocked", { n: P2.suppliers.activeTools(r.code) }); err.hidden = false; return false; }
         err.hidden = true;
         if (c && !/^\d+$/.test(c)) { err.textContent = t("p2.sp.e01"); err.hidden = false; $("#sp-code", d).focus(); return false; }   // E01: cursor stays in the field
         if (!c || !desc) { err.textContent = t("p2.sp.eReq"); err.hidden = false; return false; }
@@ -59,12 +58,6 @@
         if (isNew) { rows.unshift({ code: c, desc: desc, status: st, user: ME, created: today, updated: today }); SH.toast("p2.sp.tCreated", { code: c }, "success"); }
         else { r.code = c; r.desc = desc; r.status = st; r.user = ME; r.updated = today; SH.toast("p2.sp.tSaved", { code: c }, "success"); }
         save(); draw();
-      } }] });
-  }
-  function confirmDelete(r) {   // A03: "Deseja excluir o registro selecionado?" Sim / Não (SF01 leaves the record untouched)
-    U.modal({ danger: true, icon: "trash-can", title: t("p2.sp.delTitle") + " · " + esc(r.code), body: "<p>" + t("p2.sp.delAsk") + '</p><p class="p2-hint">' + esc(r.desc) + "</p>",
-      buttons: [{ label: t("p2.sp.no") }, { label: t("p2.sp.yes"), cls: "btn-danger", icon: "trash-can", onClick: function () {
-        rows = rows.filter(function (x) { return x !== r; }); save(); SH.toast("p2.sp.tDeleted", { code: r.code }, "success"); draw();
       } }] });
   }
   function draw() {
@@ -77,7 +70,6 @@
       onRowClick: function (r) { dlg(r); },
       onRender: function (root) {
         $$("[data-sp-edit]", root).forEach(function (b) { b.addEventListener("click", function (e) { e.stopPropagation(); dlg(find(b.dataset.spEdit)); }); });
-        $$("[data-sp-del]", root).forEach(function (b) { b.addEventListener("click", function (e) { e.stopPropagation(); confirmDelete(find(b.dataset.spDel)); }); });
       },
       filters: [
         { type: "text", placeholder: t("p2.sp.search"), text: function (r) { return r.code + " " + r.desc; } },
@@ -87,10 +79,11 @@
         { id: "code", title: t("p2.sp.code"), width: "minmax(150px, .7fr)", sort: function (r) { return r.code; }, custom: true, cell: function (r) { return '<span class="gff-code">' + esc(r.code) + "</span>"; } },
         { id: "desc", title: t("p2.sp.desc"), width: "minmax(260px, 2fr)", sort: function (r) { return r.desc; }, cell: function (r) { return esc(r.desc); } },
         { id: "st", title: t("p2.sp.status"), width: "minmax(104px, .6fr)", sort: function (r) { return r.status; }, custom: true, cell: pill },
+        { id: "tools", title: t("p2.sp.openTools"), align: "right", width: "minmax(130px, .7fr)", sort: function (r) { return P2.suppliers.activeTools(r.code); }, cell: function (r) { return P2.suppliers.activeTools(r.code) || '<span class="text-muted">0</span>'; } },
         { id: "user", title: t("p2.sp.user"), width: "minmax(100px, .6fr)", hidden: true, sort: function (r) { return r.user; }, cell: function (r) { return '<span class="gff-code">' + esc(r.user) + "</span>"; } },
         { id: "created", title: t("p2.sp.created"), width: "minmax(110px, .7fr)", hidden: true, sort: function (r) { return r.created; }, cell: function (r) { return U.d(r.created); } },
         { id: "updated", title: t("p2.sp.updated"), width: "minmax(110px, .7fr)", sort: function (r) { return r.updated; }, cell: function (r) { return U.d(r.updated); } },
-        { id: "act", title: "", width: "minmax(220px, .8fr)", custom: true, cell: function (r) { return U.btn(t("p2.sp.edit"), "btn-default", "", 'data-sp-edit="' + esc(r.code) + '"') + " " + U.btn(t("p2.sp.del"), "btn-default", "trash-can", 'data-sp-del="' + esc(r.code) + '"'); } }
+        { id: "act", title: "", width: "minmax(120px, .5fr)", custom: true, cell: function (r) { return U.btn(t("p2.sp.edit"), "btn-default", "", 'data-sp-edit="' + esc(r.code) + '"'); } }
       ] });
     I.apply(page);
   }

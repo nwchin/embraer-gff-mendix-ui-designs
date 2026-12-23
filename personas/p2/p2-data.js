@@ -469,13 +469,34 @@
   /* Resharpening (D19 solicitar · D20 itens de reafiação): machining tents only */
   P2.sharpItems = ["Reafiação de gume", "Recobrimento", "Troca de inserto", "Retífica de haste"];
   P2.sharpening = function (tent) {
-    var items = P2.items(tent).filter(function (i) { return i.kind === "tool"; }), out = [];
+    var items = P2.items(tent).filter(function (i) { return i.kind === "tool"; }), out = [], sup = ["10231", "10244", "20517"];
     items.slice(0, 3).forEach(function (it, i) {
-      out.push({ id: "RF-" + String(230 + i), cemb: it.cemb, desc: it.desc, qty: 1 + i, what: P2.sharpItems[i % 4], at: "2026-12-0" + (2 + i), status: i === 2 ? "D" : "P" });
+      out.push({ id: "RF-" + String(230 + i), tent: tent, cemb: it.cemb, desc: it.desc, qty: 1 + i, what: P2.sharpItems[i % 4], supplier: sup[i % 3], at: "2026-12-0" + (2 + i), status: i === 2 ? "D" : "P" });
     });
     return (state.sharp || []).filter(function (r) { return r.tent === tent; }).concat(out);
   };
   P2.addSharpening = function (r) { state.sharp = state.sharp || []; r.id = "RF-" + (240 + state.sharp.length); r.at = P2.today.toISOString().slice(0, 10); r.status = "P"; state.sharp.unshift(r); save(); return r.id; };
+  /* Suppliers (CDU-D21), shared by the Suppliers screen and the resharpening request (D19). Not tent-scoped.
+     status 0 = Active, 1 = Inactive (RFP D21 RN01). Kept in sessionStorage under its own key. */
+  var SUP_KEY = "gff.p2.suppliers.v1";
+  P2.suppliers = {
+    seed: function () {
+      var d = [["10231", "Afiação Precisão Ltda.", 0], ["10244", "Reafiar Ferramentas de Corte S.A.", 0], ["20517", "Cutting Tools Service do Brasil", 0], ["30102", "Metal Duro Reafiações", 1], ["30188", "TecAfia Indústria e Comércio", 0]];
+      return d.map(function (x, i) { return { code: x[0], desc: x[1], status: x[2], user: "mcosta", created: "2026-10-" + (10 + i * 4), updated: "2026-12-" + ("0" + (2 + i * 3)).slice(-2) }; });
+    },
+    load: function () { var r = null; try { r = JSON.parse(sessionStorage.getItem(SUP_KEY) || "null"); } catch (e) { r = null; } if (!r) { r = P2.suppliers.seed(); P2.suppliers.save(r); } return r; },
+    save: function (rows) { try { sessionStorage.setItem(SUP_KEY, JSON.stringify(rows)); } catch (e) { /* ignore */ } },
+    reset: function () { try { sessionStorage.removeItem(SUP_KEY); } catch (e) { /* ignore */ } },
+    active: function () { return P2.suppliers.load().filter(function (s) { return s.status === 0; }); },
+    byCode: function (c) { return P2.suppliers.load().filter(function (s) { return s.code === c; })[0]; },
+    /* RULE (to confirm with Nick): a supplier's "active tools" = tools with a resharpening request to that supplier that is still open (status P).
+       Nothing else links a tool to a supplier today. Change this one function when the rule is confirmed. */
+    activeTools: function (code) {
+      var seen = {};
+      (window.GFF_TENTS || []).forEach(function (x) { P2.sharpening(x.code).forEach(function (r) { if (r.supplier === code && r.status !== "D") seen[r.tent + "|" + r.cemb] = 1; }); });
+      return Object.keys(seen).length;
+    }
+  };
   /* Mock employee lookup for new loan requests (L07a P04/P05): name, area and cost center. Unknown badges still resolve (prototype: any plausible input moves on). */
   P2.employee = function (chapa) {
     if (!/^\d{4,7}$/.test(chapa || "")) return null;

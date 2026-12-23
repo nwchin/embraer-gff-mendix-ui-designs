@@ -350,6 +350,7 @@
         columns: [
           { id: "id", title: t("p2.col.request"), width: "minmax(90px, .5fr)", sort: function (r) { return r.id; }, cell: function (r) { return '<span class="gff-code">' + r.id + "</span>"; } },
           { id: "what", title: t("p2.rq.sharpItem"), width: "minmax(160px, 1fr)", sort: function (r) { return r.what; }, cell: function (r) { return esc(r.what); } },
+          { id: "sup", title: t("p2.res.supplier"), width: "minmax(200px, 1.2fr)", sort: function (r) { return r.supplier || ""; }, cell: function (r) { var s = P2.suppliers.byCode(r.supplier); return s ? '<span class="gff-code">' + s.code + "</span> " + esc(s.desc) : "—"; } },
           { id: "qty", title: t("p2.col.qty"), align: "right", width: "minmax(64px, .3fr)", sort: function (r) { return r.qty; }, cell: function (r) { return r.qty; } },
           { id: "at", title: t("p2.rq.date"), width: "minmax(96px, .6fr)", sort: function (r) { return r.at; }, cell: function (r) { return U.d(r.at); } },
           { id: "st", title: t("p2.col.status"), width: "minmax(130px, .7fr)", custom: true, cell: function (r) { return '<span class="gff-status gff-status-' + (r.status === "D" ? "success" : "info") + '">' + t("p2.rq.sharp." + r.status) + "</span>"; } }
@@ -968,15 +969,18 @@
      the P6 request screens in coordinator mode (personas/p6/kiosk.js). Resharpening (D19 · D20) is requested from the tool page. */
   /* D19 Solicitar Reafiação · D20 itens de reafiação (machining tents) */
   function sharpModal(tent, done, fixed) {
-    var items = P2.items(tent).filter(function (i) { return i.kind === "tool" && (!fixed || i.cemb === fixed.cemb); });
+    var items = P2.items(tent).filter(function (i) { return i.kind === "tool" && (!fixed || i.cemb === fixed.cemb); }), sups = P2.suppliers.active();   // only Active suppliers are offered
     U.modal({
       icon: "add-circle", title: t("p2.rq.sharpNew"),
       body: '<div class="mx-dropdown form-group no-columns"><label class="control-label" for="sh-tool">' + t("p2.tool") + '</label><select class="form-control" id="sh-tool"' + (fixed ? " disabled" : "") + ">" + items.map(function (i) { return '<option value="' + i.cemb + '">' + i.cemb + " · " + esc(i.desc) + "</option>"; }).join("") + "</select></div>" +
         '<div class="mx-dropdown form-group no-columns"><label class="control-label" for="sh-what">' + t("p2.rq.sharpItem") + '</label><select class="form-control" id="sh-what">' + P2.sharpItems.map(function (x) { return "<option>" + x + "</option>"; }).join("") + "</select></div>" +
+        '<div class="mx-dropdown form-group no-columns required" id="sh-sup-g"><label class="control-label" for="sh-sup">' + t("p2.res.supplier") + '</label><select class="form-control" id="sh-sup"><option value="">' + t("p2.pick") + "</option>" +
+          sups.map(function (s) { return '<option value="' + s.code + '">' + s.code + " · " + esc(s.desc) + "</option>"; }).join("") + '</select><div class="has-error-text text-danger" id="sh-sup-e" hidden>' + t(sups.length ? "p2.res.supReq" : "p2.res.noSup") + "</div></div>" +
         '<div class="mx-textbox form-group no-columns p2-narrow"><label class="control-label" for="sh-qty">' + t("p2.qty") + '</label><input class="form-control" id="sh-qty" type="number" min="1" value="1"></div>',
       buttons: [{ label: t("action.cancel") }, { label: t("action.save"), cls: "btn-primary", icon: "checkmark", onClick: function (dlg) {
         var it = items.filter(function (i) { return i.cemb === $("#sh-tool", dlg).value; })[0]; if (!it) return;
-        var id = P2.addSharpening({ tent: tent, cemb: it.cemb, desc: it.desc, qty: parseInt($("#sh-qty", dlg).value, 10) || 1, what: $("#sh-what", dlg).value });
+        if (!$("#sh-sup", dlg).value) { $("#sh-sup-e", dlg).hidden = false; $("#sh-sup-g", dlg).classList.add("has-error"); return false; }
+        var id = P2.addSharpening({ tent: tent, supplier: $("#sh-sup", dlg).value, cemb: it.cemb, desc: it.desc, qty: parseInt($("#sh-qty", dlg).value, 10) || 1, what: $("#sh-what", dlg).value });
         SH.toast("p2.rq.created", { id: id }, "success"); done();
       } }]
     });

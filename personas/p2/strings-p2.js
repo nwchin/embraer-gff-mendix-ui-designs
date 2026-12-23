@@ -194,6 +194,7 @@
     "p2.print.title": ["Etiquetas para impressão", "Labels to print"], "p2.print.send": ["Enviar para impressora", "Send to printer"], "p2.print.hint": ["{n} etiqueta(s) serão enviadas à impressora da tenda.", "{n} label(s) will be sent to the tent printer."],
 
     /* Resharpening on the tool page (D19 / D20) */
+    "p2.res.supplier": ["Fornecedor", "Supplier"], "p2.res.supReq": ["Selecione o fornecedor.", "Select the supplier."], "p2.res.noSup": ["Nenhum fornecedor ativo. Cadastre ou ative um em Fornecedores.", "No active supplier. Register or activate one under Suppliers."],
     "p2.res.title": ["Reafiação", "Resharpening"], "p2.res.tab": ["Reafiação", "Resharpening"],
     "p2.res.sub": ["Pedidos de reafiação desta ferramenta.", "Resharpening requests for this tool."],
     "p2.res.new": ["Solicitar reafiação", "Request resharpening"], "p2.res.empty": ["Nenhum pedido de reafiação para esta ferramenta.", "No resharpening requests for this tool."],
