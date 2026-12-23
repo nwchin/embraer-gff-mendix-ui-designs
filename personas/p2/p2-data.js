@@ -415,6 +415,47 @@
     state.reqAdded = state.reqAdded || [];
     r.id = String(6480800 + state.reqAdded.length + 1); r.status = "S"; r.at = P2.today.toISOString().slice(0, 10); r.late = 0; state.reqAdded.push(r); save(); return r.id;
   };
+  /* D14 Tool list x manufactured PN: which tools were used on which part/operation (machining tents only).
+     Deterministic mock: a small set of invented part PNs, each tool linked to 1-3 of them. Columns per D14 RN03. */
+  P2.partsMade = [
+    { pn: "2570-120-03", ops: [["0010", "A", "CT 5120", "CR 4210"], ["0030", "B", "CT 5120", "CR 4210"]] },
+    { pn: "2570-120-07", ops: [["0020", "A", "CT 5130", "CR 4210"]] },
+    { pn: "4110-088-12", ops: [["0010", "C", "CT 5210", "CR 4215"], ["0040", "C", "CT 5210", "CR 4215"]] },
+    { pn: "4110-091-02", ops: [["0010", "A", "CT 5210", "CR 4215"]] },
+    { pn: "6203-455-21", ops: [["0050", "B", "CT 5340", "CR 4230"], ["0060", "B", "CT 5340", "CR 4230"]] },
+    { pn: "6203-460-05", ops: [["0020", "D", "CT 5340", "CR 4230"]] },
+    { pn: "7305-019-44", ops: [["0010", "A", "CT 5410", "CR 4240"]] },
+    { pn: "7305-022-18", ops: [["0030", "A", "CT 5410", "CR 4240"], ["0070", "B", "CT 5410", "CR 4240"]] }
+  ];
+  /* Mock SAP routing lookup for an OP/OM number (same guess as the P6 kiosk lookup: invented, any number "verifies").
+     Returns the part and its operations [op, revision, work center, cost center]; null when the number has no digits. */
+  P2.partFromDoc = function (docNo) {
+    var d = String(docNo || "").replace(/\D/g, "");
+    if (d.length < 4) return null;
+    return P2.partsMade[parseInt(d.slice(-4), 10) % P2.partsMade.length];
+  };
+  /* D14 history record, saved when a tool is checked out for a request that carries part/operation/revision (D08/D10).
+     Assembled length, diameter, T-code and FCN stay blank until the D13 assembly screen exists. */
+  P2.addUsage = function (r) { state.usage = state.usage || []; state.usage.push(r); save(); };
+  P2.toolUsage = function (tent) {
+    var z = function (n) { return (n < 10 ? "0" : "") + n; }, rows = [], users = ["152877"].concat((P2.operators || []).map(function (o) { return o[0]; }));
+    P2.items(tent).filter(function (i) { return i.kind === "tool"; }).forEach(function (it, i) {
+      for (var j = 0; j < 1 + (i * 7 + 3) % 3; j++) {
+        var part = P2.partsMade[(i * 3 + j * 5) % P2.partsMade.length];
+        part.ops.forEach(function (o, k) {
+          var d = new Date(P2.today.getTime() - ((i * 11 + j * 17 + k * 5) % 160 + 3) * 86400000), n = i * 13 + j * 7 + k;
+          rows.push({ item: it, cemb: it.cemb, pn: it.pn, under: it.under || "", part: part.pn, op: o[0], rev: o[1], wc: o[2], cr: o[3],
+            tcode: "T" + z(1 + (n * 3) % 40), fcn: "FCN-" + (21000 + (n * 37) % 900), len: (60 + (n * 9) % 90) + ",0", dia: (6 + (n * 5) % 24) + ",00",
+            user: users[n % users.length], at: d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()) });
+        });
+      }
+    });
+    (state.usage || []).filter(function (u) { return u.tent === tent; }).reverse().forEach(function (u) {
+      var it = P2.item(u.cemb, tent); if (!it) return;
+      rows.unshift({ item: it, cemb: it.cemb, pn: it.pn, under: it.under || "", part: u.part, op: u.op, rev: u.rev, wc: u.wc, cr: u.cr, tcode: "", fcn: "", len: "", dia: "", user: u.user, at: u.at, fresh: true });
+    });
+    return rows;
+  };
   /* Resharpening (D19 solicitar · D20 itens de reafiação): machining tents only */
   P2.sharpItems = ["Reafiação de gume", "Recobrimento", "Troca de inserto", "Retífica de haste"];
   P2.sharpening = function (tent) {

@@ -216,6 +216,7 @@
         '<div class="gff-page-header-context">PN <span class="gff-code">' + esc(it.pn) + "</span>" + (it.under ? " · UnderSize <b>" + esc(it.under) + "</b>" : "") + (it.sap ? " · SAP <span class=\"gff-code\">" + it.sap + "</span>" : "") + " &nbsp;" + U.flag(it.flag) + "</div></div>" +
         '<div class="gff-page-header-actions">' + U.btn(t("p2.act.printLabel"), "btn-default", "print", 'id="tl-label"') +
         U.btn(t("p2.act.transfer"), "btn-default", "arrows-retweet", 'id="tl-tr"') + U.btn(t("p2.smv.toolLink"), "btn-default", "analytics-bars", 'data-go="movements.html?cemb=' + encodeURIComponent(it.cemb) + '"') +
+        (it.kind === "tool" && U.tentInfo(it.tent).type === "machining" ? U.btn(t("p2.tpn.toolLink"), "btn-default", "search", 'data-go="tools-by-pn.html?tool=' + encodeURIComponent(it.cemb) + '"') : "") +
         (shortage ? (it.requested ? '<span class="gff-status gff-status-info">' + t("p2.requested") + "</span>" : U.btn(t("p2.act.request"), "btn-primary", "shipment-box", 'id="tl-rq"')) : "") + "</div></div>" +
       (shortage ? '<div class="p2-banner p2-banner-low">' + ic("alert-triangle", true) + "<span>" + t("p2.banner.low", { ok: it.ok, min: it.min }) + "</span></div>" : "") +
       '<section class="p2-sumstrip">' +
@@ -393,6 +394,62 @@
       ] });
     $("#mv-exp", page).addEventListener("click", function () { SH.toast("p2.toast.exported", null, "success"); });
     $("#mv-print", page).addEventListener("click", function () { SH.toast("p2.toast.printed", { n: 1 }, "success"); });
+  };
+
+  /* ------------------------------------------------------------------ Tools x manufactured PN (CDU-D14): search form + Data Grid 2 results (machining tents only) */
+  pages.toolsByPn = function (page) {
+    var tent = U.tent(), usage = P2.toolUsage(tent), initial = qs.get("tool") || "";
+    var uniq = function (f) { var o = {}; usage.forEach(function (r) { o[r[f]] = 1; }); return Object.keys(o).sort(); };
+    var opts = function (f) { return '<option value="">' + t("p2.tpn.all") + "</option>" + uniq(f).map(function (v) { return "<option>" + v + "</option>"; }).join(""); };
+    page.innerHTML = U.header(t("nav.stock") + " · CDU-D14", t("nav.toolsByPn"),
+        U.btn(t("action.export"), "btn-default", "download-bottom", 'id="tp-exp"') + U.btn(t("p2.act.print"), "btn-default", "print", 'id="tp-print"'), t("p2.tpn.sub")) +
+      '<div class="gff-card p2-card"><form id="tp-form" class="p2-tpn-form" autocomplete="off">' +
+        '<div class="mx-dropdown form-group no-columns"><label class="control-label" for="tp-type">' + t("p2.tpn.type") + '</label><select id="tp-type" class="form-control"><option value="tool">' + t("p2.tpn.byTool") + '</option><option value="part">' + t("p2.tpn.byPart") + "</option></select></div>" +
+        '<div class="mx-textbox form-group no-columns p2-tpn-main" data-mode="tool"><label class="control-label" for="tp-tool">' + t("p2.tpn.toolIn") + '</label><input id="tp-tool" class="form-control" type="text" value="' + esc(initial) + '"></div>' +
+        '<div class="mx-textbox form-group no-columns p2-tpn-main" data-mode="part" hidden><label class="control-label" for="tp-part">' + t("p2.tpn.partIn") + '</label><input id="tp-part" class="form-control" type="text" list="tp-parts"><datalist id="tp-parts">' + uniq("part").map(function (v) { return '<option value="' + v + '">'; }).join("") + "</datalist></div>" +
+        '<div class="mx-dropdown form-group no-columns" data-mode="part" hidden><label class="control-label" for="tp-op">' + t("p2.tpn.op") + '</label><select id="tp-op" class="form-control">' + opts("op") + "</select></div>" +
+        '<div class="mx-dropdown form-group no-columns" data-mode="part" hidden><label class="control-label" for="tp-rev">' + t("p2.tpn.rev") + '</label><select id="tp-rev" class="form-control">' + opts("rev") + "</select></div>" +
+        '<div class="p2-tpn-go">' + U.btn(t("p2.tpn.search"), "btn-primary", "search", 'id="tp-go"') + "</div></form></div>" +
+      '<div class="gff-card p2-card p2-card-flush"><div id="dg-tpn"></div></div>';
+    var cell = function (f) { return function (r) { return esc(r[f] || "—"); }; };
+    var code = function (f) { return function (r) { return '<span class="gff-code">' + esc(r[f] || "—") + "</span>"; }; };
+    var grid = GFF_GRID.mount($("#dg-tpn", page), { id: "toolsbypn", rows: [], rowKey: function (r) { return r.part + r.op + r.cemb; }, emptyKey: "p2.tpn.empty",
+      columns: [
+        { id: "part", title: t("p2.tpn.part"), width: "minmax(120px, .8fr)", custom: true, sort: function (r) { return r.part; }, cell: code("part") },
+        { id: "op", title: t("p2.tpn.op"), width: "minmax(84px, .5fr)", sort: function (r) { return r.op; }, cell: cell("op") },
+        { id: "rev", title: t("p2.tpn.rev"), width: "minmax(90px, .4fr)", sort: function (r) { return r.rev; }, cell: cell("rev") },
+        { id: "wc", title: t("p2.tpn.wc"), width: "minmax(84px, .5fr)", sort: function (r) { return r.wc; }, cell: cell("wc") },
+        { id: "cr", title: t("p2.tpn.cr"), width: "minmax(84px, .5fr)", hidden: true, sort: function (r) { return r.cr; }, cell: cell("cr") },
+        { id: "cemb", title: t("p2.col.cemb"), width: "minmax(150px, 1.2fr)", sort: function (r) { return r.cemb; },
+          cell: function (r) { return '<a class="p2-cemb gff-code p2-link" href="tool.html?cemb=' + encodeURIComponent(r.cemb) + '">' + r.cemb + '</a><span class="p2-sub">' + esc(r.item.desc) + "</span>"; } },
+        { id: "pn", title: "PN", width: "minmax(150px, 1fr)", custom: true, sort: function (r) { return r.pn; }, cell: code("pn") },
+        { id: "under", title: t("p2.col.under"), width: "minmax(110px, .4fr)", sort: function (r) { return r.under; }, cell: cell("under") },
+        { id: "tcode", title: t("p2.tpn.tcode"), width: "minmax(84px, .4fr)", hidden: true, sort: function (r) { return r.tcode; }, cell: cell("tcode") },
+        { id: "fcn", title: "FCN", width: "minmax(100px, .6fr)", hidden: true, sort: function (r) { return r.fcn; }, cell: cell("fcn") },
+        { id: "len", title: t("p2.tpn.len"), align: "right", width: "minmax(140px, .6fr)", sort: function (r) { return parseFloat(r.len); }, cell: cell("len") },
+        { id: "dia", title: t("p2.tpn.dia"), align: "right", width: "minmax(140px, .6fr)", sort: function (r) { return parseFloat(r.dia); }, cell: cell("dia") },
+        { id: "user", title: t("p2.smv.user"), width: "minmax(134px, .8fr)", hidden: true, sort: function (r) { return r.user; }, cell: function (r) { return '<span class="gff-code">' + r.user + "</span> · " + esc(P2.userName(r.user)); } },
+        { id: "at", title: t("p2.tpn.upd"), width: "minmax(112px, .6fr)", sort: function (r) { return r.at; }, cell: function (r) { return U.d(r.at); } }
+      ] });
+    var type = $("#tp-type", page), norm = function (v) { return (v || "").trim().toLowerCase(); };
+    var mode = function () {
+      $$("[data-mode]", page).forEach(function (el) { el.hidden = el.dataset.mode !== type.value; });
+    };
+    var run = function () {
+      var rows;
+      if (type.value === "tool") { var q = norm($("#tp-tool", page).value); rows = q ? usage.filter(function (r) { return norm(r.cemb).indexOf(q) >= 0 || norm(r.pn).indexOf(q) >= 0; }) : [];
+      } else {
+        var pq = norm($("#tp-part", page).value), op = $("#tp-op", page).value, rv = $("#tp-rev", page).value;
+        rows = pq ? usage.filter(function (r) { return norm(r.part).indexOf(pq) >= 0 && (!op || r.op === op) && (!rv || r.rev === rv); }) : [];
+      }
+      grid.setRows(rows);
+    };
+    type.addEventListener("change", function () { mode(); grid.setRows([]); });
+    $("#tp-go", page).addEventListener("click", run);
+    $("#tp-form", page).addEventListener("submit", function (e) { e.preventDefault(); run(); });   // Enter in a text box
+    $("#tp-exp", page).addEventListener("click", function () { SH.toast("p2.toast.exported", null, "success"); });
+    $("#tp-print", page).addEventListener("click", function () { SH.toast("p2.toast.printed", { n: 1 }, "success"); });
+    mode(); if (initial) run();
   };
 
   /* ------------------------------------------------------------------ Location map: Tent → Cabinet → Shelf */
@@ -911,7 +968,7 @@
         '</ul><div class="mx-tabcontainer-content tab-content"><div class="tab-pane mx-tabcontainer-pane active" role="tabpanel"><div id="dg-rq"></div></div></div></div></div>';
 
     var act = function (r) {
-      if (r.status === "L") return U.btn(t(mach && r.assembled ? "p2.rq.checkoutAsm" : "p2.rq.checkout"), "btn-primary p2-sm", "arrow-right", 'data-rq="' + r.id + '" data-do="out"');
+      if (r.status === "L" || (r.status === "S" && r.part)) return U.btn(t(mach && r.assembled ? "p2.rq.checkoutAsm" : "p2.rq.checkout"), "btn-primary p2-sm", "arrow-right", 'data-rq="' + r.id + '" data-do="out"');
       if (r.status === "E") return U.btn(t("p2.rq.return"), "btn-default p2-sm", "undo", 'data-rq="' + r.id + '" data-do="back"');
       return "";
     };
@@ -965,6 +1022,7 @@
           return '<li><label class="mx-checkbox"><input type="checkbox" checked data-ln="' + i + '"> <span class="gff-code">' + l.cemb + "</span> " + esc(l.desc) + " ×" + l.qty + "</label></li>"; }).join("") + "</ul>" +
         '<div class="mx-textbox form-group no-columns"><label class="control-label" for="rq-obs">' + t("p2.transfer.note") + '</label><input class="form-control" id="rq-obs" type="text" placeholder="' + t("p2.optional") + '"></div>',
       buttons: [{ label: t("action.cancel") }, { label: t("action.save"), cls: "btn-primary", icon: "checkmark", onClick: function () {
+        if (out && r.part) r.lines.forEach(function (l) { P2.addUsage({ tent: r.tent, cemb: l.cemb, part: r.part.pn, op: r.part.op, rev: r.part.rev, wc: r.part.wc, cr: r.part.cr, user: "152877", at: P2.today.toISOString().slice(0, 10), request: r.id }); });   // D14 history record
         P2.setRequestStatus(r.id, out ? "E" : "D"); SH.toast(out ? "p2.rq.doneOut" : "p2.rq.doneBack", { id: r.id }, "success"); done();
       } }]
     });
@@ -973,7 +1031,7 @@
      Employee lookup shows name + cost center (P05). The loan check (E01, E03, E04, E05) is mocked: prototype-bar "Verificação do empréstimo" picks the answer. */
   var loanCheck = "ok";
   function newRequestModal(tent, done) {
-    var items = P2.items(tent).filter(function (i) { return i.kind === "tool"; });
+    var items = P2.items(tent).filter(function (i) { return i.kind === "tool"; }), mach = U.tentInfo(tent).type === "machining", partDoc = null;
     var req = ' <span class="p2-req">*</span>';
     var field = function (id, label, input, required) { return '<div class="form-group no-columns' + (required ? " required" : "") + '" id="' + id + '-g"><label class="control-label" for="' + id + '">' + label + "</label>" + input + '<div class="has-error-text text-danger" id="' + id + '-e" hidden></div></div>'; };
     U.modal({
@@ -987,6 +1045,10 @@
         '<div class="p2-tr-row">' + field("nr-dt", t("p2.rq.docType"), '<select class="form-control" id="nr-dt"><option>OP</option><option>OM</option></select>', true) +
         field("nr-doc", t("p2.rq.docNo"), '<input class="form-control gff-code" id="nr-doc" placeholder="10XXXXXXXX">', true) +
         field("nr-act", t("p2.rq.activity"), '<input class="form-control" id="nr-act">', false) + "</div>" +
+        (mach ? '<div class="p2-tr-row p2-nr-part">' + '<div class="form-group no-columns"><label class="control-label">' + t("p2.tpn.part") + '</label><div class="form-control-static gff-code" id="nr-part">—</div></div>' +
+          field("nr-pop", t("p2.tpn.op"), '<select class="form-control" id="nr-pop" disabled></select>', false) +
+          '<div class="form-group no-columns"><label class="control-label">' + t("p2.tpn.rev") + '</label><div class="form-control-static gff-code" id="nr-prev">—</div></div>' +
+          '<div class="form-group no-columns"><label class="control-label">' + t("p2.tpn.wc") + '</label><div class="form-control-static gff-code" id="nr-pwc">—</div></div></div>' : "") +
         '<div class="p2-tr-row">' + field("nr-tool", t("p2.tool"), '<select class="form-control" id="nr-tool">' + items.map(function (i) { return '<option value="' + i.cemb + '">' + i.cemb + " · " + esc(i.desc) + "</option>"; }).join("") + "</select>", true).replace('class="form-group no-columns required"', 'class="form-group no-columns required p2-grow"') +
         field("nr-qty", t("p2.qty"), '<input class="form-control" id="nr-qty" type="number" min="1" value="1">', true) + "</div>",
       onOpen: function (dlg) {
@@ -994,6 +1056,14 @@
         var look = function () { var c = chapa.value.trim(), emp = P2.employee(c); $("#nr-name", dlg).textContent = emp ? emp.name : "—"; $("#nr-cr", dlg).textContent = emp ? emp.cr : "—"; };
         var actReq = function () { $("#nr-act-g", dlg).classList.toggle("required", kind.value === "external"); };
         chapa.addEventListener("input", look); kind.addEventListener("change", actReq); actReq();
+        if (mach) {   // OP/OM lookup (mock SAP routing): part PN, operation list, revision and work center follow the chosen operation
+          var sel = $("#nr-pop", dlg), showOp = function () { var o = partDoc && partDoc.ops[sel.selectedIndex]; $("#nr-prev", dlg).textContent = o ? o[1] : "—"; $("#nr-pwc", dlg).textContent = o ? o[2] : "—"; };
+          var lookDoc = function () {
+            partDoc = P2.partFromDoc($("#nr-doc", dlg).value); $("#nr-part", dlg).textContent = partDoc ? partDoc.pn : "—";
+            sel.innerHTML = partDoc ? partDoc.ops.map(function (o) { return "<option>" + o[0] + "</option>"; }).join("") : ""; sel.disabled = !partDoc; showOp();
+          };
+          $("#nr-doc", dlg).addEventListener("input", lookDoc); sel.addEventListener("change", showOp);
+        }
       },
       buttons: [{ label: t("action.cancel") }, { label: t("action.save"), cls: "btn-primary", icon: "checkmark", onClick: function (dlg) {
         var bad = false;
@@ -1006,7 +1076,8 @@
         if (loanCheck !== "ok") { bn.innerHTML = '<div class="p2-banner p2-banner-low">' + ic("alert-triangle", true) + "<span>" + t("p2.rq.chk." + loanCheck, { tool: it.cemb }) + "</span></div>"; return false; }
         bn.innerHTML = "";
         var emp = P2.employee(chapa), op = [chapa, emp ? emp.name : "—", emp ? emp.area : ""];
-        var id = P2.addRequest({ kind: $("#nr-kind", dlg).value, tent: tent, op: op, cr: emp ? emp.cr : "", doc: $("#nr-dt", dlg).value, docNo: docNo, activity: $("#nr-act", dlg).value.trim(), lines: [{ cemb: it.cemb, desc: it.desc, qty: parseInt($("#nr-qty", dlg).value, 10) || 1, asset: "—" }], assembled: false });
+        var id = P2.addRequest({ kind: $("#nr-kind", dlg).value, tent: tent, op: op, cr: emp ? emp.cr : "", doc: $("#nr-dt", dlg).value, docNo: docNo, activity: $("#nr-act", dlg).value.trim(), lines: [{ cemb: it.cemb, desc: it.desc, qty: parseInt($("#nr-qty", dlg).value, 10) || 1, asset: "—" }], assembled: false,
+          part: mach && partDoc ? (function () { var o = partDoc.ops[$("#nr-pop", dlg).selectedIndex]; return { pn: partDoc.pn, op: o[0], rev: o[1], wc: o[2], cr: o[3] }; })() : null });
         SH.toast("p2.rq.created", { id: id }, "success"); done();
       } }]
     });

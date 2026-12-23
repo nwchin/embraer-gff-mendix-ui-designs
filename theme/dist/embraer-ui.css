@@ -8781,6 +8781,40 @@ body > .modal-dialog.mx-dialog.p2-modal .modal-body > :last-child {
   margin-top: var(--spacing-lg);
 }
 
+.p2-tpn-form {
+  display: grid;
+  grid-template-columns: minmax(160px, 220px) repeat(3, minmax(140px, 260px)) auto;
+  gap: var(--spacing-md);
+  align-items: end;
+}
+.p2-tpn-form .p2-tpn-main {
+  grid-column: span 1;
+  min-width: 240px;
+}
+.p2-tpn-form .form-group {
+  margin-bottom: 0;
+}
+.p2-tpn-form [hidden] {
+  display: none;
+}
+.p2-tpn-form .p2-tpn-go {
+  display: flex;
+}
+.p2-tpn-form .p2-tpn-go .btn {
+  height: 40px;
+}
+
+.p2-tr-row.p2-nr-part {
+  align-items: flex-start;
+}
+.p2-tr-row.p2-nr-part .form-control-static, .p2-tr-row.p2-nr-part .form-group div[class*=textBox] > .control-label, .form-group .p2-tr-row.p2-nr-part div[class*=textBox] > .control-label,
+.p2-tr-row.p2-nr-part .form-group div[class*=textArea] > .control-label,
+.form-group .p2-tr-row.p2-nr-part div[class*=textArea] > .control-label,
+.p2-tr-row.p2-nr-part .form-group div[class*=datePicker] > .control-label,
+.form-group .p2-tr-row.p2-nr-part div[class*=datePicker] > .control-label {
+  padding-top: var(--spacing-sm);
+}
+
 .p1-count {
   display: inline-flex;
   align-items: center;
