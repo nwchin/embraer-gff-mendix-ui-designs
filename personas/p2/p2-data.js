@@ -143,6 +143,8 @@
 
   function sum(a) { return a.reduce(function (s, x) { return s + x.qty; }, 0); }
 
+  P2.PRIO_HIGH = 0.5;   // High when balance is below 50% of the minimum, Medium otherwise
+  P2.prioCmp = function (a, b) { return (a.ok / a.min - b.ok / b.min) || ((b.min - b.ok) - (a.min - a.ok)) || (a.cemb < b.cemb ? -1 : 1); };
   /** All items with store overrides applied and derived fields (ok, total, flag). */
   P2.items = function (tent) {
     var list = baseItems().concat(state.added);
@@ -163,6 +165,14 @@
       it.unset = it.min == null || it.max == null;
       it.flag = it.unset ? "unset" : it.ok < it.min ? "low" : it.ok > it.max ? "over" : "ok";
       it.requested = !!state.requested[k];
+    });
+    // CDU-D17 replenishment priority (assumption, rule TBD in the RFP): lowest balance/min first, then larger shortfall, then code
+    var seen = {};
+    list.forEach(function (it) { it.rank = 0; it.prio = ""; seen[it.tent] = 1; });
+    Object.keys(seen).forEach(function (tn) {   // ranked per tent
+      list.filter(function (i) { return i.tent === tn && i.flag === "low"; }).sort(P2.prioCmp).forEach(function (it, ix) {
+        it.rank = ix + 1; it.prio = it.ok / it.min < P2.PRIO_HIGH ? "high" : "medium";
+      });
     });
     return tent ? list.filter(function (i) { return i.tent === tent; }) : list;
   };

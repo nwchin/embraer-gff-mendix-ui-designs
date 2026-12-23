@@ -6890,6 +6890,18 @@ span.p2-sub {
   font-weight: var(--font-weight-bold);
 }
 
+.p2-prio {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-s, 8px);
+}
+
+.p2-prio-n {
+  min-width: 1.5em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
 .p2-chip-low {
   background: var(--interactive-red);
   color: var(--brand-danger);
