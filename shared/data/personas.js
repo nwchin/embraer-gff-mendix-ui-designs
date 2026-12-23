@@ -57,7 +57,6 @@
       { key: "nav.movements", href: "#movements", cdu: "D18 / L09" },
       { key: "nav.transfers", href: "#transfers", cdu: "L13" },
       { key: "nav.toolsByPn", href: "#tools-by-pn", cdu: "D14", env: "machining" },
-      { key: "nav.replenishment", href: "#replenishment", cdu: "D17", env: "machining" }
     ] }
   ];
   var HOME = { key: "nav.home", icon: "home", href: "index.html", built: true };

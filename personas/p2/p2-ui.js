@@ -40,6 +40,11 @@
     var m = { low: ["danger", "p2.flag.low"], over: ["warning", "p2.flag.over"], ok: ["success", "p2.flag.ok"], unset: ["neutral", "p2.flag.unset"] }[f];
     return '<span class="gff-status gff-status-' + m[0] + '">' + t(m[1]) + "</span>";
   };
+  /* Replenishment priority pill (CDU-D17): rank + High/Medium, only for items below minimum */
+  U.prio = function (it) {
+    if (!it.prio) return '<span class="text-muted">—</span>';
+    return '<span class="p2-prio"><b class="p2-prio-n">' + it.rank + '</b><span class="gff-status gff-status-' + (it.prio === "high" ? "danger" : "warning") + '">' + t("p2.prio." + it.prio) + "</span></span>";
+  };
   U.assetStatus = function (s) {
     var m = { avail: ["success", "p2.st.avail"], loan: ["info", "p2.st.loan"], maint: ["brand", "p2.st.maint"], deact: ["neutral", "p2.st.deact"] }[s];
     return '<span class="gff-status gff-status-' + m[0] + '">' + t(m[1]) + "</span>";

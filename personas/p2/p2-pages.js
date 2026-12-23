@@ -19,7 +19,8 @@
     var shop = items.reduce(function (s, i) { return s + i.loaned; }, 0), maint = items.reduce(function (s, i) { return s + i.maint; }, 0);
     var month = P2.daily.reduce(function (s, x) { return s + x; }, 0);
     var peak = Math.max.apply(null, P2.daily);
-    var alerts = low.concat(over).sort(function (a, b) { return (a.flag === "low" ? 0 : 1) - (b.flag === "low" ? 0 : 1); }).slice(0, 7);
+    var mach = U.tentInfo(tent).type === "machining";   // CDU-D17: priority order for machining tents
+    var alerts = low.slice().sort(function (a, b) { return a.rank - b.rank; }).concat(over).slice(0, 7);
     var first = persona.user.name.split(" ")[0];
     var hour = P2.today.getHours();
 
@@ -87,6 +88,7 @@
         { id: "desc", title: t("p2.col.desc"), width: "minmax(110px, 1.6fr)", wrap: true, sort: function (it) { return it.desc; }, cell: function (it) { return esc(it.desc); } },
         { id: "bal", title: t("p2.col.balance"), align: "right", width: "minmax(100px, .8fr)", custom: true, sort: function (it) { return it.ok; },
           cell: function (it) { return '<span class="p2-nowrap"><b>' + it.ok + '</b> <span class="text-muted">/ ' + it.min + "–" + it.max + "</span></span>"; } },
+        { id: "pr", title: t("p2.col.prio"), width: "minmax(130px, .7fr)", custom: true, hidden: !mach, sort: function (it) { return it.rank || 9999; }, cell: function (it) { return U.prio(it); } },
         { id: "st", title: t("p2.col.status"), width: "minmax(150px, .8fr)", custom: true, cell: function (it) { return U.flag(it.flag); } },
         { id: "act", title: "", width: "minmax(120px, .9fr)", custom: true, resizable: false, cell: function (it) {
           return it.flag === "low"
@@ -117,7 +119,9 @@
         t("p2.stock.sub")) +
       '<div class="gff-card p2-card p2-card-flush"><div id="dg-stock"></div></div>';
 
-    var all = P2.items(tent), grid;
+    var all = P2.items(tent), grid, mach = U.tentInfo(tent).type === "machining";
+    // CDU-D17: with "Below minimum" on, rows come in replenishment priority order (machining tents)
+    var rowsNow = function () { var r = all.filter(byChip); return filter === "low" && mach ? r.sort(function (a, b) { return a.rank - b.rank; }) : r; };
     var noLoc = function (i) { return i.places.some(function (p) { return p.loc === P2.NO_LOC; }) || !i.places.length; };
     function byChip(it) {
       if (filter === "all") return true;
@@ -141,11 +145,11 @@
       if (v != null) return v;
       return which === "min" ? U.btn(t("p2.qe.set"), "btn-default p2-sm p2-cta", "alert-circle", 'data-setmm="' + esc(it.cemb) + '"') : '<span class="text-muted">—</span>';
     };
-    grid = GFF_GRID.mount($("#dg-stock", page), { id: "stock", clickable: true, rowClass: function (it) { return it.unset ? "is-unset" : ""; }, rows: all.filter(byChip), rowKey: function (it) { return it.cemb; },
+    grid = GFF_GRID.mount($("#dg-stock", page), { id: "stock", clickable: true, rowClass: function (it) { return it.unset ? "is-unset" : ""; }, rows: rowsNow(), rowKey: function (it) { return it.cemb; },
       onRowClick: function (it) { location.href = "tool.html?cemb=" + it.cemb + "&tent=" + tent; },
       topStart: chips, topEnd: function () { return '<label class="p2-qe mx-switch"><input type="checkbox" id="st-qe"' + (qeOn ? " checked" : "") + '><span class="p2-qe-track"></span> ' + t("p2.qe.toggle") + "</label>" + U.legend(); },
       onRender: function (root) {
-        $$(".p2-chip", root).forEach(function (b) { b.addEventListener("click", function () { filter = b.dataset.f; grid.setRows(all.filter(byChip)); }); });
+        $$(".p2-chip", root).forEach(function (b) { b.addEventListener("click", function () { filter = b.dataset.f; grid.setRows(rowsNow()); }); });
         var qe = $("#st-qe", root); if (qe) qe.addEventListener("change", function () { qeOn = qe.checked; pages.stock(page); I.apply(page); });
         $$("[data-setmm]", root).forEach(function (b) { b.addEventListener("click", function (e) { e.stopPropagation(); var it = P2.item(b.dataset.setmm, tent); minmaxModal(it, function () { pages.stock(page); I.apply(page); }); }); });
         $$("input[data-qe]", root).forEach(function (inp) {
@@ -175,7 +179,8 @@
         { id: "loan", title: t("p2.col.loaned"), align: "right", width: "92px", sort: function (it) { return it.loaned; }, cell: function (it) { return zero(it.loaned); } },
         { id: "maint", title: t("p2.col.maint"), align: "right", width: "88px", sort: function (it) { return it.maint; }, cell: function (it) { return zero(it.maint); } },
         { id: "last", title: t("p2.col.lastLoan"), width: "132px", sort: function (it) { return it.last || ""; }, cell: function (it) { return U.d(it.last); } },
-        { id: "st", title: t("p2.col.status"), width: "150px", custom: true, sort: function (it) { return it.flag; }, cell: function (it) { return U.flag(it.flag); } }
+        { id: "st", title: t("p2.col.status"), width: "150px", custom: true, sort: function (it) { return it.flag; }, cell: function (it) { return U.flag(it.flag); } },
+        { id: "pr", title: t("p2.col.prio"), width: "150px", custom: true, hidden: !mach, sort: function (it) { return it.rank || 9999; }, cell: function (it) { return U.prio(it); } }
       ] });
     $("#st-exp", page).addEventListener("click", function () { SH.toast("p2.toast.exported", null, "success"); });
     $("#st-print", page).addEventListener("click", function () { SH.toast("p2.toast.printed", { n: 1 }, "success"); });

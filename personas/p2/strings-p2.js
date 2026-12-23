@@ -75,6 +75,7 @@
     "p2.count": ["{n} de {total} itens", "{n} of {total} items"], "p2.asOf": ["atualizado em {d}", "as of {d}"],
     "p2.greet.morning": ["Bom dia, {name}", "Good morning, {name}"], "p2.greet.afternoon": ["Boa tarde, {name}", "Good afternoon, {name}"],
 
+    "p2.col.prio": ["Prioridade de reposição", "Replenishment priority"], "p2.prio.high": ["Alta", "High"], "p2.prio.medium": ["Média", "Medium"],
     "p2.flag.low": ["Abaixo do mínimo", "Below minimum"], "p2.flag.over": ["Acima do máximo", "Above maximum"], "p2.flag.ok": ["Dentro da faixa", "Within range"],
     "p2.f.all": ["Todos", "All"], "p2.f.alert": ["Com alerta", "With alerts"], "p2.f.none": ["Sem local", "No location"],
     "p2.st.avail": ["Disponível", "Available"], "p2.st.loan": ["Emprestado", "On loan"], "p2.st.maint": ["Manutenção", "Maintenance"], "p2.st.deact": ["Desativado", "Deactivated"],

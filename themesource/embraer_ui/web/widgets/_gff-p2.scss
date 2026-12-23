@@ -76,6 +76,9 @@ span.p2-sub { display: inline; }
 .p2-trend-up { color: var(--brand-success); font-weight: var(--font-weight-semibold); }
 .p2-trend-down { color: var(--brand-danger); font-weight: var(--font-weight-semibold); }
 .p2-chip-low, .p2-chip-over { display: inline-block; min-width: 20px; padding: 0 6px; border-radius: var(--border-radius-full); text-align: center; font-weight: var(--font-weight-bold); }
+// CDU-D17 replenishment priority: rank number + High/Medium status pill
+.p2-prio { display: inline-flex; align-items: center; gap: var(--spacing-s, 8px); }
+.p2-prio-n { min-width: 1.5em; text-align: right; font-variant-numeric: tabular-nums; }
 .p2-chip-low { background: var(--interactive-red); color: var(--brand-danger); }
 .p2-chip-over { background: var(--interactive-yellow); color: var(--brand-warning); }
 .p2-spark { position: absolute; right: var(--spacing-md); bottom: var(--spacing-md); display: flex; align-items: flex-end; gap: 3px; height: 44px; width: 96px;
