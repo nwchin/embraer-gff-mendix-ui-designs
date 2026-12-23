@@ -441,3 +441,10 @@ body > .modal-dialog.mx-dialog.p2-modal { width: min(520px, 92vw);
 .p2-kv-k { color: var(--font-color-detail); font-size: var(--font-size-small); }
 .p2-kv-v { font-weight: var(--font-weight-medium); }
 .p2-hr-actions { display: flex; justify-content: flex-end; margin-top: var(--spacing-lg); }
+
+// --- Tools x manufactured PN (CDU-D14): search form above a Data Grid 2 ---------------------------------------------
+// Mendix: Dataview (non-persistent search entity) with enumeration drop-down + text boxes + Search button; results in a Data Grid 2.
+.p2-tpn-form { display: grid; grid-template-columns: minmax(160px, 220px) repeat(3, minmax(140px, 260px)) auto; gap: var(--spacing-md); align-items: end;
+    .p2-tpn-main { grid-column: span 1; min-width: 240px; }
+    [hidden] { display: none; }
+    .p2-tpn-go { display: flex; } }

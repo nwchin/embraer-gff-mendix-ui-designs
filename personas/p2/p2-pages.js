@@ -216,6 +216,7 @@
         '<div class="gff-page-header-context">PN <span class="gff-code">' + esc(it.pn) + "</span>" + (it.under ? " · UnderSize <b>" + esc(it.under) + "</b>" : "") + (it.sap ? " · SAP <span class=\"gff-code\">" + it.sap + "</span>" : "") + " &nbsp;" + U.flag(it.flag) + "</div></div>" +
         '<div class="gff-page-header-actions">' + U.btn(t("p2.act.printLabel"), "btn-default", "print", 'id="tl-label"') +
         U.btn(t("p2.act.transfer"), "btn-default", "arrows-retweet", 'id="tl-tr"') + U.btn(t("p2.smv.toolLink"), "btn-default", "analytics-bars", 'data-go="movements.html?cemb=' + encodeURIComponent(it.cemb) + '"') +
+        (it.kind === "tool" && U.tentInfo(it.tent).type === "machining" ? U.btn(t("p2.tpn.toolLink"), "btn-default", "search", 'data-go="tools-by-pn.html?tool=' + encodeURIComponent(it.cemb) + '"') : "") +
         (shortage ? (it.requested ? '<span class="gff-status gff-status-info">' + t("p2.requested") + "</span>" : U.btn(t("p2.act.request"), "btn-primary", "shipment-box", 'id="tl-rq"')) : "") + "</div></div>" +
       (shortage ? '<div class="p2-banner p2-banner-low">' + ic("alert-triangle", true) + "<span>" + t("p2.banner.low", { ok: it.ok, min: it.min }) + "</span></div>" : "") +
       '<section class="p2-sumstrip">' +
@@ -393,6 +394,62 @@
       ] });
     $("#mv-exp", page).addEventListener("click", function () { SH.toast("p2.toast.exported", null, "success"); });
     $("#mv-print", page).addEventListener("click", function () { SH.toast("p2.toast.printed", { n: 1 }, "success"); });
+  };
+
+  /* ------------------------------------------------------------------ Tools x manufactured PN (CDU-D14): search form + Data Grid 2 results (machining tents only) */
+  pages.toolsByPn = function (page) {
+    var tent = U.tent(), usage = P2.toolUsage(tent), initial = qs.get("tool") || "";
+    var uniq = function (f) { var o = {}; usage.forEach(function (r) { o[r[f]] = 1; }); return Object.keys(o).sort(); };
+    var opts = function (f) { return '<option value="">' + t("p2.tpn.all") + "</option>" + uniq(f).map(function (v) { return "<option>" + v + "</option>"; }).join(""); };
+    page.innerHTML = U.header(t("nav.stock") + " · CDU-D14", t("nav.toolsByPn"),
+        U.btn(t("action.export"), "btn-default", "download-bottom", 'id="tp-exp"') + U.btn(t("p2.act.print"), "btn-default", "print", 'id="tp-print"'), t("p2.tpn.sub")) +
+      '<div class="gff-card p2-card"><form id="tp-form" class="p2-tpn-form" autocomplete="off">' +
+        '<div class="mx-dropdown form-group no-columns"><label class="control-label" for="tp-type">' + t("p2.tpn.type") + '</label><select id="tp-type" class="form-control"><option value="tool">' + t("p2.tpn.byTool") + '</option><option value="part">' + t("p2.tpn.byPart") + "</option></select></div>" +
+        '<div class="mx-textbox form-group no-columns p2-tpn-main" data-mode="tool"><label class="control-label" for="tp-tool">' + t("p2.tpn.toolIn") + '</label><input id="tp-tool" class="form-control" type="text" value="' + esc(initial) + '"></div>' +
+        '<div class="mx-textbox form-group no-columns p2-tpn-main" data-mode="part" hidden><label class="control-label" for="tp-part">' + t("p2.tpn.partIn") + '</label><input id="tp-part" class="form-control" type="text" list="tp-parts"><datalist id="tp-parts">' + uniq("part").map(function (v) { return '<option value="' + v + '">'; }).join("") + "</datalist></div>" +
+        '<div class="mx-dropdown form-group no-columns" data-mode="part" hidden><label class="control-label" for="tp-op">' + t("p2.tpn.op") + '</label><select id="tp-op" class="form-control">' + opts("op") + "</select></div>" +
+        '<div class="mx-dropdown form-group no-columns" data-mode="part" hidden><label class="control-label" for="tp-rev">' + t("p2.tpn.rev") + '</label><select id="tp-rev" class="form-control">' + opts("rev") + "</select></div>" +
+        '<div class="p2-tpn-go">' + U.btn(t("p2.tpn.search"), "btn-primary", "search", 'id="tp-go"') + "</div></form></div>" +
+      '<div class="gff-card p2-card p2-card-flush"><div id="dg-tpn"></div></div>';
+    var cell = function (f) { return function (r) { return esc(r[f] || "—"); }; };
+    var code = function (f) { return function (r) { return '<span class="gff-code">' + esc(r[f] || "—") + "</span>"; }; };
+    var grid = GFF_GRID.mount($("#dg-tpn", page), { id: "toolsbypn", rows: [], rowKey: function (r) { return r.part + r.op + r.cemb; }, emptyKey: "p2.tpn.empty",
+      columns: [
+        { id: "part", title: t("p2.tpn.part"), width: "minmax(120px, .8fr)", custom: true, sort: function (r) { return r.part; }, cell: code("part") },
+        { id: "op", title: t("p2.tpn.op"), width: "minmax(84px, .5fr)", sort: function (r) { return r.op; }, cell: cell("op") },
+        { id: "rev", title: t("p2.tpn.rev"), width: "minmax(90px, .4fr)", sort: function (r) { return r.rev; }, cell: cell("rev") },
+        { id: "wc", title: t("p2.tpn.wc"), width: "minmax(84px, .5fr)", sort: function (r) { return r.wc; }, cell: cell("wc") },
+        { id: "cr", title: t("p2.tpn.cr"), width: "minmax(84px, .5fr)", hidden: true, sort: function (r) { return r.cr; }, cell: cell("cr") },
+        { id: "cemb", title: t("p2.col.cemb"), width: "minmax(150px, 1.2fr)", sort: function (r) { return r.cemb; },
+          cell: function (r) { return '<a class="p2-cemb gff-code p2-link" href="tool.html?cemb=' + encodeURIComponent(r.cemb) + '">' + r.cemb + '</a><span class="p2-sub">' + esc(r.item.desc) + "</span>"; } },
+        { id: "pn", title: "PN", width: "minmax(150px, 1fr)", custom: true, sort: function (r) { return r.pn; }, cell: code("pn") },
+        { id: "under", title: t("p2.col.under"), width: "minmax(110px, .4fr)", sort: function (r) { return r.under; }, cell: cell("under") },
+        { id: "tcode", title: t("p2.tpn.tcode"), width: "minmax(84px, .4fr)", hidden: true, sort: function (r) { return r.tcode; }, cell: cell("tcode") },
+        { id: "fcn", title: "FCN", width: "minmax(100px, .6fr)", hidden: true, sort: function (r) { return r.fcn; }, cell: cell("fcn") },
+        { id: "len", title: t("p2.tpn.len"), align: "right", width: "minmax(140px, .6fr)", sort: function (r) { return parseFloat(r.len); }, cell: cell("len") },
+        { id: "dia", title: t("p2.tpn.dia"), align: "right", width: "minmax(140px, .6fr)", sort: function (r) { return parseFloat(r.dia); }, cell: cell("dia") },
+        { id: "user", title: t("p2.smv.user"), width: "minmax(134px, .8fr)", hidden: true, sort: function (r) { return r.user; }, cell: function (r) { return '<span class="gff-code">' + r.user + "</span> · " + esc(P2.userName(r.user)); } },
+        { id: "at", title: t("p2.tpn.upd"), width: "minmax(112px, .6fr)", sort: function (r) { return r.at; }, cell: function (r) { return U.d(r.at); } }
+      ] });
+    var type = $("#tp-type", page), norm = function (v) { return (v || "").trim().toLowerCase(); };
+    var mode = function () {
+      $$("[data-mode]", page).forEach(function (el) { el.hidden = el.dataset.mode !== type.value; });
+    };
+    var run = function () {
+      var rows;
+      if (type.value === "tool") { var q = norm($("#tp-tool", page).value); rows = q ? usage.filter(function (r) { return norm(r.cemb).indexOf(q) >= 0 || norm(r.pn).indexOf(q) >= 0; }) : [];
+      } else {
+        var pq = norm($("#tp-part", page).value), op = $("#tp-op", page).value, rv = $("#tp-rev", page).value;
+        rows = pq ? usage.filter(function (r) { return norm(r.part).indexOf(pq) >= 0 && (!op || r.op === op) && (!rv || r.rev === rv); }) : [];
+      }
+      grid.setRows(rows);
+    };
+    type.addEventListener("change", function () { mode(); grid.setRows([]); });
+    $("#tp-go", page).addEventListener("click", run);
+    $("#tp-form", page).addEventListener("submit", function (e) { e.preventDefault(); run(); });   // Enter in a text box
+    $("#tp-exp", page).addEventListener("click", function () { SH.toast("p2.toast.exported", null, "success"); });
+    $("#tp-print", page).addEventListener("click", function () { SH.toast("p2.toast.printed", { n: 1 }, "success"); });
+    mode(); if (initial) run();
   };
 
   /* ------------------------------------------------------------------ Location map: Tent → Cabinet → Shelf */

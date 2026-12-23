@@ -74,7 +74,7 @@
   var P2_LIVE = {
     "nav.locations": "locations.html", "nav.locationMap": "map.html", "nav.labels": "labels.html",
     "nav.toolRegistration": "stock-entry.html", "nav.toolHolders": "holders.html", "nav.holderReprint": "holder-reprint.html", "nav.kits": "kits.html", "nav.suppliers": "suppliers.html",
-    "nav.loans": "requests.html", "nav.resharpening": "requests.html?tab=sharp", "nav.stockBalance": "stock.html", "nav.transfers": "transfers.html", "nav.movements": "movements.html"
+    "nav.loans": "requests.html", "nav.resharpening": "requests.html?tab=sharp", "nav.stockBalance": "stock.html", "nav.transfers": "transfers.html", "nav.movements": "movements.html", "nav.toolsByPn": "tools-by-pn.html"
   };
 
   // P1 acts as P2 (and P3): same screens, reached through personas/p2/. "@" hrefs are relative to the prototype root. The shell keeps the P1 menu on those pages (see gff-shell "actAs").
