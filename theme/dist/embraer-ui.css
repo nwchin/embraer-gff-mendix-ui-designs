@@ -8791,11 +8791,17 @@ body > .modal-dialog.mx-dialog.p2-modal .modal-body > :last-child {
   grid-column: span 1;
   min-width: 240px;
 }
+.p2-tpn-form .form-group {
+  margin-bottom: 0;
+}
 .p2-tpn-form [hidden] {
   display: none;
 }
 .p2-tpn-form .p2-tpn-go {
   display: flex;
+}
+.p2-tpn-form .p2-tpn-go .btn {
+  height: 40px;
 }
 
 .p1-count {

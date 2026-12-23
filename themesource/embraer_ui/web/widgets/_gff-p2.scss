@@ -446,5 +446,6 @@ body > .modal-dialog.mx-dialog.p2-modal { width: min(520px, 92vw);
 // Mendix: Dataview (non-persistent search entity) with enumeration drop-down + text boxes + Search button; results in a Data Grid 2.
 .p2-tpn-form { display: grid; grid-template-columns: minmax(160px, 220px) repeat(3, minmax(140px, 260px)) auto; gap: var(--spacing-md); align-items: end;
     .p2-tpn-main { grid-column: span 1; min-width: 240px; }
+    .form-group { margin-bottom: 0; }
     [hidden] { display: none; }
-    .p2-tpn-go { display: flex; } }
+    .p2-tpn-go { display: flex; .btn { height: 40px; } } }
