@@ -427,6 +427,16 @@
     { pn: "7305-019-44", ops: [["0010", "A", "CT 5410", "CR 4240"]] },
     { pn: "7305-022-18", ops: [["0030", "A", "CT 5410", "CR 4240"], ["0070", "B", "CT 5410", "CR 4240"]] }
   ];
+  /* Mock SAP routing lookup for an OP/OM number (same guess as the P6 kiosk lookup: invented, any number "verifies").
+     Returns the part and its operations [op, revision, work center, cost center]; null when the number has no digits. */
+  P2.partFromDoc = function (docNo) {
+    var d = String(docNo || "").replace(/\D/g, "");
+    if (d.length < 4) return null;
+    return P2.partsMade[parseInt(d.slice(-4), 10) % P2.partsMade.length];
+  };
+  /* D14 history record, saved when a tool is checked out for a request that carries part/operation/revision (D08/D10).
+     Assembled length, diameter, T-code and FCN stay blank until the D13 assembly screen exists. */
+  P2.addUsage = function (r) { state.usage = state.usage || []; state.usage.push(r); save(); };
   P2.toolUsage = function (tent) {
     var z = function (n) { return (n < 10 ? "0" : "") + n; }, rows = [], users = ["152877"].concat((P2.operators || []).map(function (o) { return o[0]; }));
     P2.items(tent).filter(function (i) { return i.kind === "tool"; }).forEach(function (it, i) {
@@ -439,6 +449,10 @@
             user: users[n % users.length], at: d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()) });
         });
       }
+    });
+    (state.usage || []).filter(function (u) { return u.tent === tent; }).reverse().forEach(function (u) {
+      var it = P2.item(u.cemb, tent); if (!it) return;
+      rows.unshift({ item: it, cemb: it.cemb, pn: it.pn, under: it.under || "", part: u.part, op: u.op, rev: u.rev, wc: u.wc, cr: u.cr, tcode: "", fcn: "", len: "", dia: "", user: u.user, at: u.at, fresh: true });
     });
     return rows;
   };

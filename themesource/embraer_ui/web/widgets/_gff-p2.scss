@@ -449,3 +449,4 @@ body > .modal-dialog.mx-dialog.p2-modal { width: min(520px, 92vw);
     .form-group { margin-bottom: 0; }
     [hidden] { display: none; }
     .p2-tpn-go { display: flex; .btn { height: 40px; } } }
+.p2-tr-row.p2-nr-part { align-items: flex-start; .form-control-static { padding-top: var(--spacing-sm); } }

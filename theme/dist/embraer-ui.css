@@ -8804,6 +8804,17 @@ body > .modal-dialog.mx-dialog.p2-modal .modal-body > :last-child {
   height: 40px;
 }
 
+.p2-tr-row.p2-nr-part {
+  align-items: flex-start;
+}
+.p2-tr-row.p2-nr-part .form-control-static, .p2-tr-row.p2-nr-part .form-group div[class*=textBox] > .control-label, .form-group .p2-tr-row.p2-nr-part div[class*=textBox] > .control-label,
+.p2-tr-row.p2-nr-part .form-group div[class*=textArea] > .control-label,
+.form-group .p2-tr-row.p2-nr-part div[class*=textArea] > .control-label,
+.p2-tr-row.p2-nr-part .form-group div[class*=datePicker] > .control-label,
+.form-group .p2-tr-row.p2-nr-part div[class*=datePicker] > .control-label {
+  padding-top: var(--spacing-sm);
+}
+
 .p1-count {
   display: inline-flex;
   align-items: center;
